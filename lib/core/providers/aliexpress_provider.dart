@@ -20,6 +20,30 @@ class AliExpressCategory {
 /// HMAC-SHA256 signing and credential management. The Flutter app never
 /// sees the App Secret.
 class AliExpressProvider extends ChangeNotifier {
+  /// The app prices everything in Djiboutian francs, but AliExpress prices
+  /// arrive in USD. The DJF is pegged to the USD, so the conversion is fixed.
+  /// Values are whole francs, matching how the app renders DJF prices.
+  static const double _djfPerUsd = 177.721;
+
+  /// Parses an AliExpress product payload into [ProductModel], converting
+  /// USD prices to DJF. Payloads that already declare `priceCurrency: 'DJF'`
+  /// (converted server-side) pass through untouched so they are never
+  /// double-converted.
+  static ProductModel _parseProduct(dynamic entry) {
+    final json = Map<String, dynamic>.from(entry as Map);
+    final currency = (json['priceCurrency'] as String?)?.trim().toUpperCase();
+    if (currency == 'DJF') return ProductModel.fromApi(json);
+
+    final converted = Map<String, dynamic>.of(json);
+    final price = (json['price'] as num?)?.toDouble() ?? 0;
+    converted['price'] = (price * _djfPerUsd).roundToDouble();
+    final original = (json['originalPrice'] as num?)?.toDouble();
+    if (original != null) {
+      converted['originalPrice'] = (original * _djfPerUsd).roundToDouble();
+    }
+    return ProductModel.fromApi(converted);
+  }
+
   /// Browse chips for the AliExpress tab.
   static const List<AliExpressCategory> browseCategories = [
     AliExpressCategory(label: 'All'),
@@ -110,10 +134,7 @@ class AliExpressProvider extends ChangeNotifier {
 
       final data = Map<String, dynamic>.from(response as Map);
       final productsList = (data['products'] as List? ?? [])
-          .map(
-            (entry) =>
-                ProductModel.fromApi(Map<String, dynamic>.from(entry as Map)),
-          )
+          .map(_parseProduct)
           .toList();
 
       final pagination = data['pagination'] as Map<String, dynamic>? ?? {};
@@ -180,10 +201,7 @@ class AliExpressProvider extends ChangeNotifier {
 
       final data = Map<String, dynamic>.from(response as Map);
       final pageProducts = (data['products'] as List? ?? [])
-          .map(
-            (entry) =>
-                ProductModel.fromApi(Map<String, dynamic>.from(entry as Map)),
-          )
+          .map(_parseProduct)
           .where((product) => product.id.isNotEmpty)
           .toList();
 
@@ -238,7 +256,7 @@ class AliExpressProvider extends ChangeNotifier {
         '/aliexpress/products/$productId',
         forceRefresh: false,
       );
-      return ProductModel.fromApi(Map<String, dynamic>.from(response as Map));
+      return _parseProduct(response);
     } catch (e) {
       debugPrint('[AliExpress] Product detail failed: $e');
       return null;

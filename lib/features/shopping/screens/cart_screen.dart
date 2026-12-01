@@ -173,7 +173,7 @@ class _CartScreenState extends State<CartScreen> {
                                 Row(
                                   children: [
                                     Text(
-                                      'DJF${item.price}',
+                                      'DJF${money(item.price)}',
                                       style: AppTextStyles.priceSmall,
                                     ),
                                     const Spacer(),

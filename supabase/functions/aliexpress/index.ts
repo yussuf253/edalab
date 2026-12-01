@@ -97,6 +97,19 @@ function toCount(value: unknown): number {
   return Math.trunc(toNumberText(value));
 }
 
+/**
+ * The app prices everything in Djiboutian francs, but AliExpress returns
+ * product prices in USD (target currency is requested as 'USD'). The DJF is
+ * pegged to the USD, so the conversion is a fixed rate — no live FX needed.
+ * Rounded to whole francs because DJF has no fractional coins in use and the
+ * app renders whole-number prices.
+ */
+const DJF_PER_USD = 177.721;
+
+function djf(usd: number): number {
+  return Math.round(usd * DJF_PER_USD);
+}
+
 /** `score` is already 0–5; `evaluateRate` is a percentage. */
 function ratingOf(score: unknown, evaluateRate: unknown): number {
   const direct = toNumberText(score);
@@ -479,13 +492,18 @@ function normalizeSearchProduct(row: Record<string, unknown>) {
   );
   const shopName = asText(row.store_name ?? row.shopName).trim();
 
+  const priceDjf = djf(price);
+  const originalPriceDjf = djf(originalPrice);
+
   return {
     id,
     name,
     brand: shopName,
     description: "Sold on AliExpress.",
-    price,
-    originalPrice: originalPrice > price ? originalPrice : undefined,
+    price: priceDjf,
+    priceCurrency: "DJF",
+    originalPrice:
+      originalPriceDjf > priceDjf ? originalPriceDjf : undefined,
     rating,
     reviewCount: orders,
     images: image ? [image] : [],
@@ -559,6 +577,9 @@ function normalizeProductDetail(result: Record<string, unknown>) {
     inStock = false;
   }
 
+  const priceDjf = djf(price);
+  const originalPriceDjf = djf(originalPrice);
+
   const productUrl = id
     ? `https://www.aliexpress.com/item/${id}.html`
     : "";
@@ -569,8 +590,10 @@ function normalizeProductDetail(result: Record<string, unknown>) {
     brand: asText(store.store_name).trim(),
     description: asText(base.detail) ? ""
       : `Product from ${asText(store.store_name).trim() || "AliExpress"}.`,
-    price,
-    originalPrice: originalPrice > price ? originalPrice : undefined,
+    price: priceDjf,
+    priceCurrency: "DJF",
+    originalPrice:
+      originalPriceDjf > priceDjf ? originalPriceDjf : undefined,
     rating: ratingOf(
       base.average_star_rating ?? result.average_star_rating,
       base.evaluate_rate,

@@ -1,7 +1,7 @@
 {
   "hosting": {
     "site": "edalab",
-    "public": "hosting-public",
+    "public": "build/web",
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -41,8 +41,11 @@
     ],
     "rewrites": [
       {
-        "source": "/",
-        "destination": "/privacy-policy.html"
+        // SPA fallback: go_router uses path URLs (/shopping/product/:id, …),
+        // so every non-file path must serve the Flutter shell. Static files
+        // (privacy-policy.html, assets) still win over this rewrite.
+        "source": "**",
+        "destination": "/index.html"
       },
       {
         "source": "/privacy-policy",

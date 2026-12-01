@@ -248,7 +248,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              'DJF${product.price}',
+                              'DJF${money(product.price)}',
                               style: AppTextStyles.price.copyWith(fontSize: 28),
                             ),
                             const SizedBox(width: 8),
@@ -256,7 +256,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Text(
-                                  'DJF${product.originalPrice}',
+                                  'DJF${money(product.originalPrice!)}',
                                   style: AppTextStyles.priceOld.copyWith(
                                     fontSize: 16,
                                   ),

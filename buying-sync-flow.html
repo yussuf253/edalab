@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Buying flow: app ⇄ AliExpress</title>
+<style>
+  body { font-family: var(--font-sans, sans-serif); color: var(--foreground); margin: 0; padding: 0; }
+  .wrap { max-width: 700px; margin: 0 auto; padding: 24px 20px; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--muted-foreground); font-size: 13px; margin-bottom: 20px; }
+  .lane { border: 1px solid var(--border); border-radius: 12px; padding: 14px 14px 10px; margin-bottom: 14px; background: var(--card); }
+  .lane h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground); margin: 0 0 10px; }
+  .step { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; }
+  .step + .step { border-top: 1px dashed var(--border); }
+  .n { flex: none; width: 22px; height: 22px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .step b { font-size: 13.5px; display: block; }
+  .step span { font-size: 12.5px; color: var(--muted-foreground); }
+  .gap { border: 1.5px dashed var(--destructive, #e5484d); border-radius: 12px; padding: 12px 14px; margin: 6px 0 14px; background: color-mix(in srgb, var(--destructive, #e5484d) 6%, transparent); }
+  .gap b { font-size: 13.5px; color: var(--destructive, #e5484d); display: block; margin-bottom: 2px; }
+  .gap span { font-size: 12.5px; color: var(--muted-foreground); }
+  .arrow-down { text-align: center; color: var(--muted-foreground); font-size: 16px; margin: 2px 0 10px; }
+  .opts { display: grid; gap: 10px; }
+  .opt { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--card); }
+  .opt b { font-size: 13.5px; display: block; margin-bottom: 3px; }
+  .opt span { font-size: 12.5px; color: var(--muted-foreground); display: block; }
+  .tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .t1 { background: color-mix(in srgb, var(--success, #46a758) 15%, transparent); color: var(--success, #46a758); }
+  .t2 { background: color-mix(in srgb, var(--warning, #f5a623) 18%, transparent); color: var(--warning, #b57d0a); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Buying flow: app ⇄ AliExpress</h2>
+  <div class="sub">What happens today in edalab, and where the sync is manual.</div>
+
+  <div class="lane">
+    <h3>In the app — fully automatic</h3>
+    <div class="step"><div class="n">1</div><div><b>Browse / search</b><span>Edge Function proxies AliExpress DS APIs; prices converted USD → DJF.</span></div></div>
+    <div class="step"><div class="n">2</div><div><b>Add to cart</b><span>Product id, variant, DJF price stored locally on the device.</span></div></div>
+    <div class="step"><div class="n">3</div><div><b>Checkout &amp; pay</b><span>WaafiPay (or other method) → <code>POST /orders</code> → order row in Supabase.</span></div></div>
+    <div class="step"><div class="n">4</div><div><b>Order visible to the shop operator</b><span>Shows up in the pro shop orders queue with status tracking.</span></div></div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <div class="gap">
+    <b>The gap — no automatic purchase on AliExpress</b>
+    <span>The Edge Function only reads AliExpress (search, product, categories, feed). Nothing calls a "place order" API, and the order row doesn't even keep the AliExpress product URL. Today the operator buys the item on AliExpress manually, then advances the status in the queue (Pending → Shipped → Delivered) which the customer sees in the app.</span>
+  </div>
+
+  <div class="opts">
+    <div class="opt"><b>Option 1 · Remember the link <span class="tag t1">EASY</span></b><span>Save the AliExpress product URL in the order item at checkout. The operator clicks it to reorder in one tap — still a manual purchase, zero friction added for the customer.</span></div>
+    <div class="opt"><b>Option 2 · Status sync <span class="tag t2">MEDIUM</span></b><span>After the operator buys on AliExpress, poll <code>aliexpress.trade.order.list.query</code> with an authorized seller token and mirror AliExpress shipment status into the app's tracking automatically.</span></div>
+    <div class="opt"><b>Option 3 · Full dropshipping automation <span class="tag t2">HARD</span></b><span>Use AliExpress's DS place-order APIs (<code>aliexpress.ds.order.create</code> + payment authorization) so each paid app order automatically buys the item on AliExpress. Requires an authorized DS account, a funded payment method on AliExpress, and careful failure handling (payment captured in-app but AliExpress order rejected).</span></div>
+  </div>
+</div>
+</body>
+</html>
