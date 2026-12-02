@@ -81,6 +81,11 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
     }
   }
 
+  Future<void> _reloadCategories() async {
+    setState(() => _isLoading = true);
+    await _loadRideCategories();
+  }
+
   IconData _getIconForCategory(String name) {
     if (name.toLowerCase().contains('xl')) return LucideIcons.bus;
     if (name.toLowerCase().contains('premium')) return LucideIcons.carTaxiFront;
@@ -163,7 +168,11 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
     final selectedVehicleIndex = _selectedVehicle >= categories.length
         ? 0
         : _selectedVehicle;
-    final selectedCategory = categories[selectedVehicleIndex];
+    // The categories arrive asynchronously and can fail, so the screen must
+    // build with an empty list instead of indexing into it.
+    final selectedCategory = categories.isEmpty
+        ? null
+        : categories[selectedVehicleIndex];
     final pickup =
         widget.bookingData?['pickup'] as String? ?? '123 Main Street';
     final destinationTitle =
@@ -364,6 +373,14 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
                   Expanded(
                     child: _isLoading
                         ? const InlineSectionListShimmer(itemCount: 4)
+                        : categories.isEmpty
+                        ? Align(
+                            alignment: Alignment.topCenter,
+                            child: _EmptyVehicles(
+                              message: l10n.t('ride.no_rides_available'),
+                              onRetry: _reloadCategories,
+                            ),
+                          )
                         : ListView.separated(
                             itemCount: categories.length,
                             separatorBuilder: (_, _) =>
@@ -490,55 +507,103 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
                     child: AppButton(
                       text: l10n.t('ride_booking.continue'),
                       color: AppColors.ride,
-                      onPressed: () {
-                        if (_isLoading ||
-                            _isLoadingRoute ||
-                            categories.isEmpty) {
-                          return;
-                        }
-                        AnalyticsService.instance.track(
-                          AnalyticsEvents.checkoutEntryTapped,
-                          properties: {
-                            'module': 'ride',
-                            'source': 'ride_booking_screen',
-                            'entry_type': 'ride_summary',
-                            'ride_category_id': selectedCategory.id,
-                            'ride_category_name': selectedCategory.name,
-                            'route_distance_km': routeDistance,
-                          },
-                        );
-                        context.push(
-                          '/ride/summary',
-                          extra: {
-                            'selectedCategory': selectedCategory,
-                            'payment': paymentMethod,
-                            'pickup': pickup,
-                            'destination': destination,
-                            'pickupAddressId':
-                                widget.bookingData?['pickupAddressId'],
-                            'dropoffAddressId':
-                                widget.bookingData?['dropoffAddressId'],
-                            'pickupPoint': rideMapPointToJson(pickupPoint),
-                            'destinationPoint': rideMapPointToJson(
-                              destinationPoint,
-                            ),
-                            'routeDistance': routeDistance,
-                            'routeDurationLabel':
-                                routeDurationLabel ??
-                                l10n.t('ride.eta_unavailable'),
-                            'estimatedRidePrice':
-                                selectedCategory.basePrice +
-                                (selectedCategory.pricePerMile * routeDistance),
-                            if (_routeDetails != null)
-                              'routeDetails': _routeDetails!.toJson(),
-                          },
-                        );
-                      },
+                      onPressed: categories.isEmpty
+                          ? null
+                          : () {
+                              final category = selectedCategory;
+                              if (category == null ||
+                                  _isLoading ||
+                                  _isLoadingRoute) {
+                                return;
+                              }
+                              AnalyticsService.instance.track(
+                                AnalyticsEvents.checkoutEntryTapped,
+                                properties: {
+                                  'module': 'ride',
+                                  'source': 'ride_booking_screen',
+                                  'entry_type': 'ride_summary',
+                                  'ride_category_id': category.id,
+                                  'ride_category_name': category.name,
+                                  'route_distance_km': routeDistance,
+                                },
+                              );
+                              context.push(
+                                '/ride/summary',
+                                extra: {
+                                  'selectedCategory': category,
+                                  'payment': paymentMethod,
+                                  'pickup': pickup,
+                                  'destination': destination,
+                                  'pickupAddressId':
+                                      widget.bookingData?['pickupAddressId'],
+                                  'dropoffAddressId':
+                                      widget.bookingData?['dropoffAddressId'],
+                                  'pickupPoint': rideMapPointToJson(
+                                    pickupPoint,
+                                  ),
+                                  'destinationPoint': rideMapPointToJson(
+                                    destinationPoint,
+                                  ),
+                                  'routeDistance': routeDistance,
+                                  'routeDurationLabel':
+                                      routeDurationLabel ??
+                                      l10n.t('ride.eta_unavailable'),
+                                  'estimatedRidePrice':
+                                      category.basePrice +
+                                      (category.pricePerMile * routeDistance),
+                                  if (_routeDetails != null)
+                                    'routeDetails': _routeDetails!.toJson(),
+                                },
+                              );
+                            },
                     ),
                   ),
                   const SizedBox(height: 8),
                 ],
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown in the vehicle list when no ride categories could be loaded.
+class _EmptyVehicles extends StatelessWidget {
+  const _EmptyVehicles({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.extraLightGrey,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            LucideIcons.carTaxiFront,
+            size: 26,
+            color: AppColors.mediumGrey,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.grey),
+          ),
+          TextButton(
+            onPressed: onRetry,
+            child: Text(
+              context.l10n.t('common.retry'),
+              style: AppTextStyles.labelMedium.copyWith(color: AppColors.ride),
             ),
           ),
         ],

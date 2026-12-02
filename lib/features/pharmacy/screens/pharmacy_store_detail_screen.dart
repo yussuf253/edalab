@@ -13,7 +13,7 @@ import '../../../core/config/zone_scope.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/app_shimmer.dart';
-import '../widgets/medicine_stock_badge.dart';
+import '../widgets/pharmacy_medicine_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class PharmacyStoreDetailScreen extends StatefulWidget {
@@ -105,6 +105,16 @@ class _PharmacyStoreDetailScreenState extends State<PharmacyStoreDetailScreen> {
   }
 
   String _locationQueryForDistance() {
+    // "Distance from you" is measured from the live device position first, the
+    // same origin the pharmacy list uses — otherwise the store page would show
+    // a distance measured from a different (saved) place than the card that
+    // opened it. The saved default address is only the fallback.
+    final liveLocation = context.read<UserLocationProvider>().location;
+    if (liveLocation != null) {
+      return '&latitude=${liveLocation.latitude}'
+          '&longitude=${liveLocation.longitude}';
+    }
+
     final auth = context.read<AuthProvider>();
     final addresses = auth.user?.addresses ?? const <AddressModel>[];
 
@@ -459,105 +469,26 @@ class _PharmacyStoreDetailScreenState extends State<PharmacyStoreDetailScreen> {
                   SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final medicine = visibleMedicines[index];
-                      return GestureDetector(
+                      return PharmacyMedicineCard(
+                        medicine: medicine,
                         onTap: () {
                           context.push('/pharmacy/medicine/${medicine.id}');
                         },
-                        child: Container(
-                          margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: AppColors.white,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: AppColors.border),
-                            boxShadow: AppSpacing.shadowSm,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  color: AppColors.pharmacyBg,
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: const Icon(
-                                  LucideIcons.pill,
-                                  color: AppColors.pharmacy,
-                                  size: 26,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      medicine.name,
-                                      style: AppTextStyles.labelLarge,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      medicine.size,
-                                      style: AppTextStyles.caption,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    MedicineStockBadge(medicine: medicine),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    'DJF${formatDjf(medicine.price)}',
-                                    style: AppTextStyles.priceSmall.copyWith(
-                                      color: AppColors.pharmacy,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  GestureDetector(
-                                    onTap: () {
-                                      cartProvider.addItem(
-                                        CartItem(
-                                          id: medicine.id,
-                                          name: medicine.name,
-                                          price: medicine.price,
-                                          moduleType: 'pharmacy',
-                                          brand:
-                                              medicine.sourceBusiness ??
-                                              medicine.category,
-                                          shopName: medicine.sourceBusiness,
-                                          imageUrl: medicine.imageUrl,
-                                          description: medicine.description,
-                                        ),
-                                      );
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.pharmacy,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        l10n.t('pharmacy.add'),
-                                        style: AppTextStyles.badge.copyWith(
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                        onAdd: () {
+                          cartProvider.addItem(
+                            CartItem(
+                              id: medicine.id,
+                              name: medicine.name,
+                              price: medicine.price,
+                              moduleType: 'pharmacy',
+                              brand:
+                                  medicine.sourceBusiness ?? medicine.category,
+                              shopName: medicine.sourceBusiness,
+                              imageUrl: medicine.imageUrl,
+                              description: medicine.description,
+                            ),
+                          );
+                        },
                       );
                     }, childCount: visibleMedicines.length),
                   ),

@@ -63,6 +63,10 @@ class AppColors {
   static const Color homeServicesBg = Color(0xFFE6F4F0);
   static const Color ride = Color(0xFF157A4A);
   static const Color rideBg = Color(0xFFE9F5EE);
+
+  /// Cream the taxi header artwork is exported on, used as the ride
+  /// module hero plate so the artwork blends in with no visible square.
+  static const Color rideHeaderBg = Color(0xFFFFF4E6);
   static const Color hotel = Color(0xFF0E7C6E);
   static const Color hotelBg = Color(0xFFE6F4F2);
   static const Color doctor = Color(0xFF0D7F5F);

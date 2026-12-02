@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +13,8 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
-import '../widgets/medicine_stock_badge.dart';
+import '../widgets/pharmacy_medicine_card.dart';
+import '../widgets/pharmacy_nearby_card.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
 import '../../../core/config/zone_scope.dart';
@@ -187,7 +187,8 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
       // failed request.
       debugPrint(
         '[Pharmacy] ${pharmacies.length} imported pharmacies returned '
-        '(zone=${_catalogueZoneKey() ?? 'none'})',
+        '(zone=${_catalogueZoneKey() ?? 'none'}, '
+        'origin=${location == null ? 'none' : '${location.latitude.toStringAsFixed(4)},${location.longitude.toStringAsFixed(4)}'})',
       );
       if (!mounted) return;
       final selected = _selectedPharmacyName?.trim().toLowerCase();
@@ -248,8 +249,27 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
   Future<_ResolvedPharmacyLocation?> _resolveLocation({
     bool showFailureSnackBar = true,
   }) async {
-    final auth = context.read<AuthProvider>();
-    final addresses = auth.user?.addresses ?? const <AddressModel>[];
+    // The label reads "distance from you", so it is measured from the live
+    // device position first — the same origin the home header, food and ride
+    // screens use. A saved default address only steps in when the device
+    // position is unavailable, so a stale saved address can no longer make the
+    // nearby pharmacy list read the wrong distances.
+    final locationProvider = context.read<UserLocationProvider>();
+    final addresses =
+        context.read<AuthProvider>().user?.addresses ?? const <AddressModel>[];
+    // Refresh the app-wide position first (no permission prompt here — the
+    // geolocator path below still asks when the device hasn't granted it).
+    final hasLiveLocation = await locationProvider.ensureCurrentLocation(
+      requestPermission: false,
+    );
+    final liveLocation = hasLiveLocation ? locationProvider.location : null;
+    if (liveLocation != null) {
+      return _rememberResolvedLocation(
+        liveLocation.latitude,
+        liveLocation.longitude,
+      );
+    }
+
     AddressModel? preferredAddress;
     for (final address in addresses) {
       if (address.isDefault) {
@@ -269,14 +289,10 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
 
     if (preferredAddress?.latitude != null &&
         preferredAddress?.longitude != null) {
-      final resolved = _ResolvedPharmacyLocation(
-        latitude: preferredAddress!.latitude!,
-        longitude: preferredAddress.longitude!,
+      return _rememberResolvedLocation(
+        preferredAddress!.latitude!,
+        preferredAddress.longitude!,
       );
-      if (mounted) {
-        setState(() => _resolvedLocation = resolved);
-      }
-      return resolved;
     }
 
     try {
@@ -305,14 +321,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
       }
       if (position == null) return null;
 
-      final resolved = _ResolvedPharmacyLocation(
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
-      if (mounted) {
-        setState(() => _resolvedLocation = resolved);
-      }
-      return resolved;
+      return _rememberResolvedLocation(position.latitude, position.longitude);
     } catch (_) {
       if (showFailureSnackBar && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -323,6 +332,20 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
       }
       return null;
     }
+  }
+
+  _ResolvedPharmacyLocation _rememberResolvedLocation(
+    double latitude,
+    double longitude,
+  ) {
+    final resolved = _ResolvedPharmacyLocation(
+      latitude: latitude,
+      longitude: longitude,
+    );
+    if (mounted) {
+      setState(() => _resolvedLocation = resolved);
+    }
+    return resolved;
   }
 
   String _preferredAddressLabel() {
@@ -741,31 +764,19 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                     ),
                     child: SectionHeader(
                       title: l10n.t('pharmacy.nearby_title'),
-                      actionText: l10n.t('pharmacy.all_pharmacies'),
-                      onAction: () {
-                        setState(() => _selectedPharmacyName = null);
-                        AnalyticsService.instance.track(
-                          AnalyticsEvents.filterApplied,
-                          properties: {
-                            'module': 'pharmacy',
-                            'filter_type': 'pharmacy_name',
-                            'filter_value': 'all',
-                          },
-                        );
-                      },
                     ),
                   ),
                 ),
                 if (_isLoadingPharmacies)
                   SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 194,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                        itemCount: 2,
-                        itemBuilder: (context, index) =>
-                            const _PharmacyNearbySkeletonCard(),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                      child: Row(
+                        children: const [
+                          PharmacyNearbySkeletonCard(),
+                          PharmacyNearbySkeletonCard(),
+                        ],
                       ),
                     ),
                   )
@@ -862,34 +873,44 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                   )
                 else
                   SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 194,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                        itemCount: _pharmacies.length,
-                        itemBuilder: (context, index) {
-                          final pharmacy = _pharmacies[index];
-                          return _PharmacyNearbyCard(
-                            pharmacy: pharmacy,
-                            onViewDetails: () {
-                              AnalyticsService.instance.track(
-                                AnalyticsEvents.entityOpened,
-                                properties: {
-                                  'module': 'pharmacy',
-                                  'entity_type': 'pharmacy',
-                                  'entity_id': pharmacy.id,
-                                  'source': 'pharmacy_nearby_card',
+                    // The rail sizes itself to the tallest card, so a bigger
+                    // text scale (or a wrapping address) grows the cards
+                    // instead of overflowing a fixed 194 box.
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final pharmacy in _pharmacies)
+                              PharmacyNearbyCard(
+                                name: pharmacy.name,
+                                address: pharmacy.address,
+                                imageUrl: pharmacy.imageUrl,
+                                distanceLabel: pharmacy.distanceLabel(l10n),
+                                rating: pharmacy.rating,
+                                reviewCount: pharmacy.reviewCount,
+                                productCount: pharmacy.productCount,
+                                l10n: l10n,
+                                onTap: () {
+                                  AnalyticsService.instance.track(
+                                    AnalyticsEvents.entityOpened,
+                                    properties: {
+                                      'module': 'pharmacy',
+                                      'entity_type': 'pharmacy',
+                                      'entity_id': pharmacy.id,
+                                      'source': 'pharmacy_nearby_card',
+                                    },
+                                  );
+                                  context.push(
+                                    '/pharmacy/store/${pharmacy.id}',
+                                    extra: pharmacy.toMap(),
+                                  );
                                 },
-                              );
-                              context.push(
-                                '/pharmacy/store/${pharmacy.id}',
-                                extra: pharmacy.toMap(),
-                              );
-                            },
-                            l10n: l10n,
-                          );
-                        },
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -932,7 +953,8 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                   SliverList(
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final medicine = medicines[index];
-                      return GestureDetector(
+                      return PharmacyMedicineCard(
+                        medicine: medicine,
                         onTap: () {
                           AnalyticsService.instance.track(
                             AnalyticsEvents.entityOpened,
@@ -945,123 +967,31 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                           );
                           context.push('/pharmacy/medicine/${medicine.id}');
                         },
-                        child: Container(
-                          margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: AppColors.white,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: SizedBox(
-                                  width: 56,
-                                  height: 56,
-                                  child:
-                                      _medicineCategoryImage(
-                                            medicine.category,
-                                          ) !=
-                                          null
-                                      ? Image.asset(
-                                          _medicineCategoryImage(
-                                            medicine.category,
-                                          )!,
-                                          fit: BoxFit.cover,
-                                          alignment: Alignment.topCenter,
-                                        )
-                                      : Container(
-                                          color: AppColors.pharmacyBg,
-                                          child: const Icon(
-                                            LucideIcons.pill,
-                                            color: AppColors.pharmacy,
-                                            size: 26,
-                                          ),
-                                        ),
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      medicine.name,
-                                      style: AppTextStyles.labelLarge,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      medicine.size,
-                                      style: AppTextStyles.caption,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    MedicineStockBadge(medicine: medicine),
-                                  ],
-                                ),
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    'DJF${formatDjf(medicine.price)}',
-                                    style: AppTextStyles.priceSmall.copyWith(
-                                      color: AppColors.pharmacy,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  GestureDetector(
-                                    onTap: () {
-                                      AnalyticsService.instance.track(
-                                        AnalyticsEvents.cartAdjustmentInitiated,
-                                        properties: {
-                                          'module': 'pharmacy',
-                                          'source': 'pharmacy_medicine_list',
-                                          'action': 'add',
-                                          'entity_type': 'medicine',
-                                          'entity_id': medicine.id,
-                                        },
-                                      );
-                                      cartProvider.addItem(
-                                        CartItem(
-                                          id: medicine.id,
-                                          name: medicine.name,
-                                          price: medicine.price,
-                                          moduleType: 'pharmacy',
-                                          brand:
-                                              medicine.sourceBusiness ??
-                                              medicine.category,
-                                          shopName: medicine.sourceBusiness,
-                                          imageUrl: medicine.imageUrl,
-                                          description: medicine.description,
-                                        ),
-                                      );
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.pharmacy,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        l10n.t('pharmacy.add'),
-                                        style: AppTextStyles.badge.copyWith(
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                        onAdd: () {
+                          AnalyticsService.instance.track(
+                            AnalyticsEvents.cartAdjustmentInitiated,
+                            properties: {
+                              'module': 'pharmacy',
+                              'source': 'pharmacy_medicine_list',
+                              'action': 'add',
+                              'entity_type': 'medicine',
+                              'entity_id': medicine.id,
+                            },
+                          );
+                          cartProvider.addItem(
+                            CartItem(
+                              id: medicine.id,
+                              name: medicine.name,
+                              price: medicine.price,
+                              moduleType: 'pharmacy',
+                              brand:
+                                  medicine.sourceBusiness ?? medicine.category,
+                              shopName: medicine.sourceBusiness,
+                              imageUrl: medicine.imageUrl,
+                              description: medicine.description,
+                            ),
+                          );
+                        },
                       );
                     }, childCount: medicines.length),
                   ),
@@ -1171,255 +1101,6 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                 ),
               )
             : null,
-      ),
-    );
-  }
-}
-
-class _PharmacyNearbySkeletonCard extends StatelessWidget {
-  const _PharmacyNearbySkeletonCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 270,
-      margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: const AppShimmer(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                ShimmerBlock(width: 40, height: 40, radius: 12),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ShimmerBlock(width: 132, height: 12, radius: 8),
-                      SizedBox(height: 6),
-                      ShimmerBlock(width: 160, height: 10, radius: 8),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 8),
-            ShimmerBlock(width: 78, height: 20, radius: 999),
-            SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: ShimmerBlock(
-                    width: double.infinity,
-                    height: 28,
-                    radius: 10,
-                  ),
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: ShimmerBlock(
-                    width: double.infinity,
-                    height: 28,
-                    radius: 10,
-                  ),
-                ),
-              ],
-            ),
-            Spacer(),
-            ShimmerBlock(width: double.infinity, height: 34, radius: 10),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PharmacyNearbyCard extends StatelessWidget {
-  const _PharmacyNearbyCard({
-    required this.pharmacy,
-    required this.onViewDetails,
-    required this.l10n,
-  });
-
-  final _PharmacyDirectoryItem pharmacy;
-  final VoidCallback onViewDetails;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 270,
-      margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.pharmacyBg,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child:
-                    pharmacy.imageUrl != null &&
-                        pharmacy.imageUrl!.trim().isNotEmpty
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Image.network(
-                          pharmacy.imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Icon(
-                            LucideIcons.pill,
-                            color: AppColors.pharmacy,
-                            size: 22,
-                          ),
-                        ),
-                      )
-                    : const Icon(
-                        LucideIcons.pill,
-                        color: AppColors.pharmacy,
-                        size: 22,
-                      ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      pharmacy.name,
-                      style: AppTextStyles.labelLarge,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      pharmacy.address?.trim().isNotEmpty == true
-                          ? pharmacy.address!
-                          : l10n.t('pharmacy.distance_unknown'),
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.grey,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.pharmacyBg,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              pharmacy.distanceLabel(l10n),
-              style: AppTextStyles.caption.copyWith(
-                color: AppColors.pharmacy,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _MiniInlineStat(
-                  icon: CupertinoIcons.star_fill,
-                  label:
-                      '${pharmacy.rating.toStringAsFixed(1)} • ${pharmacy.reviewCount}',
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _MiniInlineStat(
-                  icon: LucideIcons.pillBottle,
-                  label: l10n.t(
-                    'pharmacy.medicines_count_short',
-                    params: {'count': '${pharmacy.productCount}'},
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: onViewDetails,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.pharmacy,
-                foregroundColor: AppColors.white,
-                minimumSize: const Size(0, 34),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    l10n.t('pharmacy.view_details'),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(width: 6),
-                  const Icon(LucideIcons.arrowRight, size: 16),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MiniInlineStat extends StatelessWidget {
-  const _MiniInlineStat({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.extraLightGrey,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.lightGrey.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 14, color: AppColors.pharmacy),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              label,
-              style: AppTextStyles.caption.copyWith(color: AppColors.grey),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1841,41 +1522,4 @@ class _PharmacyDirectoryItem {
       'imageUrl': imageUrl,
     };
   }
-}
-
-/// Symptom art shipped with the app, matched on the medicine category.
-String? _medicineCategoryImage(String category) {
-  final value = category.toLowerCase();
-  if (value.contains('cough') || value.contains('cold')) {
-    return 'assets/images/medicine/categories/cough.png';
-  }
-  if (value.contains('head')) {
-    return 'assets/images/medicine/categories/headache.png';
-  }
-  if (value.contains('fever') || value.contains('temperature')) {
-    return 'assets/images/medicine/categories/fever.png';
-  }
-  if (value.contains('skin') || value.contains('derma')) {
-    return 'assets/images/medicine/categories/skinCare.png';
-  }
-  if (value.contains('diabet') || value.contains('sugar')) {
-    return 'assets/images/medicine/categories/diabetic.png';
-  }
-  if (value.contains('digest') ||
-      value.contains('stomach') ||
-      value.contains('gut')) {
-    return 'assets/images/medicine/categories/digestive.png';
-  }
-  if (value.contains('eye') || value.contains('vision')) {
-    return 'assets/images/medicine/categories/eyeCare.png';
-  }
-  if (value.contains('weak') ||
-      value.contains('vitamin') ||
-      value.contains('fatigue')) {
-    return 'assets/images/medicine/categories/weakness.png';
-  }
-  if (value.contains('pain') || value.contains('ache')) {
-    return 'assets/images/medicine/categories/painReleif.png';
-  }
-  return null;
 }

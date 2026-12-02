@@ -335,7 +335,7 @@ class _RideRoutePreviewState extends State<RideRoutePreview>
       height: widget.height,
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppSpacing.shadowMd,
       ),
       clipBehavior: Clip.antiAlias,
@@ -613,7 +613,7 @@ class _EmptyRoutePreview extends StatelessWidget {
       height: height,
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

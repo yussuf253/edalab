@@ -744,7 +744,7 @@ class _ServicesGrid extends StatelessWidget {
       _ServiceItem(
         key: 'ride',
         assetPath: 'assets/icons/car.png',
-        imagePath: 'assets/images/modules/catg_ride.png',
+        imagePath: 'assets/images/modules/catg_cab.png',
         title: l10n.t('home.ride'),
         color: AppColors.ride,
         bgColor: AppColors.tile,

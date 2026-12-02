@@ -596,6 +596,7 @@ class AppLocalizations {
           'Could not read your saved location right now.',
       'common.cash': 'Cash',
       'common.search_services': 'Search services, products, restaurants...',
+      'common.retry': 'Retry',
       'common.continue_as_guest': 'Continue as Guest',
       'common.search': 'Search...',
       'home.good_morning': 'Good Morning',
@@ -1039,8 +1040,7 @@ class AppLocalizations {
       'shopping.all': 'All',
       'shopping.local_stores': 'Local Stores',
       'shopping.hero_title': 'Shop from AliExpress',
-      'shopping.hero_subtitle':
-          'Discover trending products at great prices',
+      'shopping.hero_subtitle': 'Discover trending products at great prices',
       'shopping.no_shops': 'No shops found.',
       'shopping.items_count': '{count} items',
       'grocery.title': 'Grocery',
@@ -1069,7 +1069,6 @@ class AppLocalizations {
       'pharmacy.add': 'Add',
       'pharmacy.view_cart': 'View Cart',
       'pharmacy.nearby_title': 'Nearby Pharmacies',
-      'pharmacy.all_pharmacies': 'All pharmacies',
       'pharmacy.distance_km': '{distance} km',
       'pharmacy.distance_unknown': 'Distance unavailable',
       'pharmacy.reviews_count': '{count} reviews',
@@ -1139,6 +1138,10 @@ class AppLocalizations {
       'ride.saved_location_pickup_manual':
           'Could not read your saved location. You can still choose pickup manually.',
       'ride.available_rides': 'Available Rides',
+      'ride.hero_title': 'Your ride, a tap away',
+      'ride.hero_subtitle':
+          'Rides across Djibouti in minutes, on your schedule.',
+      'ride.no_rides_available': "Ride options couldn't be loaded right now.",
       'ride.seats_eta': '{count} seats • {eta}',
       'ride.seat_count': '{count} seats',
       'ride.quick_rides': 'Quick Rides',
@@ -2241,6 +2244,7 @@ class AppLocalizations {
       'common.ready': 'Prêt',
       'common.search_services':
           'Rechercher des services, produits, restaurants...',
+      'common.retry': 'Réessayer',
       'common.continue_as_guest': 'Continuer en invite',
       'home.good_morning': 'Bonjour',
       'home.services': 'Services',
@@ -2764,7 +2768,6 @@ class AppLocalizations {
       'pharmacy.add': 'Ajouter',
       'pharmacy.view_cart': 'Voir le panier',
       'pharmacy.nearby_title': 'Pharmacies à proximité',
-      'pharmacy.all_pharmacies': 'Voir tout',
       'pharmacy.distance_km': '{distance} km',
       'pharmacy.distance_unknown': 'Distance indisponible',
       'pharmacy.reviews_count': '{count} avis',
@@ -2841,6 +2844,11 @@ class AppLocalizations {
       'ride.saved_location_pickup_manual':
           'Impossible de lire votre position enregistrée. Vous pouvez toujours choisir le point de départ manuellement.',
       'ride.available_rides': 'Trajets disponibles',
+      'ride.hero_title': 'Votre trajet, à portée de main',
+      'ride.hero_subtitle':
+          'Des trajets partout à Djibouti en quelques minutes.',
+      'ride.no_rides_available':
+          'Impossible de charger les options de trajet pour le moment.',
       'ride.seats_eta': '{count} places • {eta}',
       'ride.seat_count': '{count} places',
       'ride.quick_rides': 'Trajets rapides',
@@ -3752,6 +3760,7 @@ class AppLocalizations {
       'common.enabled': 'مفعل',
       'common.ready': 'جاهز',
       'common.search_services': 'ابحث عن الخدمات والمنتجات والمطاعم...',
+      'common.retry': 'إعادة المحاولة',
       'common.continue_as_guest': 'المتابعة كزائر',
       'home.good_morning': 'صباح الخير',
       'home.services': 'الخدمات',
@@ -4243,7 +4252,6 @@ class AppLocalizations {
       'pharmacy.add': 'إضافة',
       'pharmacy.view_cart': 'عرض السلة',
       'pharmacy.nearby_title': 'الصيدليات القريبة',
-      'pharmacy.all_pharmacies': 'كل الصيدليات',
       'pharmacy.distance_km': '{distance} كم',
       'pharmacy.distance_unknown': 'المسافة غير متاحة',
       'pharmacy.reviews_count': '{count} مراجعة',
@@ -4311,6 +4319,9 @@ class AppLocalizations {
       'ride.saved_location_pickup_manual':
           'تعذر قراءة موقعك المحفوظ. لا يزال بإمكانك اختيار نقطة الانطلاق يدوياً.',
       'ride.available_rides': 'المشاوير المتاحة',
+      'ride.hero_title': 'رحلتك بلمسة واحدة',
+      'ride.hero_subtitle': 'رحلات في كل أنحاء جيبوتي خلال دقائق.',
+      'ride.no_rides_available': 'تعذر تحميل خيارات الرحلات الآن.',
       'ride.seats_eta': '{count} مقاعد • {eta}',
       'ride.seat_count': '{count} مقاعد',
       'ride.quick_rides': 'مشاوير سريعة',
