@@ -18,6 +18,10 @@ class ProductModel {
   final String? shopId;
   final String? shopName;
 
+  /// Absolute product page URL for marketplace items (e.g. AliExpress).
+  /// Kept on the order so the shop operator can reorder the item later.
+  final String? productUrl;
+
   ProductModel({
     required this.id,
     required this.name,
@@ -37,6 +41,7 @@ class ProductModel {
     this.features = const [],
     this.shopId,
     this.shopName,
+    this.productUrl,
   });
 
   double get discountPercent {
@@ -93,6 +98,8 @@ class ProductModel {
       features: readStringList(json['features']),
       shopId: json['shopId']?.toString(),
       shopName: json['shopName']?.toString(),
+      productUrl: (json['productUrl'] ?? json['metadata']?['productUrl'])
+          ?.toString(),
     );
   }
 

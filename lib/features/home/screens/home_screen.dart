@@ -14,6 +14,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/module_screen_app_bar.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../food/screens/food_screen.dart';
 import '../../doctor/screens/doctor_screen.dart';
@@ -23,6 +24,7 @@ import '../../parcel/screens/parcel_screen.dart';
 import '../../pharmacy/screens/pharmacy_screen.dart';
 import '../../hotel/screens/hotel_screen.dart';
 import '../../home_services/screens/home_services_screen.dart';
+import '../../home_services/widgets/home_service_category_art.dart';
 import '../../laundry/screens/laundry_screen.dart';
 import '../../grocery/screens/grocery_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -94,8 +96,9 @@ class _HomeScreenState extends State<HomeScreen> {
     // ── Single-module fast-path ──────────────────────────────────────────────
     // When exactly one module is active, render its screen directly so the
     // user lands straight into the service without an extra tap.
-    // The home app bar is preserved; the module screen's own AppBar (including
-    // its back button) is hidden by collapsing toolbarHeight to 0 via Theme.
+    // The home AppBar is preserved; [ModuleScreenScope] tells the hosted
+    // module screen to drop its own title/back header, so the screen name and
+    // back button no longer repeat underneath the home bar.
     if (enabledModuleIds.length == 1) {
       Widget? moduleScreen;
       switch (enabledModuleIds.first) {
@@ -124,16 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: _buildHomeAppBar(context, user, displayName, locationDisplay),
-          body: Theme(
-            // Collapse the inner module screen's AppBar to 0 height so its
-            // title and back button are invisible without touching each screen.
-            data: Theme.of(context).copyWith(
-              appBarTheme: Theme.of(
-                context,
-              ).appBarTheme.copyWith(toolbarHeight: 0),
-            ),
-            child: moduleScreen,
-          ),
+          body: ModuleScreenScope(embedded: true, child: moduleScreen),
         );
       }
     }
@@ -257,6 +251,25 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 12),
                       _SpecialOffers(enabledModules: enabledModuleIds),
+                    ],
+                  ),
+                ),
+              ),
+
+            // Top Professionals (home services)
+            if (moduleProvider.isEnabled('home-services'))
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
+                  child: Column(
+                    children: [
+                      SectionHeader(
+                        title: l10n.t('home.top_professionals'),
+                        actionText: l10n.t('common.see_all'),
+                        onAction: () => context.push('/home-services'),
+                      ),
+                      const SizedBox(height: 12),
+                      _TopProfessionals(),
                     ],
                   ),
                 ),
@@ -450,6 +463,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
+              // Top professionals (home services).
+              if (!configKnown || moduleProvider.isEnabled('home-services'))
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
+                    child: Column(
+                      children: [
+                        _shimmerSectionHeader(
+                          titleWidth: 160,
+                          height: sectionHeaderHeight,
+                        ),
+                        const SizedBox(height: 12),
+                        _shimmerCardRow(height: 88, cardWidth: 256),
+                      ],
+                    ),
+                  ),
+                ),
+
               // Popular restaurants (food).
               if (!configKnown || moduleProvider.isEnabled('food'))
                 SliverToBoxAdapter(
@@ -604,11 +635,38 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 /// Home promo banner (single image, art ships with its own copy).
+///
+/// Each city has its own artwork: the banner follows the matched service zone,
+/// and falls back to the *nearest* known zone when the device sits in a city
+/// that hasn't launched yet (Djibouti City is still upcoming, but its customers
+/// must still see Djibouti's banner). So Djibouti and Ali Sabieh customers
+/// never see each other's launch banner. A zone with no artwork of its own, or
+/// a position that hasn't resolved yet, keeps the Ali Sabieh launch banner.
 class _PromoBanner extends StatelessWidget {
   const _PromoBanner();
 
+  static String bannerAssetForZone(String? zoneKey) {
+    switch (zoneKey) {
+      case 'djibouti_ville':
+      case 'djibouti':
+        return 'assets/images/banners/banner-djibouti.png';
+      case 'ali_sabieh':
+      default:
+        return 'assets/images/banners/banner-alisabieh.png';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Rebuild when the matched zone changes so the artwork follows the city.
+    final cityProvider = context.watch<CityAvailabilityProvider>();
+    // Matched (live) zone first, then the closest known one: an upcoming city
+    // has no matched zone, but its residents still belong to that banner.
+    final zoneKey =
+        cityProvider.matchedZone?.id ??
+        cityProvider.nearestZone?.id ??
+        ZoneScope.currentZoneKey;
+    final bannerAsset = bannerAssetForZone(zoneKey);
     return Container(
       height: 132,
       decoration: BoxDecoration(
@@ -620,8 +678,8 @@ class _PromoBanner extends StatelessWidget {
             offset: const Offset(0, 10),
           ),
         ],
-        image: const DecorationImage(
-          image: AssetImage('assets/images/banners/banner.png'),
+        image: DecorationImage(
+          image: AssetImage(bannerAsset),
           fit: BoxFit.cover,
           alignment: Alignment.center,
         ),
@@ -661,6 +719,15 @@ class _ServicesGrid extends StatelessWidget {
       _ServiceItem(
         key: 'doctor',
         assetPath: 'assets/icons/doctor.png',
+        // The doctor category artwork used by the doctor screen, drawn through
+        // the same art widget so the figure is scaled into the tile instead of
+        // being cropped out of its wide canvas.
+        imagePath: 'assets/images/doctor/main_category/doc.png',
+        imageArt: _ServiceImageArt(
+          sourceAspectRatio: 340 / 220,
+          contentWidthFraction: 0.32,
+          contentHeightFraction: 0.78,
+        ),
         title: l10n.t('home.doctor'),
         color: AppColors.doctor,
         bgColor: AppColors.tile,
@@ -738,7 +805,43 @@ class _ServicesGrid extends StatelessWidget {
       );
     }
 
-    // ── 4-column icon-tile grid (any module count) ────────────────
+    // ── 2 modules: two wide cards, side by side ─────────────────────────────
+    if (services.length == 2) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _WideServiceCard(service: services[0])),
+              const SizedBox(width: 10),
+              Expanded(child: _WideServiceCard(service: services[1])),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // ── 3 modules: two tiles + one wide card filling the remaining space ─────
+    if (services.length == 3) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: SizedBox(
+          height: 100,
+          child: Row(
+            children: [
+              Expanded(child: _ServiceTile(service: services[0], tileSize: 48)),
+              const SizedBox(width: 10),
+              Expanded(child: _ServiceTile(service: services[1], tileSize: 48)),
+              const SizedBox(width: 10),
+              Expanded(flex: 2, child: _WideServiceCard(service: services[2])),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // ── 4+ modules: 4-column icon-tile grid ──────────────────────────────────
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GridView.builder(
@@ -751,78 +854,7 @@ class _ServicesGrid extends StatelessWidget {
           childAspectRatio: serviceGridAspectRatio,
         ),
         itemCount: services.length,
-        itemBuilder: (context, index) {
-          final service = services[index];
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => context.push(service.route),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final tileSize = constraints.maxWidth.clamp(46.0, 62.0);
-                return Column(
-                  mainAxisSize: MainAxisSize.max,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Container(
-                        width: tileSize,
-                        height: tileSize,
-                        decoration: BoxDecoration(
-                          color: service.imagePath == null
-                              ? service.bgColor
-                              : null,
-                          borderRadius: BorderRadius.circular(18),
-                          border: service.imagePath == null
-                              ? Border.all(color: AppColors.border)
-                              : null,
-                        ),
-                        child: service.imagePath != null
-                            ? Image.asset(
-                                service.imagePath!,
-                                fit: BoxFit.cover,
-                                alignment: Alignment.topCenter,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Icon(
-                                      LucideIcons.layoutGrid,
-                                      color: service.color,
-                                      size: 24,
-                                    ),
-                              )
-                            : Padding(
-                                padding: EdgeInsets.all(tileSize * 0.26),
-                                child: Image.asset(
-                                  service.assetPath,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Icon(
-                                      LucideIcons.layoutGrid,
-                                      color: service.color,
-                                      size: 24,
-                                    );
-                                  },
-                                ),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      service.title,
-                      style: AppTextStyles.labelMedium.copyWith(
-                        color: AppColors.dark,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 11.5,
-                        height: 1.25,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                );
-              },
-            ),
-          );
-        },
+        itemBuilder: (context, index) => _ServiceTile(service: services[index]),
       ),
     );
   }
@@ -922,6 +954,58 @@ class _ServicesGridShimmer extends StatelessWidget {
       );
     }
 
+    // Two wide cards, matching the loaded 2-module row.
+    if (count == 2) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20),
+        child: Row(
+          children: [
+            Expanded(
+              child: ShimmerBlock(
+                width: double.infinity,
+                height: 76,
+                radius: 18,
+              ),
+            ),
+            SizedBox(width: 10),
+            Expanded(
+              child: ShimmerBlock(
+                width: double.infinity,
+                height: 76,
+                radius: 18,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Two tiles plus a wide card, matching the loaded 3-module row.
+    if (count == 3) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20),
+        child: SizedBox(
+          height: 100,
+          child: Row(
+            children: [
+              Expanded(child: _GridServiceTileShimmer()),
+              SizedBox(width: 10),
+              Expanded(child: _GridServiceTileShimmer()),
+              SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: ShimmerBlock(
+                  width: double.infinity,
+                  height: 100,
+                  radius: 18,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     // Always the same 4-column grid the loaded view uses.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -964,10 +1048,190 @@ class _GridServiceTileShimmer extends StatelessWidget {
   }
 }
 
+/// One module slot: icon tile over a centred label.
+///
+/// Used by the 4-column grid and by the narrow columns of the 3-module row, so
+/// every layout draws the same tile at the same proportions.
+class _ServiceTile extends StatelessWidget {
+  const _ServiceTile({required this.service, this.tileSize});
+
+  final _ServiceItem service;
+
+  /// Fixed artwork size; when null the tile fills the width it is given.
+  final double? tileSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push(service.route),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = tileSize ?? constraints.maxWidth.clamp(46.0, 62.0);
+          return Column(
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              _ServiceImage(service: service, size: size),
+              const SizedBox(height: 8),
+              Text(
+                service.title,
+                style: AppTextStyles.labelMedium.copyWith(
+                  color: AppColors.dark,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 11.5,
+                  height: 1.25,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Module artwork: the shipped category image when there is one, otherwise the
+/// module icon on a hairline tile. Shared by every services-grid layout.
+class _ServiceImage extends StatelessWidget {
+  const _ServiceImage({
+    required this.service,
+    required this.size,
+    this.radius = 18,
+  });
+
+  final _ServiceItem service;
+  final double size;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final imagePath = service.imagePath;
+    final imageArt = service.imageArt;
+    if (imageArt != null) {
+      // Artwork that needs framing (wide canvas, figure on one edge) goes
+      // through the shared category-art widget, which centres and scales the
+      // figure inside the square.
+      return SizedBox(
+        width: size,
+        height: size,
+        child: HomeServiceCategoryArt(
+          imagePath: imagePath,
+          borderRadius: BorderRadius.circular(radius),
+          fallbackIcon: LucideIcons.layoutGrid,
+          fallbackColor: service.color,
+          sourceAspectRatio: imageArt.sourceAspectRatio,
+          contentWidthFraction: imageArt.contentWidthFraction,
+          contentHeightFraction: imageArt.contentHeightFraction,
+        ),
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: imagePath == null ? service.bgColor : null,
+          borderRadius: BorderRadius.circular(radius),
+          border: imagePath == null
+              ? Border.all(color: AppColors.border)
+              : null,
+        ),
+        child: imagePath != null
+            ? Image.asset(
+                imagePath,
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+                errorBuilder: (context, error, stackTrace) => Icon(
+                  LucideIcons.layoutGrid,
+                  color: service.color,
+                  size: size * 0.4,
+                ),
+              )
+            : Padding(
+                padding: EdgeInsets.all(size * 0.26),
+                child: Image.asset(
+                  service.assetPath,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    LucideIcons.layoutGrid,
+                    color: service.color,
+                    size: size * 0.4,
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// Horizontal module card: artwork on the leading edge, name beside it.
+///
+/// Fills the width it is given, which is how the 2-module row lands two full
+/// width cards and the 3-module row gives the third one the remaining slot.
+class _WideServiceCard extends StatelessWidget {
+  const _WideServiceCard({required this.service});
+
+  final _ServiceItem service;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push(service.route),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            _ServiceImage(service: service, size: 52, radius: 14),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                service.title,
+                style: AppTextStyles.labelLarge.copyWith(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Framing for module artwork whose figure sits inside a wider canvas.
+class _ServiceImageArt {
+  const _ServiceImageArt({
+    required this.sourceAspectRatio,
+    required this.contentWidthFraction,
+    required this.contentHeightFraction,
+  });
+
+  final double sourceAspectRatio;
+  final double contentWidthFraction;
+  final double contentHeightFraction;
+}
+
 class _ServiceItem {
   final String key;
   final String assetPath;
   final String? imagePath;
+
+  /// Framing for artwork whose figure sits inside a wider canvas.
+  final _ServiceImageArt? imageArt;
   final String title;
   final Color color;
   final Color bgColor;
@@ -977,6 +1241,7 @@ class _ServiceItem {
     required this.key,
     required this.assetPath,
     this.imagePath,
+    this.imageArt,
     required this.title,
     required this.color,
     required this.bgColor,
@@ -1450,11 +1715,7 @@ class _PopularRestaurantDish extends StatelessWidget {
 
   Widget _fallback() {
     return const Center(
-      child: Icon(
-        LucideIcons.sandwich,
-        size: 20,
-        color: AppColors.mediumGrey,
-      ),
+      child: Icon(LucideIcons.sandwich, size: 20, color: AppColors.mediumGrey),
     );
   }
 }
@@ -1607,6 +1868,145 @@ class _TopDoctors extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Home-service professionals for the home feed: the same compact card as the
+/// doctors row (photo, name, speciality, rating), so the two people rails read
+/// as one family.
+class _TopProfessionals extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<dynamic>(
+      future: ApiClient.get(
+        ZoneScope.appendZone('/catalog/home-service-providers'),
+      ),
+      builder: (context, snapshot) {
+        final providers = snapshot.hasData
+            ? ((snapshot.data as List)
+                  .map(
+                    (entry) => HomeServiceProviderModel.fromApi(
+                      Map<String, dynamic>.from(entry as Map),
+                    ),
+                  )
+                  .take(3)
+                  .toList())
+            : const <HomeServiceProviderModel>[];
+
+        return SizedBox(
+          height: 88,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: providers.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final provider = providers[index];
+              final years = provider.yearsExperience?.trim();
+              final imageUrl = provider.imageUrl?.trim();
+              final hasImage = imageUrl != null && imageUrl.isNotEmpty;
+              return GestureDetector(
+                onTap: () =>
+                    context.push('/home-services/provider/${provider.id}'),
+                child: Container(
+                  width: 256,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: AppColors.tile,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: hasImage
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.network(
+                                  imageUrl,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Icon(
+                                    provider.categoryIcon,
+                                    color: AppColors.mediumGrey,
+                                    size: 26,
+                                  ),
+                                ),
+                              )
+                            : Icon(
+                                provider.categoryIcon,
+                                color: AppColors.mediumGrey,
+                                size: 26,
+                              ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              provider.name,
+                              style: AppTextStyles.labelLarge.copyWith(
+                                fontSize: 13.5,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              provider.title,
+                              style: AppTextStyles.caption,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                const Icon(
+                                  CupertinoIcons.star_fill,
+                                  size: 13,
+                                  color: AppColors.warning,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  '${provider.rating}',
+                                  style: AppTextStyles.labelSmall.copyWith(
+                                    color: AppColors.dark,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                                if (years != null && years.isNotEmpty) ...[
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      years,
+                                      style: AppTextStyles.caption,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ],
@@ -1785,11 +2185,7 @@ class _HomeAvatar extends StatelessWidget {
                 ),
               ),
             )
-          : Icon(
-              LucideIcons.user,
-              color: AppColors.primary,
-              size: size * 0.5,
-            ),
+          : Icon(LucideIcons.user, color: AppColors.primary, size: size * 0.5),
     );
   }
 }

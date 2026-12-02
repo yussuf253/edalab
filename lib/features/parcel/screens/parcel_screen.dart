@@ -247,7 +247,10 @@ class _ParcelScreenState extends State<ParcelScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: ModuleScreenAppBar(title: _text('title')),
+      appBar: ModuleScreenAppBar(
+        embedded: ModuleScreenScope.embeddedOf(context),
+        title: _text('title'),
+      ),
       body: Column(
         children: [
           Padding(
@@ -675,9 +678,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Icon(
-                      _step == 0
-                          ? LucideIcons.arrowRight
-                          : LucideIcons.truck,
+                      _step == 0 ? LucideIcons.arrowRight : LucideIcons.truck,
                     ),
               label: Text(_text(_step == 0 ? 'continue' : 'send_request')),
             ),
@@ -806,11 +807,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              LucideIcons.cloudOff,
-              size: 40,
-              color: AppColors.grey,
-            ),
+            const Icon(LucideIcons.cloudOff, size: 40, color: AppColors.grey),
             const SizedBox(height: 12),
             Text(_error!, textAlign: TextAlign.center),
             const SizedBox(height: 10),

@@ -787,6 +787,8 @@
   "pharmacyLabel": "Pharmacie",
   "noteLabel": "Note",
   "viewRxAction": "Voir l'ordonnance",
+  "reorderOnAliexpress": "Recommander sur AliExpress",
+  "linkCouldNotOpen": "Impossible d'ouvrir le lien",
   "recently": "récemment",
   "medicines": "Médicaments",
   "addMedicine": "Ajouter un médicament",

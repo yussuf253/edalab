@@ -1561,6 +1561,10 @@ function serializeQueueOrderItem(
     '';
   const prescriptionNote =
     firstItemMetadata?.prescriptionNote?.toString().trim() ?? '';
+  // Marketplace source link (e.g. AliExpress) captured at checkout so the
+  // operator can reorder the item without searching for it again.
+  const aliexpressProductUrl =
+    firstItemMetadata?.productUrl?.toString().trim() ?? '';
   return {
     id: order.id,
     module: queueModuleForOrder(order.moduleType),
@@ -1581,6 +1585,8 @@ function serializeQueueOrderItem(
     customerUserId: order.userId,
     providerId,
     categorySlug,
+    aliexpressProductUrl:
+      aliexpressProductUrl.length > 0 ? aliexpressProductUrl : null,
     prescriptionRequest,
     prescription:
       prescriptionRequest ||

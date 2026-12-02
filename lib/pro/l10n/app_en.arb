@@ -795,6 +795,8 @@
   "pharmacyLabel": "Pharmacy",
   "noteLabel": "Note",
   "viewRxAction": "View Rx",
+  "reorderOnAliexpress": "Reorder on AliExpress",
+  "linkCouldNotOpen": "Could not open the link",
   "recently": "recently",
   "medicines": "Medicines",
   "addMedicine": "Add Medicine",

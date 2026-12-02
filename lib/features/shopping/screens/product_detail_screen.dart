@@ -579,6 +579,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             description: product.description,
                             shopId: product.shopId,
                             shopName: product.shopName,
+                            productUrl: product.productUrl,
                             color: product.colors.isNotEmpty
                                 ? product.colors[_selectedColor]
                                 : null,

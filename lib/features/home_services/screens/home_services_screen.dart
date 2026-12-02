@@ -228,6 +228,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: ModuleScreenAppBar(
+          embedded: ModuleScreenScope.embeddedOf(context),
           title: l10n.t('home_services.title'),
           search: AppSearchBar(
             hint: l10n.t('home_services.search_hint'),

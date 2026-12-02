@@ -207,6 +207,22 @@ class _ShopOrdersQueueScreenState extends State<ShopOrdersQueueScreen> {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
+  /// Opens the AliExpress product page so the operator can buy the item.
+  Future<void> _openExternal(String url) async {
+    final uri = Uri.tryParse(url.trim());
+    if (uri == null) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.linkCouldNotOpen),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -404,6 +420,8 @@ class _ShopOrdersQueueScreenState extends State<ShopOrdersQueueScreen> {
     final prescriptionImageUrl = prescription['imageUrl']?.toString() ?? '';
     final prescriptionPharmacy = prescription['pharmacy']?.toString() ?? '';
     final prescriptionNote = prescription['note']?.toString() ?? '';
+    // Marketplace source link (AliExpress) captured at checkout, when present.
+    final aliexpressUrl = item['aliexpressProductUrl']?.toString() ?? '';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -544,6 +562,12 @@ class _ShopOrdersQueueScreenState extends State<ShopOrdersQueueScreen> {
                     onPressed: () => _openPrescription(prescriptionImageUrl),
                     icon: const Icon(LucideIcons.fileText, size: 18),
                     label: Text(l10n.viewRxAction),
+                  ),
+                if (aliexpressUrl.isNotEmpty)
+                  OutlinedButton.icon(
+                    onPressed: () => _openExternal(aliexpressUrl),
+                    icon: const Icon(LucideIcons.externalLink, size: 18),
+                    label: Text(l10n.reorderOnAliexpress),
                   ),
               ],
             ),

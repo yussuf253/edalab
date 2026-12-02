@@ -605,6 +605,7 @@ class AppLocalizations {
       'home.special_offers': 'Special Offers',
       'home.popular_restaurants': 'Popular Restaurants',
       'home.top_doctors': 'Top Doctors',
+      'home.top_professionals': 'Top Professionals',
       'home.trending_products': 'Trending Products',
       'home.food': 'Food',
       'home.shopping': 'Shopping',
@@ -1079,6 +1080,10 @@ class AppLocalizations {
       'pharmacy.no_pharmacies_title': 'No pharmacies found nearby',
       'pharmacy.no_pharmacies_subtitle':
           'Enable location or update your address to discover available pharmacies.',
+      'pharmacy.load_failed_title': 'Could not load pharmacies',
+      'pharmacy.load_failed_subtitle':
+          'Something went wrong while fetching pharmacies. Check your connection and try again.',
+      'pharmacy.retry': 'Try again',
       'pharmacy.no_results_for_pharmacy':
           'No medicines match this pharmacy yet. Try another pharmacy.',
       'pharmacy.store_use_for_browse': 'Use this pharmacy for browsing',
@@ -2242,6 +2247,7 @@ class AppLocalizations {
       'home.special_offers': 'Offres spéciales',
       'home.popular_restaurants': 'Restaurants populaires',
       'home.top_doctors': 'Meilleurs médecins',
+      'home.top_professionals': 'Meilleurs professionnels',
       'home.trending_products': 'Produits tendance',
       'home.food': 'Repas',
       'home.shopping': 'Shopping',
@@ -2769,6 +2775,10 @@ class AppLocalizations {
       'pharmacy.no_pharmacies_title': 'Aucune pharmacie à proximité',
       'pharmacy.no_pharmacies_subtitle':
           'Activez la localisation ou mettez à jour votre adresse pour voir les pharmacies disponibles.',
+      'pharmacy.load_failed_title': 'Impossible de charger les pharmacies',
+      'pharmacy.load_failed_subtitle':
+          'Une erreur est survenue lors du chargement des pharmacies. Vérifiez votre connexion et réessayez.',
+      'pharmacy.retry': 'Réessayer',
       'pharmacy.no_results_for_pharmacy':
           'Aucun médicament ne correspond à cette pharmacie pour le moment.',
       'pharmacy.store_use_for_browse':
@@ -3748,6 +3758,7 @@ class AppLocalizations {
       'home.special_offers': 'العروض الخاصة',
       'home.popular_restaurants': 'المطاعم الشائعة',
       'home.top_doctors': 'أفضل الأطباء',
+      'home.top_professionals': 'أفضل المحترفين',
       'home.trending_products': 'المنتجات الرائجة',
       'home.food': 'الطعام',
       'home.shopping': 'التسوق',
@@ -4243,6 +4254,10 @@ class AppLocalizations {
       'pharmacy.no_pharmacies_title': 'لا توجد صيدليات قريبة',
       'pharmacy.no_pharmacies_subtitle':
           'فعّل الموقع أو حدّث عنوانك لعرض الصيدليات المتاحة.',
+      'pharmacy.load_failed_title': 'تعذر تحميل الصيدليات',
+      'pharmacy.load_failed_subtitle':
+          'حدث خطأ أثناء جلب الصيدليات. تحقق من اتصالك وحاول مرة أخرى.',
+      'pharmacy.retry': 'إعادة المحاولة',
       'pharmacy.no_results_for_pharmacy':
           'لا توجد أدوية مطابقة لهذه الصيدلية حاليا.',
       'pharmacy.store_use_for_browse': 'استخدم هذه الصيدلية للتصفح',

@@ -736,6 +736,8 @@
   "pharmacyLabel": "صيدلية",
   "noteLabel": "ملاحظة",
   "viewRxAction": "عرض الوصفة",
+  "reorderOnAliexpress": "اطلب مجدداً من AliExpress",
+  "linkCouldNotOpen": "تعذر فتح الرابط",
   "recently": "مؤخراً",
   "medicines": "أدوية",
   "addMedicine": "إضافة دواء",

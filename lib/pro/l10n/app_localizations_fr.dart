@@ -2375,6 +2375,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get viewRxAction => 'Voir Rx';
 
   @override
+  String get reorderOnAliexpress => 'Recommander sur AliExpress';
+
+  @override
+  String get linkCouldNotOpen => 'Impossible d\'ouvrir le lien';
+
+  @override
   String get recently => 'Récemment';
 
   @override

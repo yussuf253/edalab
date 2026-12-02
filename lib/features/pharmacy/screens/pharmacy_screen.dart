@@ -22,6 +22,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/services/media_upload_service.dart';
 import '../../../core/utils/auth_gate.dart';
+import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_search_bar.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/module_screen_app_bar.dart';
@@ -47,6 +48,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
   bool _isSubmittingPrescription = false;
   String _searchQuery = '';
   String? _selectedPharmacyName;
+  String? _pharmaciesError;
   _ResolvedPharmacyLocation? _resolvedLocation;
   String _prescriptionSubmitStage = '';
   Timer? _searchDebounce;
@@ -138,6 +140,12 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
             ),
           )
           .toList(growable: false);
+      // Logged so an empty list can be traced to the zone filter rather than a
+      // failed request.
+      debugPrint(
+        '[Pharmacy] ${pharmacies.length} pharmacies returned '
+        '(zone=${ZoneScope.currentZoneKey ?? 'none'})',
+      );
       if (!mounted) return;
       final selected = _selectedPharmacyName?.trim().toLowerCase();
       final hasSelected =
@@ -147,6 +155,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
           );
       setState(() {
         _pharmacies = pharmacies;
+        _pharmaciesError = null;
         _selectedPharmacyName = pharmacies.isEmpty || !hasSelected
             ? null
             : _selectedPharmacyName;
@@ -161,19 +170,36 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
           'source': 'remote',
         },
       );
-    } catch (_) {
+    } catch (error) {
+      // Never swallow this: a silent empty list is indistinguishable from
+      // "there are no pharmacies", which hides real failures (RLS, network,
+      // zone filtering). The user sees a retryable error, the console keeps the
+      // detail.
+      debugPrint('[Pharmacy] Pharmacies request failed: $error');
       if (!mounted) return;
-      setState(() => _isLoadingPharmacies = false);
+      setState(() {
+        _pharmacies = const [];
+        _pharmaciesError = error.toString();
+        _isLoadingPharmacies = false;
+      });
       AnalyticsService.instance.track(
         AnalyticsEvents.catalogResultsLoaded,
         properties: {
           'module': 'pharmacy',
           'entity_type': 'pharmacy',
-          'result_count': _pharmacies.length,
-          'source': 'fallback_empty',
+          'result_count': 0,
+          'source': 'error',
         },
       );
     }
+  }
+
+  void _retryPharmacies() {
+    setState(() {
+      _isLoadingPharmacies = true;
+      _pharmaciesError = null;
+    });
+    _loadPharmacies(location: _resolvedLocation);
   }
 
   Future<_ResolvedPharmacyLocation?> _resolveLocation({
@@ -524,6 +550,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: ModuleScreenAppBar(
+          embedded: ModuleScreenScope.embeddedOf(context),
           title: l10n.t('pharmacy.title'),
           search: AppSearchBar(
             hint: l10n.t('pharmacy.search_hint'),
@@ -680,6 +707,67 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                       ),
                     ),
                   )
+                else if (_pharmaciesError != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: AppSpacing.shadowSm,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  LucideIcons.circleAlert,
+                                  size: 18,
+                                  color: AppColors.error,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    l10n.t('pharmacy.load_failed_title'),
+                                    style: AppTextStyles.labelLarge,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.t('pharmacy.load_failed_subtitle'),
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _pharmaciesError!,
+                              maxLines: 4,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: AppButton(
+                                text: l10n.t('pharmacy.retry'),
+                                icon: LucideIcons.refreshCw,
+                                width: 170,
+                                onPressed: _retryPharmacies,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
                 else if (_pharmacies.isEmpty)
                   SliverToBoxAdapter(
                     child: Padding(
@@ -812,9 +900,9 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                                   height: 56,
                                   child:
                                       _medicineCategoryImage(
-                                        medicine.category,
-                                      ) !=
-                                      null
+                                            medicine.category,
+                                          ) !=
+                                          null
                                       ? Image.asset(
                                           _medicineCategoryImage(
                                             medicine.category,
@@ -1526,10 +1614,7 @@ class _PrescriptionRequestSheetState extends State<_PrescriptionRequestSheet> {
                         onPressed: _isPickingImage
                             ? null
                             : () => _pickPrescriptionImage(ImageSource.gallery),
-                        icon: const Icon(
-                          LucideIcons.images,
-                          size: 18,
-                        ),
+                        icon: const Icon(LucideIcons.images, size: 18),
                         label: Text(
                           l10n.t('pharmacy.prescription_image_gallery'),
                         ),

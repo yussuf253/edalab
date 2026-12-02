@@ -174,6 +174,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: ModuleScreenAppBar(
+          embedded: ModuleScreenScope.embeddedOf(context),
           title: l10n.t('grocery.title'),
           search: AppSearchBar(
             hint: l10n.t('grocery.search_hint'),
@@ -555,11 +556,14 @@ class _GroceryScreenState extends State<GroceryScreen> {
 
 String? _groceryCategoryImage(String value) {
   final normalized = value.toLowerCase();
-  if (normalized.contains('fruit')) return 'assets/images/grocery/grocery_fruits.png';
+  if (normalized.contains('fruit'))
+    return 'assets/images/grocery/grocery_fruits.png';
   if (normalized.contains('veg') || normalized.contains('salad')) {
     return 'assets/images/grocery/grocery_vegetable.png';
   }
-  if (normalized.contains('dairy') || normalized.contains('egg') || normalized.contains('milk')) {
+  if (normalized.contains('dairy') ||
+      normalized.contains('egg') ||
+      normalized.contains('milk')) {
     return 'assets/images/grocery/grocery_dairy.png';
   }
   if (normalized.contains('bakery') || normalized.contains('bread')) {
@@ -568,8 +572,10 @@ String? _groceryCategoryImage(String value) {
   if (normalized.contains('biscuit')) {
     return 'assets/images/grocery/grocery_biscuits.png';
   }
-  if (normalized.contains('snack')) return 'assets/images/grocery/grocery_snacks.png';
-  if (normalized.contains('frozen')) return 'assets/images/grocery/grocery_frozen.png';
+  if (normalized.contains('snack'))
+    return 'assets/images/grocery/grocery_snacks.png';
+  if (normalized.contains('frozen'))
+    return 'assets/images/grocery/grocery_frozen.png';
   if (normalized.contains('house') || normalized.contains('clean')) {
     return 'assets/images/grocery/grocery_household.png';
   }

@@ -2307,6 +2307,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get viewRxAction => 'عرض الوصفة';
 
   @override
+  String get reorderOnAliexpress => 'اطلب مجدداً من AliExpress';
+
+  @override
+  String get linkCouldNotOpen => 'تعذر فتح الرابط';
+
+  @override
   String get recently => 'مؤخراً';
 
   @override

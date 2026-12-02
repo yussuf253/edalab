@@ -153,6 +153,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: ModuleScreenAppBar(
+          embedded: ModuleScreenScope.embeddedOf(context),
           title: l10n.t('doctor.title'),
           search: AppSearchBar(
             hint: l10n.t('doctor.search_hint'),

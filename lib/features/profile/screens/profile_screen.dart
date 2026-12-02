@@ -405,59 +405,72 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                ...LanguageProvider.supportedLanguages.map((language) {
-                  final isSelected =
-                      language.locale.languageCode ==
-                      languageProvider.locale.languageCode;
-                  return GestureDetector(
-                    onTap: () async {
-                      await languageProvider.setLocale(language.locale);
-                      if (sheetContext.mounted) {
-                        Navigator.of(sheetContext).pop();
-                      }
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.primary.withValues(alpha: 0.08)
-                            : AppColors.background,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.primary
-                              : AppColors.border,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  language.nativeName,
-                                  style: AppTextStyles.labelLarge,
+                // Scrollable + flexible so the sheet never overflows on
+                // shorter screens when the tiles don't all fit.
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ...LanguageProvider.supportedLanguages.map((language) {
+                          final isSelected =
+                              language.locale.languageCode ==
+                              languageProvider.locale.languageCode;
+                          return GestureDetector(
+                            onTap: () async {
+                              await languageProvider.setLocale(language.locale);
+                              if (sheetContext.mounted) {
+                                Navigator.of(sheetContext).pop();
+                              }
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? AppColors.primary.withValues(alpha: 0.08)
+                                    : AppColors.background,
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : AppColors.border,
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  language.englishName,
-                                  style: AppTextStyles.caption,
-                                ),
-                              ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          language.nativeName,
+                                          style: AppTextStyles.labelLarge,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          language.englishName,
+                                          style: AppTextStyles.caption,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (isSelected)
+                                    const Icon(
+                                      LucideIcons.checkCircle,
+                                      color: AppColors.primary,
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          if (isSelected)
-                            const Icon(
-                              LucideIcons.checkCircle,
-                              color: AppColors.primary,
-                            ),
-                        ],
-                      ),
+                          );
+                        }),
+                      ],
                     ),
-                  );
-                }),
+                  ),
+                ),
               ],
             ),
           ),

@@ -80,7 +80,10 @@ class _LaundryScreenState extends State<LaundryScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: ModuleScreenAppBar(title: l10n.t('laundry.title')),
+        appBar: ModuleScreenAppBar(
+          embedded: ModuleScreenScope.embeddedOf(context),
+          title: l10n.t('laundry.title'),
+        ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(

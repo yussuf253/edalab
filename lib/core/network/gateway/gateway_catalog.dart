@@ -221,19 +221,11 @@ Future<dynamic> _products(GatewayRequest request) async {
     if (categoryId != null) query = query.eq('categoryId', categoryId);
     final medicines = await query.order('createdAt', ascending: false);
 
-    final zoneFiltered = _zoneFilter(
-      medicines.map((row) {
-        final raw = row['pharmacy'];
-        if (raw is! Map) return row;
-        return <String, dynamic>{
-          ...row,
-          'cityZone': raw['cityZone'],
-        };
-      }).toList(),
-      zoneKey,
-    );
-
-    return zoneFiltered.map((medicine) {
+    // Not zone-filtered: the imported stock is tagged `djibouti_ville`, which
+    // the app cannot match while that zone is inactive, so filtering hid the
+    // whole imported catalogue. Zone stays a delivery concern, not a
+    // catalogue one.
+    return medicines.map((medicine) {
       final rawPharmacy = medicine['pharmacy'];
       final rawCategory = medicine['category'];
       return _serializeMedicineAsProduct(
@@ -335,12 +327,14 @@ Future<dynamic> _pharmacies(GatewayRequest request) async {
   final radiusKm = radiusRaw != null && radiusRaw > 0
       ? math.min(radiusRaw, 25.0)
       : 5.0;
-  final zoneKey = await _zoneKey(request);
 
   final pharmacies = await SupabaseGateway.table('Pharmacy').select(
     '*,medicines:Medicine(price,requiresPrescription)',
   );
-  final ordered = _zoneFilter(pharmacies, zoneKey)
+  // Not zone-filtered: every imported pharmacy is tagged `djibouti_ville`
+  // while that zone is inactive, so a matched zone (e.g. `ali_sabieh`) hid
+  // those pharmacies entirely. Distance sorting still puts the closest first.
+  final ordered = pharmacies
     ..sort((left, right) {
       final byRating = _toDouble(right['rating']).compareTo(_toDouble(left['rating']));
       if (byRating != 0) return byRating;

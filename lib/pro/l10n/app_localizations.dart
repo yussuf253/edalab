@@ -4396,6 +4396,18 @@ abstract class AppLocalizations {
   /// **'View Rx'**
   String get viewRxAction;
 
+  /// No description provided for @reorderOnAliexpress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder on AliExpress'**
+  String get reorderOnAliexpress;
+
+  /// No description provided for @linkCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link'**
+  String get linkCouldNotOpen;
+
   /// No description provided for @recently.
   ///
   /// In en, this message translates to:

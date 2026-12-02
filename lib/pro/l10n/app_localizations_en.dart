@@ -2327,6 +2327,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewRxAction => 'View Rx';
 
   @override
+  String get reorderOnAliexpress => 'Reorder on AliExpress';
+
+  @override
+  String get linkCouldNotOpen => 'Could not open the link';
+
+  @override
   String get recently => 'Recently';
 
   @override

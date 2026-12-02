@@ -362,6 +362,9 @@ class CartProvider extends ChangeNotifier {
             'itemDescription': item.description,
             'shopId': item.shopId,
             'shopName': item.shopName,
+            // Marketplace source link (AliExpress) so the operator can
+            // reorder the item after the customer has paid.
+            'productUrl': item.productUrl,
           }..removeWhere((_, value) {
             if (value == null) return true;
             if (value is String && value.trim().isEmpty) return true;

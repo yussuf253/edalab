@@ -9,6 +9,10 @@ class CartItem {
   final String? size;
   final String? shopId;
   final String? shopName;
+
+  /// Marketplace product page (e.g. AliExpress) the item was sourced from.
+  /// Stored on the order so the shop operator can reorder it in one tap.
+  final String? productUrl;
   int quantity;
   final String moduleType; // 'shopping', 'food', 'pharmacy', 'grocery'
   final List<Map<String, dynamic>>? customizations;
@@ -24,6 +28,7 @@ class CartItem {
     this.size,
     this.shopId,
     this.shopName,
+    this.productUrl,
     this.quantity = 1,
     required this.moduleType,
     this.customizations,
@@ -43,6 +48,7 @@ class CartItem {
       'size': size,
       'shopId': shopId,
       'shopName': shopName,
+      'productUrl': productUrl,
       'quantity': quantity,
       'moduleType': moduleType,
       'customizations': customizations,
@@ -61,6 +67,7 @@ class CartItem {
       size: json['size']?.toString(),
       shopId: json['shopId']?.toString(),
       shopName: json['shopName']?.toString(),
+      productUrl: json['productUrl']?.toString(),
       quantity: (json['quantity'] as num?)?.toInt() ?? 1,
       moduleType: json['moduleType']?.toString() ?? '',
       customizations: (json['customizations'] as List?)

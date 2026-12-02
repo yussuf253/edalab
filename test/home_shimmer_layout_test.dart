@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:edalab/core/localization/app_localizations.dart';
 import 'package:edalab/core/modules/module_access_service.dart';
 import 'package:edalab/core/providers/auth_provider.dart';
+import 'package:edalab/core/providers/city_availability_provider.dart';
 import 'package:edalab/core/providers/module_provider.dart';
 import 'package:edalab/core/providers/notification_provider.dart';
 import 'package:edalab/core/providers/user_location_provider.dart';
@@ -25,6 +26,10 @@ Future<void> _pumpHome(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthProvider>(create: (_) => AuthProvider()),
+        // The home banner picks its artwork from the matched service zone.
+        ChangeNotifierProvider<CityAvailabilityProvider>(
+          create: (_) => CityAvailabilityProvider(),
+        ),
         ChangeNotifierProvider<ModuleProvider>.value(value: moduleProvider),
         ChangeNotifierProvider<UserLocationProvider>(
           create: (_) => UserLocationProvider(),

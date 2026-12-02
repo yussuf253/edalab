@@ -315,7 +315,10 @@ class _RideScreenState extends State<RideScreen> {
         },
         child: Scaffold(
           backgroundColor: AppColors.background,
-          appBar: ModuleScreenAppBar(title: l10n.t('ride.title')),
+          appBar: ModuleScreenAppBar(
+            embedded: ModuleScreenScope.embeddedOf(context),
+            title: l10n.t('ride.title'),
+          ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -397,7 +400,10 @@ class _RideScreenState extends State<RideScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: ModuleScreenAppBar(title: l10n.t('ride.title')),
+        appBar: ModuleScreenAppBar(
+          embedded: ModuleScreenScope.embeddedOf(context),
+          title: l10n.t('ride.title'),
+        ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
