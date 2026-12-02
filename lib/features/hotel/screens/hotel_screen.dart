@@ -146,7 +146,7 @@ class _HotelScreenState extends State<HotelScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: AppSpacing.moduleSectionHeaderPadding,
                 child: Text(
                   l10n.t('hotel.popular_destinations'),
                   style: AppTextStyles.h4,
@@ -158,7 +158,7 @@ class _HotelScreenState extends State<HotelScreen> {
                 height: 100,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                   children: [
                     _DestChip(
                       '🏖️',
@@ -206,7 +206,7 @@ class _HotelScreenState extends State<HotelScreen> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                padding: AppSpacing.moduleSectionHeaderPadding,
                 child: Row(
                   children: [
                     Text(l10n.t('hotel.recommended'), style: AppTextStyles.h4),

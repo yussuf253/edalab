@@ -254,7 +254,9 @@ class _ParcelScreenState extends State<ParcelScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            // Same module rhythm as the other service screens: 16 below the
+            // header (the parcel flow keeps its own tighter 16 side gutters).
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: SegmentedButton<int>(
               style: SegmentedButton.styleFrom(
                 backgroundColor: AppColors.white,

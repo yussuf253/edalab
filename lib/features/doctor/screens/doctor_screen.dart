@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_search_bar.dart';
@@ -165,7 +166,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: AppSpacing.moduleHeroPadding,
                 child: Container(
                   height: 132,
                   padding: const EdgeInsets.all(18),
@@ -214,7 +215,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+                padding: AppSpacing.moduleSectionHeaderPadding,
                 child: Text(
                   l10n.t('doctor.available_services'),
                   style: AppTextStyles.h3,

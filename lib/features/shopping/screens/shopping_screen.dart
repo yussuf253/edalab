@@ -183,7 +183,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
             if (normalizedQuery.isEmpty)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  padding: AppSpacing.moduleHeroPadding,
                   child: Container(
                     height: 112,
                     clipBehavior: Clip.antiAlias,
@@ -242,7 +242,12 @@ Widget _buildAliExpressFilters(AliExpressProvider provider) {
       height: 64,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.xl,
+          AppSpacing.lg,
+          0,
+        ),
         itemCount: AliExpressProvider.browseCategories.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {

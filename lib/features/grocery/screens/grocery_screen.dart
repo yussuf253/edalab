@@ -226,7 +226,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: AppSpacing.moduleHeroPadding,
                 child: Container(
                   height: 132,
                   clipBehavior: Clip.antiAlias,
@@ -239,7 +239,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
                       fit: BoxFit.cover,
                       alignment: Alignment.centerRight,
                     ),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
                   ),
                   padding: const EdgeInsets.all(18),
                   child: Row(
@@ -269,7 +269,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: AppSpacing.moduleSectionHeaderPadding,
                 child: Text(
                   l10n.t('grocery.categories'),
                   style: AppTextStyles.h4,
@@ -337,7 +337,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
               ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                padding: AppSpacing.moduleSectionHeaderPadding,
                 child: Text(
                   l10n.t('grocery.popular_items'),
                   style: AppTextStyles.h4,

@@ -254,7 +254,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
             // with the handyman header artwork right-aligned behind the copy.
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: AppSpacing.moduleHeroPadding,
                 child: GestureDetector(
                   onTap: () => _openHouseHelpCategory(context),
                   child: Container(
@@ -302,7 +302,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+                padding: AppSpacing.moduleSectionHeaderPadding,
                 child: Row(
                   children: [
                     Expanded(

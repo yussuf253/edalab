@@ -85,7 +85,8 @@ class _LaundryScreenState extends State<LaundryScreen> {
           title: l10n.t('laundry.title'),
         ),
         body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          // Same module rhythm as the sliver screens: 16 below the header.
+          padding: AppSpacing.moduleHeroPadding.copyWith(bottom: AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

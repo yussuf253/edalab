@@ -320,7 +320,10 @@ class _RideScreenState extends State<RideScreen> {
             title: l10n.t('ride.title'),
           ),
           body: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            // Same module rhythm as the sliver screens: 16 below the header.
+            padding: AppSpacing.moduleHeroPadding.copyWith(
+              bottom: AppSpacing.lg,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -405,7 +408,8 @@ class _RideScreenState extends State<RideScreen> {
           title: l10n.t('ride.title'),
         ),
         body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          // Same module rhythm as the sliver screens: 16 below the header.
+          padding: AppSpacing.moduleHeroPadding.copyWith(bottom: AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

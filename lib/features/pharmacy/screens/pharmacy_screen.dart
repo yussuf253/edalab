@@ -54,6 +54,11 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
   Timer? _searchDebounce;
   String _lastTrackedSearch = '';
 
+  /// Resolves the zone the pharmacy catalogue is scoped to (see
+  /// [_catalogueZoneKey]) and re-queries when it changes.
+  CityAvailabilityProvider? _cityAvailability;
+  String? _lastCatalogueZoneKey;
+
   _PharmacyDirectoryItem? get _selectedPharmacy {
     final selectedName = _selectedPharmacyName;
     if (selectedName == null || selectedName.trim().isEmpty) {
@@ -73,7 +78,41 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
     super.initState();
     final initial = widget.initialSelectedPharmacyName?.trim();
     _selectedPharmacyName = initial == null || initial.isEmpty ? null : initial;
+    // The zone can resolve after this screen is built (the location check runs
+    // at startup), so follow it and re-query when it lands.
+    _cityAvailability = context.read<CityAvailabilityProvider>()
+      ..addListener(_onCatalogueZoneChanged);
+    _lastCatalogueZoneKey = _catalogueZoneKey();
     _bootstrap();
+  }
+
+  /// Zone the pharmacy catalogue is scoped to: the live zone when the device
+  /// is inside one, otherwise the closest known zone. Djibouti City is still
+  /// upcoming (so it never publishes a matched zone), and without this a
+  /// customer there queries with no zone at all and sees every city's
+  /// pharmacies — e.g. Ali Sabieh's Pharmacie Aska.
+  String? _catalogueZoneKey() {
+    final city = _cityAvailability;
+    return city?.matchedZone?.id ??
+        city?.nearestZone?.id ??
+        ZoneScope.currentZoneKey;
+  }
+
+  /// Appends the resolved catalogue zone to [path], untouched when unknown.
+  String _zoneScoped(String path) {
+    final zoneKey = _catalogueZoneKey();
+    if (zoneKey == null || zoneKey.trim().isEmpty) return path;
+    final separator = path.contains('?') ? '&' : '?';
+    return '$path${separator}zone=${Uri.encodeQueryComponent(zoneKey)}';
+  }
+
+  void _onCatalogueZoneChanged() {
+    final zoneKey = _catalogueZoneKey();
+    if (zoneKey == _lastCatalogueZoneKey) return;
+    _lastCatalogueZoneKey = zoneKey;
+    if (!mounted) return;
+    _loadMedicines();
+    _loadPharmacies(location: _resolvedLocation);
   }
 
   Future<void> _bootstrap() async {
@@ -84,7 +123,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
   Future<void> _loadMedicines() async {
     try {
       final response = await ApiClient.get(
-        ZoneScope.appendZone('/catalog/products?moduleType=pharmacy'),
+        _zoneScoped('/catalog/products?moduleType=pharmacy'),
       );
       final items = (response as List)
           .map(
@@ -131,20 +170,24 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
     final query = queryParts.join('&');
     try {
       final response = await ApiClient.get(
-        ZoneScope.appendZone('/catalog/pharmacies?$query'),
+        _zoneScoped('/catalog/pharmacies?$query'),
       );
+      // Only the pharmacies imported from the KikiDrop catalogue are shown for
+      // now (together with their medicines) — the seeded/migrated rows stay
+      // hidden.
       final pharmacies = (response as List)
           .map(
             (entry) => _PharmacyDirectoryItem.fromApi(
               Map<String, dynamic>.from(entry),
             ),
           )
+          .where((pharmacy) => pharmacy.isImported)
           .toList(growable: false);
       // Logged so an empty list can be traced to the zone filter rather than a
       // failed request.
       debugPrint(
-        '[Pharmacy] ${pharmacies.length} pharmacies returned '
-        '(zone=${ZoneScope.currentZoneKey ?? 'none'})',
+        '[Pharmacy] ${pharmacies.length} imported pharmacies returned '
+        '(zone=${_catalogueZoneKey() ?? 'none'})',
       );
       if (!mounted) return;
       final selected = _selectedPharmacyName?.trim().toLowerCase();
@@ -511,6 +554,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
 
   @override
   void dispose() {
+    _cityAvailability?.removeListener(_onCatalogueZoneChanged);
     _searchDebounce?.cancel();
     _searchController.dispose();
     super.dispose();
@@ -525,7 +569,17 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
     final query = _searchQuery.trim().toLowerCase();
     final selectedPharmacy = _selectedPharmacy;
     final selectedPharmacyName = selectedPharmacy?.name.trim().toLowerCase();
+    // Only the medicines stocked by the imported pharmacies are exposed for
+    // now: the medicines payload is flat, so it is matched on the pharmacy
+    // name that travels with each row (sourceBusiness / shopName).
+    final importedPharmacyNames = <String>{
+      for (final pharmacy in _pharmacies) pharmacy.name.trim().toLowerCase(),
+    };
     final medicines = _medicines.where((medicine) {
+      final business = medicine.sourceBusiness?.trim().toLowerCase() ?? '';
+      if (!importedPharmacyNames.contains(business)) {
+        return false;
+      }
       if (selectedPharmacyName != null && selectedPharmacyName.isNotEmpty) {
         final medicineBusiness = medicine.sourceBusiness?.trim().toLowerCase();
         if (medicineBusiness != selectedPharmacyName) {
@@ -611,7 +665,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    padding: AppSpacing.moduleHeroPadding,
                     child: Container(
                       padding: const EdgeInsets.all(18),
                       clipBehavior: Clip.antiAlias,
@@ -676,7 +730,15 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                 ),
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 4),
+                    // Keep breathing room between the hero banner above and the
+                    // nearby pharmacy cards below: the title row and its "All
+                    // pharmacies" chip were sitting right on the banner.
+                    padding: const EdgeInsets.fromLTRB(
+                      0,
+                      AppSpacing.xl,
+                      0,
+                      AppSpacing.md,
+                    ),
                     child: SectionHeader(
                       title: l10n.t('pharmacy.nearby_title'),
                       actionText: l10n.t('pharmacy.all_pharmacies'),
@@ -1721,6 +1783,14 @@ class _PharmacyDirectoryItem {
   final double? minPrice;
   final String? address;
   final String? imageUrl;
+
+  /// Pharmacies imported from the KikiDrop catalogue carry this id prefix;
+  /// they are the only pharmacy rows the app shows for now.
+  static const String kikidropIdPrefix = 'kiki-pharm-';
+
+  /// True when this pharmacy came from the KikiDrop import (the launched
+  /// catalogue), false for a seeded/migrated placeholder row.
+  bool get isImported => id.startsWith(kikidropIdPrefix);
 
   factory _PharmacyDirectoryItem.fromApi(Map<String, dynamic> json) {
     final locationMap = json['location'] is Map

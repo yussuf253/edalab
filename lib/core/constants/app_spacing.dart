@@ -19,6 +19,24 @@ class AppSpacing {
   static const EdgeInsets screenPadding = EdgeInsets.symmetric(horizontal: base);
   static const EdgeInsets screenPaddingAll = EdgeInsets.all(base);
 
+  // Module screen rhythm — every service entry screen (shopping, doctor,
+  // pharmacy, hotel, grocery, laundry, ride, parcel) opens the same way: 20
+  // side gutters, the hero plate 16 below the search bar with no gap of its
+  // own at the bottom, then the first section heading row 24 below the hero
+  // and 12 above its content.
+  static const EdgeInsets moduleHeroPadding = EdgeInsets.fromLTRB(
+    lg,
+    base,
+    lg,
+    0,
+  );
+  static const EdgeInsets moduleSectionHeaderPadding = EdgeInsets.fromLTRB(
+    lg,
+    xl,
+    lg,
+    md,
+  );
+
   // Card padding
   static const EdgeInsets cardPadding = EdgeInsets.all(base);
   static const EdgeInsets cardPaddingSmall = EdgeInsets.all(md);
