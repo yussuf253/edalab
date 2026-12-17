@@ -10,9 +10,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
-import '../../../core/network/api_client.dart';
 import '../../../core/widgets/app_search_bar.dart';
-import '../../../core/widgets/app_shimmer.dart';
 import '../utils/home_service_category_image.dart';
 import '../widgets/home_service_category_art.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -24,53 +22,88 @@ class HomeServicesScreen extends StatefulWidget {
   State<HomeServicesScreen> createState() => _HomeServicesScreenState();
 }
 
-/// Loading placeholder for the category grid: 3 columns of image plates with
-/// a label bar, matching the real tiles.
-class _CategoryGridShimmer extends StatelessWidget {
-  const _CategoryGridShimmer({required this.aspectRatio});
-
-  final double aspectRatio;
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      sliver: SliverGrid(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: aspectRatio,
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) => const AppShimmer(
-            child: Column(
-              children: [
-                Expanded(
-                  child: ShimmerBlock(
-                    width: double.infinity,
-                    height: double.infinity,
-                    radius: 18,
-                  ),
-                ),
-                SizedBox(height: 6),
-                ShimmerBlock(width: 56, height: 10, radius: 6),
-              ],
-            ),
-          ),
-          childCount: 6,
-        ),
-      ),
-    );
-  }
-}
+/// Categories shown on the module screen: they ship with the app, so the
+/// grid renders on the first frame with no network load or shimmer.
+const List<HomeServiceCategoryModel> _defaultCategories = [
+  HomeServiceCategoryModel(
+    id: 'house-help',
+    name: 'House Help',
+    slug: 'house-help',
+    description: '',
+    iconKey: 'house_help',
+    colorHex: '#0F9D92',
+    providerCount: 0,
+  ),
+  HomeServiceCategoryModel(
+    id: 'cleaning',
+    name: 'Cleaning',
+    slug: 'cleaning',
+    description: '',
+    iconKey: 'cleaning',
+    colorHex: '#0F9D92',
+    providerCount: 0,
+  ),
+  HomeServiceCategoryModel(
+    id: 'plumbing',
+    name: 'Plumbing',
+    slug: 'plumbing',
+    description: '',
+    iconKey: 'plumbing',
+    colorHex: '#2563EB',
+    providerCount: 0,
+  ),
+  HomeServiceCategoryModel(
+    id: 'electrical',
+    name: 'Electrical',
+    slug: 'electrical',
+    description: '',
+    iconKey: 'electrical',
+    colorHex: '#F59E0B',
+    providerCount: 0,
+  ),
+  HomeServiceCategoryModel(
+    id: 'ac-cooling',
+    name: 'AC and Cooling',
+    slug: 'ac-cooling',
+    description: '',
+    iconKey: 'ac',
+    colorHex: '#0EA5E9',
+    providerCount: 0,
+  ),
+  HomeServiceCategoryModel(
+    id: 'beauty-at-home',
+    name: 'Beauty at Home',
+    slug: 'beauty-at-home',
+    description: '',
+    iconKey: 'beauty',
+    colorHex: '#DB2777',
+    providerCount: 0,
+  ),
+  HomeServiceCategoryModel(
+    id: 'handyman',
+    name: 'Handyman',
+    slug: 'handyman',
+    description: '',
+    iconKey: 'handyman',
+    colorHex: '#0F9D92',
+    providerCount: 0,
+  ),
+  HomeServiceCategoryModel(
+    id: 'ecological-cleaning',
+    name: 'Ecological Cleaning',
+    slug: 'ecological-cleaning',
+    description: '',
+    iconKey: 'cleaning',
+    colorHex: '#16A34A',
+    providerCount: 0,
+  ),
+];
 
 class _HomeServicesScreenState extends State<HomeServicesScreen> {
   static const String _handymanHeaderAsset =
       'assets/images/headers/header_handyman.png';
   final TextEditingController _searchController = TextEditingController();
-  List<HomeServiceCategoryModel> _categories = const [];
-  bool _isLoading = true;
+  final List<HomeServiceCategoryModel> _categories = _defaultCategories;
 
   bool _isCleaningCategory(HomeServiceCategoryModel category) {
     final slug = category.slug.toLowerCase();
@@ -160,54 +193,6 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    _loadData();
-  }
-
-  Future<void> _loadData() async {
-    try {
-      final result = await ApiClient.get(
-        '/catalog/home-service-categories',
-        forceRefresh: true,
-      );
-      final categories = (result as List)
-          .map(
-            (item) => HomeServiceCategoryModel.fromApi(
-              Map<String, dynamic>.from(item as Map),
-            ),
-          )
-          .toList();
-      if (!mounted) return;
-      setState(() {
-        _categories = categories;
-        _isLoading = false;
-      });
-      AnalyticsService.instance.track(
-        AnalyticsEvents.catalogResultsLoaded,
-        properties: {
-          'module': 'home_services',
-          'entity_type': 'category',
-          'result_count': _categories.length,
-          'source': 'remote',
-        },
-      );
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
-      AnalyticsService.instance.track(
-        AnalyticsEvents.catalogResultsLoaded,
-        properties: {
-          'module': 'home_services',
-          'entity_type': 'category',
-          'result_count': _categories.length,
-          'source': 'fallback_empty',
-        },
-      );
-    }
-  }
-
-  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
@@ -216,8 +201,6 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // Each tile is a square picture plus a label line under it.
-    const categoryGridAspectRatio = 1.23;
     return PopScope(
       canPop: context.canPop(),
       onPopInvokedWithResult: (didPop, result) {
@@ -332,13 +315,10 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
                 ),
               ),
             ),
-            if (_isLoading)
-              _CategoryGridShimmer(aspectRatio: categoryGridAspectRatio)
-            else
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: LayoutBuilder(
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: LayoutBuilder(
                     builder: (context, constraints) {
                       final cardWidth = (constraints.maxWidth - 24) / 3;
                       return Wrap(

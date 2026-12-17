@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +26,7 @@ import '../../parcel/screens/parcel_screen.dart';
 import '../../pharmacy/screens/pharmacy_screen.dart';
 import '../../hotel/screens/hotel_screen.dart';
 import '../../home_services/screens/home_services_screen.dart';
+import '../../home_services/utils/home_service_category_image.dart';
 import '../../home_services/widgets/home_service_category_art.dart';
 import '../../laundry/screens/laundry_screen.dart';
 import '../../grocery/screens/grocery_screen.dart';
@@ -41,9 +44,29 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<UserLocationProvider>().ensureCurrentLocation(
         requestPermission: true,
       );
+      // Warm the catalog caches at startup so the home sections do not start
+      // loading only when they scroll into view.
+      unawaited(
+        ApiClient.get(ZoneScope.appendZone('/catalog/restaurants?limit=3')),
+      );
+      unawaited(ApiClient.get(ZoneScope.appendZone('/catalog/doctors')));
+      unawaited(
+        ApiClient.get(
+          ZoneScope.appendZone('/catalog/home-service-providers'),
+        ),
+      );
+      if (context.read<ModuleProvider>().isEnabled('shopping')) {
+        final aliExpress = context.read<AliExpressProvider?>();
+        if (aliExpress != null &&
+            aliExpress.feedProducts.isEmpty &&
+            !aliExpress.isLoadingFeed) {
+          unawaited(aliExpress.loadFeed(refresh: true));
+        }
+      }
     });
   }
 
@@ -157,38 +180,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Align(
                                 alignment: Alignment.centerLeft,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
+                                child: Text(
+                                  locationDisplay,
+                                  style: AppTextStyles.caption.copyWith(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.grey,
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.tile,
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        LucideIcons.mapPin,
-                                        size: 12,
-                                        color: AppColors.primary,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: Text(
-                                          locationDisplay,
-                                          style: AppTextStyles.caption.copyWith(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.grey,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -572,38 +572,15 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+                  child: Text(
+                    locationDisplay,
+                    style: AppTextStyles.caption.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.grey,
                     ),
-                    decoration: BoxDecoration(
-                      color: AppColors.tile,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          LucideIcons.mapPin,
-                          size: 12,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            locationDisplay,
-                            style: AppTextStyles.caption.copyWith(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.grey,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -725,8 +702,8 @@ class _ServicesGrid extends StatelessWidget {
         imagePath: 'assets/images/doctor/main_category/doc.png',
         imageArt: _ServiceImageArt(
           sourceAspectRatio: 340 / 220,
-          contentWidthFraction: 0.32,
-          contentHeightFraction: 0.78,
+          contentWidthFraction: 0.27,
+          contentHeightFraction: 0.84,
         ),
         title: l10n.t('home.doctor'),
         color: AppColors.doctor,
@@ -830,9 +807,9 @@ class _ServicesGrid extends StatelessWidget {
           height: 100,
           child: Row(
             children: [
-              Expanded(child: _ServiceTile(service: services[0], tileSize: 48)),
+              Expanded(child: _ServiceTile(service: services[0])),
               const SizedBox(width: 10),
-              Expanded(child: _ServiceTile(service: services[1], tileSize: 48)),
+              Expanded(child: _ServiceTile(service: services[1])),
               const SizedBox(width: 10),
               Expanded(flex: 2, child: _WideServiceCard(service: services[2])),
             ],
@@ -1025,8 +1002,7 @@ class _ServicesGridShimmer extends StatelessWidget {
   }
 }
 
-/// One grid cell: icon block over label block, matching the loaded tile
-/// (transparent cell, 46–62px icon tile, centred label underneath).
+/// One grid cell: a single rounded block the size of the loaded tile.
 class _GridServiceTileShimmer extends StatelessWidget {
   const _GridServiceTileShimmer();
 
@@ -1034,31 +1010,30 @@ class _GridServiceTileShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final tileSize = constraints.maxWidth.clamp(46.0, 62.0);
-        return Column(
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            ShimmerBlock(width: tileSize, height: tileSize, radius: 16),
-            const SizedBox(height: 8),
-            const ShimmerBlock(width: 52, height: 11, radius: 6),
-          ],
+        final height = constraints.hasBoundedHeight
+            ? constraints.maxHeight
+            : constraints.maxWidth / 0.82;
+        return ShimmerBlock(
+          width: constraints.maxWidth,
+          height: height,
+          radius: 18,
         );
       },
     );
   }
 }
 
-/// One module slot: icon tile over a centred label.
+/// One module slot: artwork tile with the module name inside the box, near
+/// the bottom edge.
 ///
 /// Used by the 4-column grid and by the narrow columns of the 3-module row, so
 /// every layout draws the same tile at the same proportions.
 class _ServiceTile extends StatelessWidget {
-  const _ServiceTile({required this.service, this.tileSize});
+  const _ServiceTile({required this.service});
 
   final _ServiceItem service;
 
-  /// Fixed artwork size; when null the tile fills the width it is given.
-  final double? tileSize;
+  static const double _radius = 18;
 
   @override
   Widget build(BuildContext context) {
@@ -1067,25 +1042,94 @@ class _ServiceTile extends StatelessWidget {
       onTap: () => context.push(service.route),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final size = tileSize ?? constraints.maxWidth.clamp(46.0, 62.0);
-          return Column(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              _ServiceImage(service: service, size: size),
-              const SizedBox(height: 8),
-              Text(
-                service.title,
-                style: AppTextStyles.labelMedium.copyWith(
-                  color: AppColors.dark,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 11.5,
-                  height: 1.25,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+          final height = constraints.hasBoundedHeight
+              ? constraints.maxHeight
+              : constraints.maxWidth / 0.82;
+          final imagePath = service.imagePath;
+          final imageArt = service.imageArt;
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(_radius),
+            child: SizedBox(
+              height: height,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (imagePath == null)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: service.bgColor,
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
+                        child: Image.asset(
+                          service.assetPath,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) => Icon(
+                            LucideIcons.layoutGrid,
+                            color: service.color,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (imageArt != null)
+                    // Fill the whole tile with the artwork plate so the label
+                    // sits on the image like the other module tiles; the art
+                    // box keeps bottom room so the figure stays above it.
+                    ColoredBox(
+                      color: homeServiceCategoryPlateColor,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 22),
+                        child: HomeServiceCategoryArt(
+                          imagePath: imagePath,
+                          fallbackIcon: LucideIcons.layoutGrid,
+                          fallbackColor: service.color,
+                          sourceAspectRatio: imageArt.sourceAspectRatio,
+                          contentWidthFraction: imageArt.contentWidthFraction,
+                          contentHeightFraction: imageArt.contentHeightFraction,
+                          alignment: Alignment.centerRight,
+                          // The doctor art has a 23/340 empty margin on its
+                          // right edge; skip it so the figure is flush right.
+                          rightInsetFraction: 23 / 340,
+                        ),
+                      ),
+                    )
+                  else
+                    Image.asset(
+                      imagePath,
+                      fit: BoxFit.cover,
+                      alignment: Alignment.topCenter,
+                      errorBuilder: (context, error, stackTrace) =>
+                          ColoredBox(
+                            color: service.bgColor,
+                            child: Icon(
+                              LucideIcons.layoutGrid,
+                              color: service.color,
+                              size: 22,
+                            ),
+                          ),
+                    ),
+                  Positioned(
+                    left: 4,
+                    right: 4,
+                    bottom: 7,
+                    child: Text(
+                      service.title,
+                      style: AppTextStyles.labelMedium.copyWith(
+                        color: AppColors.dark,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 11,
+                        height: 1.15,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           );
         },
       ),
@@ -1391,16 +1435,72 @@ class _OfferData {
   });
 }
 
+/// Skeleton rail shown while a home section fetches its cards.
+class _HomeRailShimmer extends StatelessWidget {
+  const _HomeRailShimmer({
+    required this.height,
+    required this.cardWidth,
+    this.gap = 12,
+  });
+
+  final double height;
+  final double cardWidth;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: AppShimmer(
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: 3,
+          separatorBuilder: (context, index) => SizedBox(width: gap),
+          itemBuilder: (context, index) => ShimmerBlock(
+            width: cardWidth,
+            height: height,
+            radius: 16,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Restaurant cards for the home feed: the same card language as the food
 /// list (image, name, rating, cuisine, delivery meta and a strip of dishes),
 /// with the category colour accents dropped so the row stays neutral.
-class _PopularRestaurants extends StatelessWidget {
+class _PopularRestaurants extends StatefulWidget {
+  const _PopularRestaurants();
+
+  @override
+  State<_PopularRestaurants> createState() => _PopularRestaurantsState();
+}
+
+class _PopularRestaurantsState extends State<_PopularRestaurants> {
+  String? _endpoint;
+  Future<dynamic>? _future;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final endpoint = ZoneScope.appendZone('/catalog/restaurants?limit=3');
+    if (endpoint != _endpoint) {
+      _endpoint = endpoint;
+      _future = ApiClient.get(endpoint);
+    }
     return FutureBuilder<dynamic>(
-      future: ApiClient.get(ZoneScope.appendZone('/catalog/restaurants')),
+      future: _future,
       builder: (context, snapshot) {
+        if (!snapshot.hasData && !snapshot.hasError) {
+          return const _HomeRailShimmer(
+            height: 212,
+            cardWidth: 284,
+            gap: 14,
+          );
+        }
         final restaurants = snapshot.hasData
             ? ((snapshot.data as List)
                   .map(
@@ -1755,12 +1855,30 @@ class _PopularRestaurantMeta extends StatelessWidget {
   }
 }
 
-class _TopDoctors extends StatelessWidget {
+class _TopDoctors extends StatefulWidget {
+  const _TopDoctors();
+
+  @override
+  State<_TopDoctors> createState() => _TopDoctorsState();
+}
+
+class _TopDoctorsState extends State<_TopDoctors> {
+  String? _endpoint;
+  Future<dynamic>? _future;
+
   @override
   Widget build(BuildContext context) {
+    final endpoint = ZoneScope.appendZone('/catalog/doctors');
+    if (endpoint != _endpoint) {
+      _endpoint = endpoint;
+      _future = ApiClient.get(endpoint);
+    }
     return FutureBuilder<dynamic>(
-      future: ApiClient.get(ZoneScope.appendZone('/catalog/doctors')),
+      future: _future,
       builder: (context, snapshot) {
+        if (!snapshot.hasData && !snapshot.hasError) {
+          return const _HomeRailShimmer(height: 88, cardWidth: 256);
+        }
         final doctors = snapshot.hasData
             ? ((snapshot.data as List)
                   .map(
@@ -1888,14 +2006,30 @@ class _TopDoctors extends StatelessWidget {
 /// Home-service professionals for the home feed: the same compact card as the
 /// doctors row (photo, name, speciality, rating), so the two people rails read
 /// as one family.
-class _TopProfessionals extends StatelessWidget {
+class _TopProfessionals extends StatefulWidget {
+  const _TopProfessionals();
+
+  @override
+  State<_TopProfessionals> createState() => _TopProfessionalsState();
+}
+
+class _TopProfessionalsState extends State<_TopProfessionals> {
+  String? _endpoint;
+  Future<dynamic>? _future;
+
   @override
   Widget build(BuildContext context) {
+    final endpoint = ZoneScope.appendZone('/catalog/home-service-providers');
+    if (endpoint != _endpoint) {
+      _endpoint = endpoint;
+      _future = ApiClient.get(endpoint);
+    }
     return FutureBuilder<dynamic>(
-      future: ApiClient.get(
-        ZoneScope.appendZone('/catalog/home-service-providers'),
-      ),
+      future: _future,
       builder: (context, snapshot) {
+        if (!snapshot.hasData && !snapshot.hasError) {
+          return const _HomeRailShimmer(height: 88, cardWidth: 256);
+        }
         final providers = snapshot.hasData
             ? ((snapshot.data as List)
                   .map(
@@ -2024,132 +2158,145 @@ class _TopProfessionals extends StatelessWidget {
   }
 }
 
-class _TrendingProducts extends StatelessWidget {
+class _TrendingProducts extends StatefulWidget {
+  const _TrendingProducts();
+
+  @override
+  State<_TrendingProducts> createState() => _TrendingProductsState();
+}
+
+class _TrendingProductsState extends State<_TrendingProducts> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = context.read<AliExpressProvider?>();
+      if (provider != null &&
+          provider.feedProducts.isEmpty &&
+          !provider.isLoadingFeed) {
+        unawaited(provider.loadFeed(refresh: true));
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<dynamic>(
-      future: ApiClient.get(
-        ZoneScope.appendZone('/catalog/products?moduleType=shopping'),
-      ),
-      builder: (context, snapshot) {
-        final products = snapshot.hasData
-            ? ((snapshot.data as List)
-                  .map(
-                    (entry) => ProductModel.fromApi(
-                      Map<String, dynamic>.from(entry as Map),
-                    ),
-                  )
-                  .take(3)
-                  .toList())
-            : const <ProductModel>[];
+    // Same AliExpress storefront feed as the shopping module screen.
+    final provider = context.watch<AliExpressProvider?>();
+    if (provider == null) {
+      return const SizedBox(height: 232);
+    }
+    final products = provider.feedProducts.take(3).toList();
+    if (products.isEmpty && provider.feedError == null) {
+      return const _HomeRailShimmer(height: 232, cardWidth: 168);
+    }
 
-        return SizedBox(
-          height: 232,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: products.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final product = products[index];
-              return GestureDetector(
-                onTap: () => context.push('/shopping/product/${product.id}'),
-                child: Container(
-                  width: 168,
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        height: 128,
-                        width: double.infinity,
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(16),
-                          ),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              const ColoredBox(color: AppColors.tile),
-                              if (product.images.isNotEmpty &&
-                                  product.images.first.trim().isNotEmpty)
-                                Image.network(
-                                  product.images.first,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => const Center(
-                                    child: Icon(
-                                      LucideIcons.shoppingBag,
-                                      size: 32,
-                                      color: AppColors.mediumGrey,
-                                    ),
-                                  ),
-                                )
-                              else
-                                const Center(
-                                  child: Icon(
-                                    LucideIcons.shoppingBag,
-                                    size: 32,
-                                    color: AppColors.mediumGrey,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
+    return SizedBox(
+      height: 232,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: products.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final product = products[index];
+          return GestureDetector(
+            onTap: () => context.push('/shopping/product/${product.id}'),
+            child: Container(
+              width: 168,
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    height: 128,
+                    width: double.infinity,
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const ColoredBox(color: AppColors.tile),
+                          if (product.images.isNotEmpty &&
+                              product.images.first.trim().isNotEmpty)
+                            Image.network(
+                              product.images.first,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Center(
+                                child: Icon(
+                                  LucideIcons.shoppingBag,
+                                  size: 32,
+                                  color: AppColors.mediumGrey,
+                                ),
+                              ),
+                            )
+                          else
+                            const Center(
+                              child: Icon(
+                                LucideIcons.shoppingBag,
+                                size: 32,
+                                color: AppColors.mediumGrey,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.name,
+                          style: AppTextStyles.labelLarge.copyWith(
+                            fontSize: 13,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          product.category,
+                          style: AppTextStyles.caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
                           children: [
                             Text(
-                              product.name,
-                              style: AppTextStyles.labelLarge.copyWith(
-                                fontSize: 13,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              'DJF${product.price.toStringAsFixed(0)}',
+                              style: AppTextStyles.priceSmall,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              product.category,
-                              style: AppTextStyles.caption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Text(
-                                  'DJF${product.price.toStringAsFixed(0)}',
-                                  style: AppTextStyles.priceSmall,
+                            const SizedBox(width: 5),
+                            if (product.originalPrice != null)
+                              Flexible(
+                                child: Text(
+                                  'DJF${product.originalPrice!.toStringAsFixed(0)}',
+                                  style: AppTextStyles.priceOld,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(width: 5),
-                                if (product.originalPrice != null)
-                                  Flexible(
-                                    child: Text(
-                                      'DJF${product.originalPrice!.toStringAsFixed(0)}',
-                                      style: AppTextStyles.priceOld,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                              ],
-                            ),
+                              ),
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
-        );
-      },
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

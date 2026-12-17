@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
@@ -15,11 +13,10 @@ import '../../../core/models/models.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/config/zone_scope.dart';
-import '../../../core/providers/providers.dart';
 import '../../../core/widgets/app_search_bar.dart';
 import '../../../core/widgets/common_widgets.dart';
+import '../../../core/widgets/module_screen_app_bar.dart';
 import '../../../core/widgets/app_shimmer.dart';
-import '../../../core/widgets/notification_bell.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class FoodScreen extends StatefulWidget {
@@ -34,8 +31,12 @@ class _FoodScreenState extends State<FoodScreen> {
   String _selectedSort = 'top_rated';
   String _selectedCategoryFilter = 'all';
   String _searchQuery = '';
+  static const int _pageSize = 6;
+  final ScrollController _scrollController = ScrollController();
   List<RestaurantModel> _restaurants = const [];
   bool _isLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
   Timer? _searchDebounce;
   String _lastTrackedSearch = '';
 
@@ -59,13 +60,29 @@ class _FoodScreenState extends State<FoodScreen> {
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     _loadRestaurants();
   }
 
-  Future<void> _loadRestaurants() async {
+  /// Pulls the next restaurant page as the list nears its end.
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels < position.maxScrollExtent - 400) return;
+    _loadRestaurants(loadMore: true);
+  }
+
+  Future<void> _loadRestaurants({bool loadMore = false}) async {
+    if (loadMore && (_isLoadingMore || !_hasMore || _isLoading)) return;
+    if (loadMore) {
+      setState(() => _isLoadingMore = true);
+    }
+    final offset = loadMore ? _restaurants.length : 0;
     try {
       final response = await ApiClient.get(
-        ZoneScope.appendZone('/catalog/restaurants'),
+        ZoneScope.appendZone(
+          '/catalog/restaurants?limit=$_pageSize&offset=$offset',
+        ),
       );
       final items = (response as List)
           .map(
@@ -75,7 +92,8 @@ class _FoodScreenState extends State<FoodScreen> {
           .toList();
       if (!mounted) return;
       setState(() {
-        _restaurants = items;
+        _restaurants = loadMore ? [..._restaurants, ...items] : items;
+        _hasMore = items.length >= _pageSize;
         final categoryKeys = _restaurants
             .map((restaurant) => _categoryKey(restaurant.category))
             .toSet();
@@ -84,28 +102,35 @@ class _FoodScreenState extends State<FoodScreen> {
           _selectedCategoryFilter = 'all';
         }
         _isLoading = false;
+        _isLoadingMore = false;
       });
-      AnalyticsService.instance.track(
-        AnalyticsEvents.catalogResultsLoaded,
-        properties: {
-          'module': 'food',
-          'entity_type': 'restaurant',
-          'result_count': _restaurants.length,
-          'source': 'remote',
-        },
-      );
+      if (!loadMore) {
+        AnalyticsService.instance.track(
+          AnalyticsEvents.catalogResultsLoaded,
+          properties: {
+            'module': 'food',
+            'entity_type': 'restaurant',
+            'result_count': _restaurants.length,
+            'source': 'remote',
+          },
+        );
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _restaurants = const [];
+        if (!loadMore) {
+          _restaurants = const [];
+        }
+        _hasMore = false;
         _isLoading = false;
+        _isLoadingMore = false;
       });
       AnalyticsService.instance.track(
         AnalyticsEvents.catalogResultsLoaded,
         properties: {
           'module': 'food',
           'entity_type': 'restaurant',
-          'result_count': 0,
+          'result_count': loadMore ? _restaurants.length : 0,
           'source': 'error',
         },
       );
@@ -139,22 +164,15 @@ class _FoodScreenState extends State<FoodScreen> {
   void dispose() {
     _searchDebounce?.cancel();
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final cartItemCount = context.watch<CartProvider>().getModuleItemCount(
-      'food',
-    );
     final restaurants = _filteredRestaurants();
     final quickCategories = _buildFoodCategories(l10n);
-    final locationProvider = context.watch<UserLocationProvider>();
-    final locationLabel =
-        locationProvider.location?.subtitle ??
-        locationProvider.location?.title ??
-        l10n.t('ride.current_location');
 
     return PopScope(
       canPop: context.canPop(),
@@ -165,233 +183,109 @@ class _FoodScreenState extends State<FoodScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: CustomScrollView(
-          slivers: [
-            // Header: back · deliver-to · bell, then the search pill.
-            SliverToBoxAdapter(
-              child: AnnotatedRegion<SystemUiOverlayStyle>(
-                value: SystemUiOverlayStyle.dark,
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: AppColors.white,
-                    border: Border(bottom: BorderSide(color: AppColors.border)),
+        appBar: ModuleScreenAppBar(
+          embedded: ModuleScreenScope.embeddedOf(context),
+          title: l10n.t('food.title'),
+          search: AppSearchBar(
+            hint: l10n.t('food.search_hint'),
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            suffix: _searchQuery.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(
+                      LucideIcons.x,
+                      color: AppColors.mediumGrey,
+                    ),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _searchQuery = '');
+                      _onSearchChanged('');
+                    },
                   ),
-                  child: SafeArea(
-                    bottom: false,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 2, 10, 0),
-                          child: Row(
-                            children: [
-                              IconButton(
-                                icon: const Icon(
-                                  LucideIcons.arrowLeft,
-                                  size: 20,
-                                ),
-                                style: IconButton.styleFrom(
-                                  backgroundColor: AppColors.tile,
-                                  foregroundColor: AppColors.dark,
-                                  shape: const CircleBorder(),
-                                ),
-                                onPressed: () {
-                                  if (context.canPop()) {
-                                    context.pop();
-                                  } else {
-                                    context.go('/');
-                                  }
+          ),
+        ),
+        body: CustomScrollView(
+          controller: _scrollController,
+          slivers: [
+            SliverToBoxAdapter(
+              child: _isLoading
+                  ? AppShimmer(
+                      child: SizedBox(
+                        height: 102,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                          itemCount: 6,
+                          separatorBuilder: (_, _) => const SizedBox(width: 16),
+                          itemBuilder: (context, index) =>
+                              const _FoodCategoryShimmer(),
+                        ),
+                      ),
+                    )
+                  : SizedBox(
+                      height: 102,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                        children: quickCategories
+                            .map(
+                              (category) => _FoodCategory(
+                                icon: category.icon,
+                                imagePath: category.imagePath,
+                                name: category.label,
+                                color: category.color,
+                                isSelected:
+                                    _selectedCategoryFilter == category.id,
+                                onTap: () {
+                                  setState(
+                                    () => _selectedCategoryFilter = category.id,
+                                  );
+                                  AnalyticsService.instance.track(
+                                    AnalyticsEvents.filterApplied,
+                                    properties: {
+                                      'module': 'food',
+                                      'filter_type': 'quick_category',
+                                      'filter_value': category.label,
+                                      'result_count':
+                                          _filteredRestaurants().length,
+                                    },
+                                  );
                                 },
                               ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.t('food.title'),
-                                      style: AppTextStyles.caption.copyWith(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.2,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.tile,
-                                        borderRadius: BorderRadius.circular(
-                                          999,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            LucideIcons.mapPin,
-                                            size: 12,
-                                            color: AppColors.primary,
-                                          ),
-                                          const SizedBox(width: 4),
-                                          Flexible(
-                                            child: Text(
-                                              locationLabel,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: AppTextStyles.labelMedium
-                                                  .copyWith(
-                                                    fontSize: 11.5,
-                                                    fontWeight:
-                                                        FontWeight.w600,
-                                                    color: AppColors.grey,
-                                                  ),
-                                            ),
-                                          ),
-                                          const Icon(
-                                            LucideIcons.chevronDown,
-                                            color: AppColors.mediumGrey,
-                                            size: 14,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  IconButton(
-                                    color: AppColors.dark,
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: AppColors.tile,
-                                      foregroundColor: AppColors.dark,
-                                      shape: const CircleBorder(),
-                                    ),
-                                    icon: const Icon(
-                                      LucideIcons.shoppingBag,
-                                      size: 20,
-                                    ),
-                                    onPressed: () {
-                                      AnalyticsService.instance.track(
-                                        AnalyticsEvents.viewCartTapped,
-                                        properties: {
-                                          'module': 'food',
-                                          'source': 'food_screen',
-                                          'cart_item_count': cartItemCount,
-                                        },
-                                      );
-                                      context.push('/food/cart');
-                                    },
-                                  ),
-                                  if (cartItemCount > 0)
-                                    Positioned(
-                                      top: 8,
-                                      right: 8,
-                                      child: Container(
-                                        width: 18,
-                                        height: 18,
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.accent,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            '$cartItemCount',
-                                            style: AppTextStyles.badge.copyWith(
-                                              fontSize: 10,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const NotificationBell(
-                                size: 38,
-                                backgroundColor: AppColors.tile,
-                                iconColor: AppColors.dark,
-                                compact: true,
-                                showBorder: false,
-                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+            ),
+            SliverToBoxAdapter(
+              child: _isLoading
+                  ? const AppShimmer(
+                      child: SizedBox(
+                        height: 42,
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
+                          child: Row(
+                            children: [
+                              ShimmerBlock(width: 92, height: 34, radius: 999),
+                              SizedBox(width: 8),
+                              ShimmerBlock(width: 96, height: 34, radius: 999),
+                              SizedBox(width: 8),
+                              ShimmerBlock(width: 104, height: 34, radius: 999),
                             ],
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-                          child: AppSearchBar(
-                            hint: l10n.t('food.search_hint'),
-                            controller: _searchController,
-                            onChanged: _onSearchChanged,
-                            suffix: _searchQuery.isEmpty
-                                ? null
-                                : IconButton(
-                                    icon: const Icon(
-                                      LucideIcons.x,
-                                      color: AppColors.mediumGrey,
-                                    ),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      setState(() => _searchQuery = '');
-                                      _onSearchChanged('');
-                                    },
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 128,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  children: quickCategories
-                      .map(
-                        (category) => _FoodCategory(
-                          icon: category.icon,
-                          imagePath: category.imagePath,
-                          name: category.label,
-                          color: category.color,
-                          isSelected: _selectedCategoryFilter == category.id,
-                          onTap: () {
-                            setState(
-                              () => _selectedCategoryFilter = category.id,
-                            );
-                            AnalyticsService.instance.track(
-                              AnalyticsEvents.filterApplied,
-                              properties: {
-                                'module': 'food',
-                                'filter_type': 'quick_category',
-                                'filter_value': category.label,
-                                'result_count': _filteredRestaurants().length,
-                              },
-                            );
-                          },
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                  itemCount: _sorts.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
+                      ),
+                    )
+                  : SizedBox(
+                      height: 42,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+                        itemCount: _sorts.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
                     final sort = _sorts[index];
                     final isSelected = _selectedSort == sort;
                     return GestureDetector(
@@ -453,12 +347,12 @@ class _FoodScreenState extends State<FoodScreen> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: 24, bottom: 4),
+                padding: const EdgeInsets.only(top: 16),
                 child: SectionHeader(title: l10n.t('food.popular_nearby')),
               ),
             ),
             if (_isLoading) ...[
-              const SliverToBoxAdapter(child: SizedBox(height: 8)),
+              const SliverToBoxAdapter(child: SizedBox(height: 12)),
               const SliverRestaurantListShimmer(itemCount: 4),
             ] else if (restaurants.isEmpty)
               SliverToBoxAdapter(
@@ -528,6 +422,8 @@ class _FoodScreenState extends State<FoodScreen> {
                   }, childCount: restaurants.length),
                 ),
               ),
+            if (_isLoadingMore)
+              const SliverRestaurantListShimmer(itemCount: 1),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
@@ -1123,6 +1019,23 @@ class _FoodCategoryOption {
     this.imagePath,
     required this.color,
   });
+}
+
+/// Placeholder for one food category tile while the list loads.
+class _FoodCategoryShimmer extends StatelessWidget {
+  const _FoodCategoryShimmer();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ShimmerBlock(width: 64, height: 64, radius: 18),
+        SizedBox(height: 6),
+        ShimmerBlock(width: 54, height: 12, radius: 6),
+      ],
+    );
+  }
 }
 
 class _FoodCategory extends StatelessWidget {

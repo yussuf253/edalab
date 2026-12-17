@@ -226,6 +226,18 @@ Future<void> _bootstrapAppServices({
     connectivityProvider.initialize(),
   ]);
 
+  // Warm the most-used catalogs so the home sections and modules open with
+  // data already cached, instead of starting the request on open.
+  unawaited(
+    ApiClient.get(
+      ZoneScope.appendZone('/catalog/restaurants?limit=6&offset=0'),
+    ),
+  );
+  unawaited(ApiClient.get(ZoneScope.appendZone('/catalog/doctors')));
+  unawaited(
+    ApiClient.get(ZoneScope.appendZone('/catalog/home-service-providers')),
+  );
+
   // Bootstrapped after the module provider's first server sync so the
   // foreground/resume observers never race with startup.
   unawaited(ModuleSyncService.instance.refresh());

@@ -947,19 +947,59 @@ List<Map<String, dynamic>> _asMapList(dynamic value) => value is List
 
 Future<dynamic> _restaurants(GatewayRequest request) async {
   final zoneKey = await _zoneKey(request);
+  final limitRaw = _finite(request.param('limit'));
+  final offsetRaw = _finite(request.param('offset'));
+  final limit = limitRaw != null && limitRaw > 0 ? limitRaw.round() : null;
+  final offset = offsetRaw != null && offsetRaw > 0 ? offsetRaw.round() : 0;
+
+  // Fetch the light restaurant rows first, then load menus only for the
+  // requested page so a page does not carry every menu in the catalogue.
   final rows = await SupabaseGateway.table('Restaurant')
-      .select(_restaurantSelect)
+      .select('*')
       .order('rating', ascending: false)
       .order('reviewCount', ascending: false);
 
-  return _zoneFilter(rows, zoneKey)
-      .map(
-        (restaurant) => _serializeRestaurant(
-          restaurant,
-          menuCategories: _asMapList(restaurant['menuCategories']),
-          menuItems: _asMapList(restaurant['menuItems']),
-        ),
+  final filtered = _zoneFilter(rows, zoneKey);
+  final start = math.min(offset, filtered.length);
+  final end = limit == null
+      ? filtered.length
+      : math.min(start + limit, filtered.length);
+  final page = filtered.sublist(start, end);
+  if (page.isEmpty) return <dynamic>[];
+
+  final ids = page.map((restaurant) => restaurant['id'].toString()).toList();
+  final categoryRows = await SupabaseGateway.table('RestaurantMenuCategory')
+      .select('*')
+      .inFilter('restaurantId', ids);
+  final itemRows = await SupabaseGateway.table('RestaurantMenuItem')
+      .select(
+        'id,restaurantId,categoryId,name,description,price,imageUrl,'
+        'isPopular,isAvailable',
       )
+      .inFilter('restaurantId', ids);
+
+  final categoriesByRestaurant = <String, List<Map<String, dynamic>>>{};
+  for (final row in categoryRows) {
+    final key = row['restaurantId']?.toString();
+    if (key == null) continue;
+    categoriesByRestaurant.putIfAbsent(key, () => []).add(row);
+  }
+  final itemsByRestaurant = <String, List<Map<String, dynamic>>>{};
+  for (final row in itemRows) {
+    final key = row['restaurantId']?.toString();
+    if (key == null) continue;
+    itemsByRestaurant.putIfAbsent(key, () => []).add(row);
+  }
+
+  return page
+      .map((restaurant) {
+        final key = restaurant['id'].toString();
+        return _serializeRestaurant(
+          restaurant,
+          menuCategories: categoriesByRestaurant[key] ?? const [],
+          menuItems: itemsByRestaurant[key] ?? const [],
+        );
+      })
       .toList();
 }
 

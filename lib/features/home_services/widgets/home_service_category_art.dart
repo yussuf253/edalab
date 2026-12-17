@@ -20,6 +20,8 @@ class HomeServiceCategoryArt extends StatelessWidget {
     this.sourceAspectRatio = 1,
     this.contentWidthFraction = _contentWidth,
     this.contentHeightFraction = _contentHeight,
+    this.alignment = Alignment.center,
+    this.rightInsetFraction = 0,
   });
 
   /// Resolved asset path, or null when the category has no artwork.
@@ -36,6 +38,15 @@ class HomeServiceCategoryArt extends StatelessWidget {
   /// canvas' right and top edges.
   final double contentWidthFraction;
   final double contentHeightFraction;
+
+  /// Where the figure sits horizontally inside the box. `center` centres it;
+  /// `centerRight` puts its right edge flush with the box right edge, like the
+  /// module tile artwork.
+  final Alignment alignment;
+
+  /// Empty margin on the canvas' right edge, as a share of the canvas width.
+  /// Used with right alignment so the figure itself lands flush right.
+  final double rightInsetFraction;
 
   /// Share of the source canvas reserved for the figure. The measured figures
   /// cover at most 0.77 x 0.85 of their canvas; keeping a little more on both
@@ -77,11 +88,12 @@ class HomeServiceCategoryArt extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned(
-                    // The figure is flush to the canvas' right edge, so the
-                    // canvas starts left of the box to centre the figure.
-                    left:
-                        (boxWidth - contentWidth) / 2 -
-                        canvas * (1 - contentWidthFraction),
+                    // The figure is flush to the canvas' right edge. Centre it
+                    // in the box, or put its right edge flush to the box right.
+                    left: alignment == Alignment.centerRight
+                        ? boxWidth - canvas * (1 - rightInsetFraction)
+                        : (boxWidth - contentWidth) / 2 -
+                              canvas * (1 - contentWidthFraction),
                     top: (boxHeight - contentHeight) / 2,
                     width: canvas,
                     height: canvasHeight,
