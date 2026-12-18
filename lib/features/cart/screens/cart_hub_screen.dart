@@ -7,7 +7,6 @@ import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/app_shimmer.dart';
-import '../../../core/widgets/module_screen_app_bar.dart';
 import '../../../core/utils/money_format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -95,7 +94,26 @@ class _CartHubScreenState extends State<CartHubScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: ModuleScreenAppBar(title: l10n.t('cart.title'), showBack: false),
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: false,
+        titleSpacing: 20,
+        title: Text(
+          l10n.t('cart.title'),
+          style: AppTextStyles.h3.copyWith(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
+        ),
+      ),
       // Sections are filtered by module activation, which is unknown until a
       // real configuration arrives: keep the skeleton up rather than claim an
       // empty cart while that answer is still missing.
@@ -171,16 +189,27 @@ class _CartHubScreenState extends State<CartHubScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              width: 72,
-                              height: 72,
-                              decoration: BoxDecoration(
-                                color: AppColors.primarySurface,
-                                borderRadius: BorderRadius.circular(18),
+                              width: 92,
+                              height: 92,
+                              decoration: const BoxDecoration(
+                                color: AppColors.tile,
+                                shape: BoxShape.circle,
                               ),
-                              child: const Icon(
-                                LucideIcons.shoppingCart,
-                                color: AppColors.primary,
-                                size: 34,
+                              child: Center(
+                                child: Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: const Icon(
+                                    LucideIcons.shoppingCart,
+                                    color: AppColors.mediumGrey,
+                                    size: 22,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -202,13 +231,11 @@ class _CartHubScreenState extends State<CartHubScreen> {
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: AppColors.white,
+                                minimumSize: const Size(0, 46),
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 12,
+                                  horizontal: 24,
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
+                                shape: const StadiumBorder(),
                               ),
                               child: Text(l10n.t('cart.browse_services')),
                             ),

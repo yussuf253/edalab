@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/user_model.dart';
@@ -85,7 +84,15 @@ class AddressesScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(l10n.t('addresses.title')),
+        backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: Text(
+          l10n.t('addresses.title'),
+          style: AppTextStyles.h3.copyWith(fontSize: 18),
+        ),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
           style: IconButton.styleFrom(
@@ -94,6 +101,10 @@ class AddressesScreen extends StatelessWidget {
             shape: const CircleBorder(),
           ),
           onPressed: () => Navigator.of(context).pop(),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
         ),
       ),
       body: addresses.isEmpty
@@ -104,16 +115,27 @@ class AddressesScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      width: 88,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        color: AppColors.primarySurface,
-                        borderRadius: BorderRadius.circular(24),
+                      width: 92,
+                      height: 92,
+                      decoration: const BoxDecoration(
+                        color: AppColors.tile,
+                        shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        LucideIcons.mapPinOff,
-                        color: AppColors.primary,
-                        size: 40,
+                      child: Center(
+                        child: Container(
+                          width: 46,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: AppColors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: const Icon(
+                            LucideIcons.mapPinOff,
+                            color: AppColors.mediumGrey,
+                            size: 22,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -153,10 +175,10 @@ class AddressesScreen extends StatelessWidget {
                     : null;
 
                 return Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppColors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     border: address.isDefault
                         ? Border.all(color: AppColors.primary, width: 1.5)
                         : Border.all(color: AppColors.border),
@@ -164,16 +186,16 @@ class AddressesScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
+                        width: 46,
+                        height: 46,
+                        decoration: const BoxDecoration(
                           color: AppColors.primarySurface,
-                          borderRadius: BorderRadius.circular(14),
+                          shape: BoxShape.circle,
                         ),
                         child: Icon(
                           _iconForLabel(address.label),
                           color: AppColors.primary,
-                          size: 24,
+                          size: 21,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -198,7 +220,7 @@ class AddressesScreen extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color: AppColors.primarySurface,
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
                                       l10n.t('addresses.default'),
@@ -309,6 +331,8 @@ class AddressesScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddressSheet(context),
         backgroundColor: AppColors.primary,
+        elevation: 0,
+        shape: const StadiumBorder(),
         label: Text(
           isLoggedIn
               ? l10n.t('addresses.add')
@@ -523,12 +547,23 @@ class _AddressSheetState extends State<_AddressSheet> {
             color: AppColors.white,
             borderRadius: BorderRadius.circular(24),
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Center(
+                      child: Container(
+                        width: 42,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.border,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     Text(
                       widget.address == null
                           ? l10n.t('addresses.sheet_add')
@@ -606,9 +641,8 @@ class _AddressSheetState extends State<_AddressSheet> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: AppColors.tile,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/providers.dart';
@@ -120,7 +121,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(l10n.t('profile_edit.title')),
+        backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: Text(
+          l10n.t('profile_edit.title'),
+          style: AppTextStyles.h3.copyWith(fontSize: 18),
+        ),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
           style: IconButton.styleFrom(
@@ -129,6 +138,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             shape: const CircleBorder(),
           ),
           onPressed: () => context.pop(),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
         ),
       ),
       body: SingleChildScrollView(
@@ -140,23 +153,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    width: 100,
-                    height: 100,
+                    width: 96,
+                    height: 96,
                     decoration: BoxDecoration(
                       color: AppColors.primarySurface,
-                      borderRadius: BorderRadius.circular(24),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.18),
+                        width: 1.5,
+                      ),
                     ),
                     child: _pickedAvatarBytes != null
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(24),
+                        ? ClipOval(
                             child: Image.memory(
                               _pickedAvatarBytes!,
                               fit: BoxFit.cover,
                             ),
                           )
                         : _avatarUrl != null && _avatarUrl!.isNotEmpty
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(24),
+                        ? ClipOval(
                             child: Image.network(
                               _avatarUrl!,
                               fit: BoxFit.cover,
@@ -164,14 +179,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   const Icon(
                                     LucideIcons.user,
                                     color: AppColors.primary,
-                                    size: 48,
+                                    size: 44,
                                   ),
                             ),
                           )
                         : const Icon(
                             LucideIcons.user,
                             color: AppColors.primary,
-                            size: 48,
+                            size: 44,
                           ),
                   ),
                   Positioned(
@@ -183,11 +198,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         borderRadius: BorderRadius.circular(14),
                         onTap: _isUploadingAvatar ? null : _pickAndUploadAvatar,
                         child: Ink(
-                          width: 40,
-                          height: 40,
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(16),
+                            shape: BoxShape.circle,
                             border: Border.all(
                               color: AppColors.white,
                               width: 2,

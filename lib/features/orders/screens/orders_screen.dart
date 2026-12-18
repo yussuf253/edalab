@@ -6,9 +6,7 @@ import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
-import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/app_shimmer.dart';
 import '../../../core/widgets/module_screen_app_bar.dart';
 import '../../../core/providers/providers.dart';
@@ -28,9 +26,7 @@ class OrdersScreen extends StatefulWidget {
   State<OrdersScreen> createState() => _OrdersScreenState();
 }
 
-class _OrdersScreenState extends State<OrdersScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _OrdersScreenState extends State<OrdersScreen> {
   List<dynamic> _allOrders = [];
   bool _isLoading = true;
   String? _error;
@@ -39,7 +35,6 @@ class _OrdersScreenState extends State<OrdersScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
     _fetchOrders();
   }
 
@@ -225,12 +220,6 @@ class _OrdersScreenState extends State<OrdersScreen>
     }).toList();
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
   String? _defaultTrackingRoute(String moduleType, String? id) {
     if (id == null || id.isEmpty) return null;
     switch (moduleType) {
@@ -294,99 +283,61 @@ class _OrdersScreenState extends State<OrdersScreen>
       });
     }
 
-    // Split orders by status natively
-    final activeOrders = enabledOrders
-        .where(
-          (o) => [
-            'PENDING',
-            'CONFIRMED',
-            'PROCESSING',
-            'DISPATCHED',
-            'IN_PROGRESS',
-            'UPCOMING',
-            'REQUESTED',
-            'ACCEPTED',
-            'DRIVER_ARRIVING',
-            'SCHEDULED',
-            'PICKED_UP',
-            'CLEANING',
-            'OUT_FOR_DELIVERY',
-            'CHECKED_IN',
-          ].contains(o['status'].toString().toUpperCase()),
-        )
-        .toList();
-    final completedOrders = enabledOrders
-        .where(
-          (o) => [
-            'COMPLETED',
-            'CHECKED_OUT',
-          ].contains(o['status'].toString().toUpperCase()),
-        )
-        .toList();
-    final cancelledOrders = enabledOrders
-        .where(
-          (o) => [
-            'CANCELLED',
-            'REFUNDED',
-            'NO_SHOW',
-          ].contains(o['status'].toString().toUpperCase()),
-        )
-        .toList();
+    final filteredOrders = _selectedModule == 'ALL'
+        ? enabledOrders
+        : enabledOrders
+              .where(
+                (entry) =>
+                    _canonicalOrderModuleType(
+                      (entry as Map)['moduleType']?.toString(),
+                    ) ==
+                    _selectedModule,
+              )
+              .toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: ModuleScreenAppBar(
-        title: l10n.t('orders.title'),
-        showBack: false,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: false,
+        titleSpacing: 20,
+        title: Text(
+          l10n.t('orders.title'),
+          style: AppTextStyles.h3.copyWith(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
+        ),
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-            child: _OrdersTabBar(
-              controller: _tabController,
-              labels: [
-                l10n.t('orders.active'),
-                l10n.t('orders.completed'),
-                l10n.t('orders.cancelled'),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-            child: _ModuleFilterBar(
-              selectedModule: _selectedModule,
-              modules: availableModules,
-              onSelected: (value) {
-                setState(() => _selectedModule = value);
-                AnalyticsService.instance.track(
-                  AnalyticsEvents.filterApplied,
-                  properties: {
-                    'module': 'orders',
-                    'filter_type': 'module',
-                    'filter_value': value,
-                  },
-                );
-              },
-            ),
+          _ModuleTabs(
+            selectedModule: _selectedModule,
+            modules: availableModules,
+            onSelected: (value) {
+              setState(() => _selectedModule = value);
+              AnalyticsService.instance.track(
+                AnalyticsEvents.filterApplied,
+                properties: {
+                  'module': 'orders',
+                  'filter_type': 'module',
+                  'filter_value': value,
+                },
+              );
+            },
           ),
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _OrderList(
-                  orders: activeOrders,
-                  selectedModule: _selectedModule,
-                ),
-                _OrderList(
-                  orders: completedOrders,
-                  selectedModule: _selectedModule,
-                ),
-                _OrderList(
-                  orders: cancelledOrders,
-                  selectedModule: _selectedModule,
-                ),
-              ],
+            child: _OrderList(
+              orders: filteredOrders,
+              selectedModule: _selectedModule,
             ),
           ),
         ],
@@ -395,17 +346,33 @@ class _OrdersScreenState extends State<OrdersScreen>
   }
 
   List<String> _availableModules(List<dynamic> orders) {
-    final modules =
-        orders
-            .map(
-              (entry) => _canonicalOrderModuleType(
-                (entry as Map)['moduleType']?.toString(),
-              ),
-            )
-            .where((value) => value.isNotEmpty)
-            .toSet()
-            .toList()
-          ..sort();
+    const moduleOrder = [
+      'RIDE',
+      'PARCEL',
+      'FOOD',
+      'GROCERY',
+      'SHOPPING',
+      'PHARMACY',
+      'DOCTOR',
+      'HOME_SERVICES',
+      'HOUSE_HELP',
+      'HOTEL',
+      'LAUNDRY',
+    ];
+    final modules = orders
+        .map(
+          (entry) => _canonicalOrderModuleType(
+            (entry as Map)['moduleType']?.toString(),
+          ),
+        )
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort((a, b) {
+        final ai = moduleOrder.indexOf(a);
+        final bi = moduleOrder.indexOf(b);
+        return (ai < 0 ? 99 : ai).compareTo(bi < 0 ? 99 : bi);
+      });
     return ['ALL', ...modules];
   }
 }
@@ -494,32 +461,6 @@ class _OrderList extends StatelessWidget {
     }
   }
 
-  int _getGroupPriority(String mod) {
-    switch (mod) {
-      case 'DOCTOR':
-        return 0;
-      case 'HOME_SERVICES':
-      case 'HOUSE_HELP':
-        return 1;
-      case 'RIDE':
-        return 2;
-      case 'FOOD':
-        return 3;
-      case 'SHOPPING':
-        return 4;
-      case 'GROCERY':
-        return 5;
-      case 'PHARMACY':
-        return 6;
-      case 'HOTEL':
-        return 7;
-      case 'LAUNDRY':
-        return 8;
-      default:
-        return 9;
-    }
-  }
-
   Color _statusColor(String status) {
     switch (status) {
       case 'COMPLETED':
@@ -543,10 +484,36 @@ class _OrderList extends StatelessWidget {
       case 'CLEANING':
       case 'OUT_FOR_DELIVERY':
       case 'CHECKED_IN':
-        return AppColors.primary;
       default:
         return AppColors.warning;
     }
+  }
+
+  bool _isCompleted(String status) =>
+      status == 'COMPLETED' || status == 'CHECKED_OUT';
+
+  bool _isCancelledStatus(String status) =>
+      status == 'CANCELLED' ||
+      status == 'REFUNDED' ||
+      status == 'NO_SHOW';
+
+  String _statusLabel(String status, AppLocalizations l10n) {
+    if (_isCompleted(status)) return l10n.t('orders.completed');
+    if (_isCancelledStatus(status)) return l10n.t('orders.cancelled');
+    return l10n.t('orders.status_ongoing');
+  }
+
+  IconData _statusIcon(String status) {
+    if (_isCompleted(status)) return LucideIcons.circleCheck;
+    if (_isCancelledStatus(status)) return LucideIcons.circleX;
+    return LucideIcons.clock;
+  }
+
+  String _formatDateTime(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return '';
+    final parsed = DateTime.tryParse(raw.trim());
+    if (parsed == null) return raw;
+    return DateFormat('MMM d, yyyy, h:mm a').format(parsed);
   }
 
   String _displayTitle(Map<String, dynamic> order) {
@@ -646,32 +613,46 @@ class _OrderList extends StatelessWidget {
     return 'orders.details';
   }
 
-  Map<String, List<Map<String, dynamic>>> _groupOrders(List<dynamic> source) {
-    final grouped = <String, List<Map<String, dynamic>>>{};
-    for (final entry in source) {
-      final order = Map<String, dynamic>.from(entry as Map);
-      final module = _canonicalOrderModuleType(order['moduleType']?.toString());
-      final normalizedModule = module.isEmpty ? 'OTHER' : module;
-      if (selectedModule != 'ALL' && module != selectedModule) continue;
-      grouped.putIfAbsent(normalizedModule, () => []).add(order);
+  (String, String) _pickupPoints(Map<String, dynamic> order) {
+    final items = (order['items'] as List? ?? const [])
+        .map((item) => Map<String, dynamic>.from(item as Map))
+        .toList();
+    final firstItem = items.isNotEmpty ? items.first : null;
+    final metadata = firstItem?['metadata'] is Map
+        ? Map<String, dynamic>.from(firstItem!['metadata'] as Map)
+        : <String, dynamic>{};
+    return (
+      metadata['pickup']?.toString() ?? '',
+      metadata['destination']?.toString() ?? '',
+    );
+  }
+
+  String? _rebookRoute(String module) {
+    switch (module) {
+      case 'RIDE':
+        return '/ride';
+      case 'FOOD':
+        return '/food';
+      case 'GROCERY':
+        return '/grocery';
+      case 'SHOPPING':
+        return '/shopping';
+      case 'PHARMACY':
+        return '/pharmacy';
+      case 'HOTEL':
+        return '/hotel';
+      case 'LAUNDRY':
+        return '/laundry';
+      case 'DOCTOR':
+        return '/doctor';
+      case 'PARCEL':
+        return '/parcel';
+      case 'HOME_SERVICES':
+      case 'HOUSE_HELP':
+        return '/home-services';
+      default:
+        return null;
     }
-
-    final sortedKeys = grouped.keys.toList()
-      ..sort((a, b) => _getGroupPriority(a).compareTo(_getGroupPriority(b)));
-
-    return {
-      for (final key in sortedKeys)
-        key: (grouped[key]!
-          ..sort((a, b) {
-            final aDate =
-                DateTime.tryParse(a['createdAt']?.toString() ?? '') ??
-                DateTime.fromMillisecondsSinceEpoch(0);
-            final bDate =
-                DateTime.tryParse(b['createdAt']?.toString() ?? '') ??
-                DateTime.fromMillisecondsSinceEpoch(0);
-            return bDate.compareTo(aDate);
-          })),
-    };
   }
 
   String _formatDate(String? raw) {
@@ -705,365 +686,486 @@ class _OrderList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (orders.isEmpty) {
-      return Center(
-        child: EmptyState(
-          icon: LucideIcons.receiptText,
-          title: l10n.t('orders.empty_title'),
-          subtitle: l10n.t('orders.empty_subtitle'),
-        ),
-      );
-    }
-    final grouped = _groupOrders(orders);
-
-    if (grouped.isEmpty) {
-      return Center(
-        child: EmptyState(
-          icon: _getIcon(selectedModule),
-          title: l10n.t('orders.empty_filtered_title'),
-          subtitle: l10n.t(
-            'orders.empty_filtered_subtitle',
-            params: {
-              'label': selectedModule == 'ALL'
-                  ? l10n.t('common.everything').toLowerCase()
-                  : l10n.t(_getGroupLabel(selectedModule)).toLowerCase(),
-            },
-          ),
-        ),
+      return _OrdersEmpty(
+        icon: selectedModule == 'ALL'
+            ? LucideIcons.receiptText
+            : _getIcon(selectedModule),
+        title: selectedModule == 'ALL'
+            ? l10n.t('orders.empty_title')
+            : l10n.t('orders.empty_filtered_title'),
+        subtitle: selectedModule == 'ALL'
+            ? l10n.t('orders.empty_subtitle')
+            : l10n.t(
+                'orders.empty_filtered_subtitle',
+                params: {
+                  'label': selectedModule == 'ALL'
+                      ? l10n.t('common.everything').toLowerCase()
+                      : l10n.t(_getGroupLabel(selectedModule)).toLowerCase(),
+                },
+              ),
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: grouped.entries.map((entry) {
-        final module = entry.key;
-        final sectionOrders = entry.value;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 22),
-          child: Column(
+    final sorted = [...orders]
+      ..sort((a, b) {
+        final aDate =
+            DateTime.tryParse((a as Map)['createdAt']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        final bDate =
+            DateTime.tryParse((b as Map)['createdAt']?.toString() ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        return bDate.compareTo(aDate);
+      });
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      itemCount: sorted.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final order = Map<String, dynamic>.from(sorted[index] as Map);
+        final module = _canonicalOrderModuleType(
+          order['moduleType']?.toString(),
+        );
+        return _buildCard(context, order, module, l10n);
+      },
+    );
+  }
+
+  Widget _buildCard(
+    BuildContext context,
+    Map<String, dynamic> order,
+    String module,
+    AppLocalizations l10n,
+  ) {
+    final status = order['status'].toString().toUpperCase();
+    final trackingRoute = order['trackingRoute']?.toString();
+    final amount = (order['total'] as num?)?.toDouble() ?? 0;
+    final color = _getColor(module);
+    final isRide = module == 'RIDE';
+    final isDone = _isCompleted(status) || _isCancelledStatus(status);
+    final (pickup, dropoff) = _pickupPoints(order);
+    final hasPoints = pickup.isNotEmpty || dropoff.isNotEmpty;
+    final subtitle = isRide
+        ? l10n.t(_getGroupLabel(module))
+        : _resolveSubtitle(_displaySubtitle(order), l10n);
+    final statusColor = _statusColor(status);
+    final actionLabel = isDone
+        ? l10n.t('orders.book_again')
+        : _resolveLabel(_actionLabel(order), l10n);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: _getColor(module).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(_getIcon(module), color: color, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _resolveLabel(_displayTitle(order), l10n),
+                      style: AppTextStyles.labelLarge.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.dark,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    child: Icon(
-                      _getIcon(module),
-                      color: _getColor(module),
-                      size: 20,
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        Icon(
+                          _getIcon(module),
+                          size: 12,
+                          color: AppColors.mediumGrey,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            subtitle,
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.grey,
+                              fontSize: 11.5,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    'DJF${money(amount)}',
+                    style: AppTextStyles.labelLarge.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.dark,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Text(l10n.t(_getGroupLabel(module)), style: AppTextStyles.h4),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.tile,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '${sectionOrders.length}',
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: AppColors.grey,
-                      ),
+                  const SizedBox(height: 3),
+                  Text(
+                    _formatDateTime(order['createdAt']?.toString()),
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.grey,
+                      fontSize: 10.5,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              ...sectionOrders.map((o) {
-                final status = o['status'].toString().toUpperCase();
-                final trackingRoute = o['trackingRoute']?.toString();
-                final amount = ((o['total'] as num?)?.toDouble() ?? 0);
-
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(0),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 42,
-                                    height: 42,
-                                    decoration: BoxDecoration(
-                                      color: _getColor(
-                                        module,
-                                      ).withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Icon(
-                                      _getIcon(module),
-                                      color: _getColor(module),
-                                      size: 21,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Wrap(
-                                      spacing: 6,
-                                      runSpacing: 6,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 9,
-                                            vertical: 5,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.tile,
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            l10n.t(_getGroupLabel(module)),
-                                            style: AppTextStyles.labelSmall
-                                                .copyWith(
-                                                  color: AppColors.primaryDark,
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 10.5,
-                                                ),
-                                          ),
-                                        ),
-                                        StatusBadge(
-                                          text: status.replaceAll('_', ' '),
-                                          color: _statusColor(status),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                _resolveLabel(_displayTitle(o), l10n),
-                                style: AppTextStyles.labelLarge,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _resolveSubtitle(_displaySubtitle(o), l10n),
-                                style: AppTextStyles.bodySmall.copyWith(
-                                  color: AppColors.grey,
-                                  height: 1.35,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Row(
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.t('orders.amount'),
-                                        style: AppTextStyles.caption,
-                                      ),
-                                      const SizedBox(height: 1),
-                                      Text(
-                                        'DJF${money(amount)}',
-                                        style: AppTextStyles.priceSmall
-                                            .copyWith(color: _getColor(module)),
-                                      ),
-                                    ],
-                                  ),
-                                  const Spacer(),
-                                  TextButton(
-                                    onPressed: () {
-                                      AnalyticsService.instance.track(
-                                        AnalyticsEvents.entityOpened,
-                                        properties: {
-                                          'module': 'orders',
-                                          'entity_type': 'order_action',
-                                          'entity_id':
-                                              o['id']
-                                                      ?.toString()
-                                                      .trim()
-                                                      .isNotEmpty ==
-                                                  true
-                                              ? o['id'].toString().trim()
-                                              : 'unknown',
-                                          'order_module': module,
-                                          'has_tracking_route':
-                                              trackingRoute != null &&
-                                              trackingRoute.isNotEmpty,
-                                        },
-                                      );
-                                      if (trackingRoute != null &&
-                                          trackingRoute.isNotEmpty) {
-                                        if (module == 'RIDE' ||
-                                            module == 'HOME_SERVICES' ||
-                                            module == 'SHOPPING' ||
-                                            module == 'HOTEL' ||
-                                            module == 'PHARMACY') {
-                                          context.push(trackingRoute, extra: o);
-                                          return;
-                                        }
-                                        context.push(trackingRoute);
-                                        return;
-                                      }
-                                      if (module == 'DOCTOR') {
-                                        context.push('/doctor/appointments');
-                                        return;
-                                      }
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            l10n.t(
-                                              'orders.tracking_coming_soon',
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                    style: TextButton.styleFrom(
-                                      backgroundColor: AppColors.primarySurface,
-                                      foregroundColor: AppColors.primary,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 8,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      _resolveLabel(_actionLabel(o), l10n),
-                                      style: AppTextStyles.labelMedium.copyWith(
-                                        color: AppColors.primary,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
             ],
           ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-/// Segmented tab control for active / completed / cancelled orders.
-class _OrdersTabBar extends StatelessWidget {
-  final TabController controller;
-  final List<String> labels;
-
-  const _OrdersTabBar({required this.controller, required this.labels});
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) {
-        return Container(
-          height: 46,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: List.generate(labels.length, (index) {
-              final selected = controller.index == index;
-              return Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => controller.animateTo(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    margin: const EdgeInsets.symmetric(horizontal: 2),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected ? AppColors.primary : AppColors.white,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      labels[index],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.labelMedium.copyWith(
-                        color: selected ? AppColors.white : AppColors.grey,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                      ),
+          if (hasPoints) ...[
+            const SizedBox(height: 12),
+            _RoutePoint(
+              text: pickup,
+              color: AppColors.dark,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 5.5),
+              child: Container(
+                width: 1.5,
+                height: 14,
+                color: AppColors.border,
+              ),
+            ),
+            _RoutePoint(
+              text: dropoff,
+              color: AppColors.primary,
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: AppColors.border),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () => _handleAction(
+                    context,
+                    order,
+                    module,
+                    status,
+                    trackingRoute,
+                    l10n,
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isDone
+                              ? LucideIcons.rotateCcw
+                              : isRide
+                              ? LucideIcons.route
+                              : LucideIcons.arrowRight,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            actionLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.labelMedium.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              );
-            }),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(_statusIcon(status), size: 13, color: statusColor),
+                  const SizedBox(width: 4),
+                  Text(
+                    _statusLabel(status, l10n),
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: statusColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        );
+        ],
+      ),
+    );
+  }
+
+  void _handleAction(
+    BuildContext context,
+    Map<String, dynamic> order,
+    String module,
+    String status,
+    String? trackingRoute,
+    AppLocalizations l10n,
+  ) {
+    AnalyticsService.instance.track(
+      AnalyticsEvents.entityOpened,
+      properties: {
+        'module': 'orders',
+        'entity_type': 'order_action',
+        'entity_id':
+            order['id']?.toString().trim().isNotEmpty == true
+            ? order['id'].toString().trim()
+            : 'unknown',
+        'order_module': module,
+        'has_tracking_route': trackingRoute != null && trackingRoute.isNotEmpty,
       },
+    );
+    if (_isCompleted(status) || _isCancelledStatus(status)) {
+      final route = _rebookRoute(module);
+      if (route != null) {
+        context.push(route);
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.t('orders.tracking_coming_soon')),
+        ),
+      );
+      return;
+    }
+    if (trackingRoute != null && trackingRoute.isNotEmpty) {
+      if (module == 'RIDE' ||
+          module == 'HOME_SERVICES' ||
+          module == 'SHOPPING' ||
+          module == 'HOTEL' ||
+          module == 'PHARMACY') {
+        context.push(trackingRoute, extra: order);
+        return;
+      }
+      context.push(trackingRoute);
+      return;
+    }
+    if (module == 'DOCTOR') {
+      context.push('/doctor/appointments');
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.t('orders.tracking_coming_soon')),
+      ),
     );
   }
 }
 
-class _ModuleFilterBar extends StatelessWidget {
-  final String selectedModule;
-  final List<String> modules;
-  final ValueChanged<String> onSelected;
+class _RoutePoint extends StatelessWidget {
+  const _RoutePoint({required this.text, required this.color});
 
-  const _ModuleFilterBar({
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    if (text.trim().isEmpty) return const SizedBox.shrink();
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 12,
+          height: 16,
+          child: Center(
+            child: Container(
+              width: 11,
+              height: 11,
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: color, width: 2.5),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Text(
+              text,
+              style: AppTextStyles.bodySmall.copyWith(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.dark,
+                height: 1.25,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _OrdersEmpty extends StatelessWidget {
+  const _OrdersEmpty({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 92,
+              height: 92,
+              decoration: const BoxDecoration(
+                color: AppColors.tile,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Icon(icon, color: AppColors.mediumGrey, size: 22),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.h4.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.grey,
+                height: 1.45,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ModuleTabs extends StatelessWidget {
+  const _ModuleTabs({
     required this.selectedModule,
     required this.modules,
     required this.onSelected,
   });
 
-  String _label(String module) {
+  final String selectedModule;
+  final List<String> modules;
+  final ValueChanged<String> onSelected;
+
+  IconData _icon(String module) {
+    switch (module) {
+      case 'ALL':
+        return LucideIcons.layoutGrid;
+      case 'RIDE':
+        return LucideIcons.car;
+      case 'PARCEL':
+        return LucideIcons.package;
+      case 'FOOD':
+        return LucideIcons.utensilsCrossed;
+      case 'GROCERY':
+        return LucideIcons.shoppingBasket;
+      case 'SHOPPING':
+        return LucideIcons.shoppingBag;
+      case 'PHARMACY':
+        return LucideIcons.pill;
+      case 'DOCTOR':
+        return LucideIcons.stethoscope;
+      case 'HOME_SERVICES':
+      case 'HOUSE_HELP':
+        return LucideIcons.wrench;
+      case 'HOTEL':
+        return LucideIcons.hotel;
+      case 'LAUNDRY':
+        return LucideIcons.washingMachine;
+      default:
+        return LucideIcons.receiptText;
+    }
+  }
+
+  String _labelKey(String module) {
     switch (module) {
       case 'ALL':
         return 'common.all';
-      case 'DOCTOR':
-        return 'orders.group_appointments';
-      case 'HOME_SERVICES':
-      case 'HOUSE_HELP':
-        return 'module.home_services';
-      case 'SHOPPING':
-        return 'module.shopping';
+      case 'RIDE':
+        return 'orders.group_rides';
+      case 'PARCEL':
+        return 'home.parcel';
       case 'FOOD':
         return 'module.food';
       case 'GROCERY':
         return 'module.grocery';
+      case 'SHOPPING':
+        return 'module.shopping';
       case 'PHARMACY':
         return 'module.pharmacy';
+      case 'DOCTOR':
+        return 'module.doctor';
+      case 'HOME_SERVICES':
+      case 'HOUSE_HELP':
+        return 'module.home_services';
       case 'HOTEL':
         return 'module.hotel';
       case 'LAUNDRY':
         return 'module.laundry';
-      case 'RIDE':
-        return 'orders.group_rides';
       default:
         return module;
     }
@@ -1072,31 +1174,57 @@ class _ModuleFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
+    return Container(
+      height: 68,
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: ListView.builder(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         itemCount: modules.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final module = modules[index];
           final selected = module == selectedModule;
           return GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => onSelected(module),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Container(
+              width: 76,
               decoration: BoxDecoration(
-                color: selected ? AppColors.primary : AppColors.white,
-                borderRadius: BorderRadius.circular(999),
-                border: selected ? null : Border.all(color: AppColors.border),
-              ),
-              child: Text(
-                l10n.t(_label(module)),
-                style: AppTextStyles.labelMedium.copyWith(
-                  color: selected ? AppColors.white : AppColors.dark,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                border: Border(
+                  bottom: BorderSide(
+                    color: selected ? AppColors.primary : Colors.transparent,
+                    width: 2,
+                  ),
                 ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    _icon(module),
+                    size: 21,
+                    color: selected ? AppColors.primary : AppColors.grey,
+                  ),
+                  const SizedBox(height: 5),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      l10n.t(_labelKey(module)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        fontSize: 11.5,
+                        color: selected ? AppColors.primary : AppColors.grey,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );

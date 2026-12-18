@@ -44,7 +44,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(l10n.t('notifications.title')),
+        backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: Text(
+          l10n.t('notifications.title'),
+          style: AppTextStyles.h3.copyWith(fontSize: 18),
+        ),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
           style: IconButton.styleFrom(
@@ -66,6 +74,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
+        ),
       ),
       body: provider.isLoading
           ? const NotificationsShimmer()
@@ -95,13 +107,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             _StatCard(
                               label: l10n.t('common.total'),
                               value: '${allNotifications.length}',
-                              color: AppColors.doctor,
+                              color: AppColors.dark,
                             ),
                             const SizedBox(width: 10),
                             _StatCard(
                               label: l10n.t('common.modules'),
                               value: '${availableModules.length}',
-                              color: AppColors.warning,
+                              color: AppColors.grey,
                             ),
                           ],
                         ),
@@ -197,15 +209,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 decoration: BoxDecoration(
                                   color: notification.isRead
                                       ? AppColors.white
-                                      : notification.color.withValues(
-                                          alpha: 0.08,
-                                        ),
+                                      : AppColors.primarySurface,
                                   borderRadius: BorderRadius.circular(18),
                                   border: Border.all(
                                     color: notification.isRead
                                         ? AppColors.border
-                                        : notification.color.withValues(
-                                            alpha: 0.18,
+                                        : AppColors.primary.withValues(
+                                            alpha: 0.25,
                                           ),
                                   ),
                                 ),
@@ -215,16 +225,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     Container(
                                       width: 46,
                                       height: 46,
-                                      decoration: BoxDecoration(
-                                        color: notification.color.withValues(
-                                          alpha: 0.12,
-                                        ),
-                                        borderRadius: BorderRadius.circular(14),
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.tile,
+                                        shape: BoxShape.circle,
                                       ),
                                       child: Icon(
                                         notification.icon,
                                         color: notification.color,
-                                        size: 22,
+                                        size: 21,
                                       ),
                                     ),
                                     const SizedBox(width: 14),
@@ -246,8 +254,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                                 Container(
                                                   width: 8,
                                                   height: 8,
-                                                  decoration: BoxDecoration(
-                                                    color: notification.color,
+                                                  decoration: const BoxDecoration(
+                                                    color: AppColors.primary,
                                                     shape: BoxShape.circle,
                                                   ),
                                                 ),
@@ -332,7 +340,7 @@ class _StatCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
+          color: AppColors.tile,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -367,12 +375,13 @@ class _FilterChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.white,
           borderRadius: BorderRadius.circular(999),
-          border: selected ? null : Border.all(color: AppColors.lightGrey),
+          border: selected ? null : Border.all(color: AppColors.border),
         ),
         child: Text(
           label,
           style: AppTextStyles.labelSmall.copyWith(
             color: selected ? AppColors.white : AppColors.dark,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),
@@ -400,14 +409,15 @@ class _ModuleChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? color : AppColors.white,
+          color: selected ? AppColors.primary : AppColors.white,
           borderRadius: BorderRadius.circular(999),
-          border: selected ? null : Border.all(color: AppColors.lightGrey),
+          border: selected ? null : Border.all(color: AppColors.border),
         ),
         child: Text(
           label,
           style: AppTextStyles.labelSmall.copyWith(
             color: selected ? AppColors.white : AppColors.dark,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),
@@ -450,16 +460,27 @@ class _EmptyState extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 78,
-              height: 78,
-              decoration: BoxDecoration(
-                color: AppColors.primarySurface,
-                borderRadius: BorderRadius.circular(18),
+              width: 92,
+              height: 92,
+              decoration: const BoxDecoration(
+                color: AppColors.tile,
+                shape: BoxShape.circle,
               ),
-              child: const Icon(
-                LucideIcons.bell,
-                color: AppColors.primary,
-                size: 36,
+              child: Center(
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: const Icon(
+                    LucideIcons.bell,
+                    color: AppColors.mediumGrey,
+                    size: 22,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 18),

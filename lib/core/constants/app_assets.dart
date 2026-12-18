@@ -32,9 +32,9 @@ class AppAssets {
   static const String logoWhite = '$_imagesPath/logo_white.png';
 
   // Bottom navigation icons
-  static const String navHome = '$_iconsPath/3d/nav_home.png';
-  static const String navMessages = '$_iconsPath/3d/nav_messages.png';
-  static const String navCart = '$_iconsPath/3d/nav_cart.png';
-  static const String navOrders = '$_iconsPath/3d/nav_orders.png';
-  static const String navProfile = '$_iconsPath/3d/nav_profile.png';
+  static const String navHome = '$_iconsPath/home.png';
+  static const String navMessages = '$_iconsPath/messages.png';
+  static const String navCart = '$_iconsPath/cart.png';
+  static const String navOrders = '$_iconsPath/orders.png';
+  static const String navProfile = '$_iconsPath/profil.png';
 }

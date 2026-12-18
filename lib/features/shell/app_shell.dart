@@ -12,8 +12,8 @@ import '../../core/providers/providers.dart';
 
 /// Root shell: a white bottom navigation bar with a border on top.
 ///
-/// Icons are the 3D Color nav PNGs. The active tab is shown in full colour
-/// with a green label; inactive tabs are slightly faded.
+/// Icons are the shipped nav PNGs, tinted with the tab's foreground colour.
+/// The active tab gets the green icon and label; inactive tabs are grey.
 class AppShell extends StatelessWidget {
   final Widget child;
 
@@ -138,6 +138,8 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final foreground = isActive ? AppColors.primary : AppColors.mediumGrey;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -149,17 +151,20 @@ class _NavButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                height: 28,
+                height: 24,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
                     Center(
-                      child: Opacity(
-                        opacity: isActive ? 1 : 0.55,
+                      child: ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          foreground,
+                          BlendMode.srcIn,
+                        ),
                         child: Image.asset(
                           item.assetPath,
-                          width: 26,
-                          height: 26,
+                          width: 22,
+                          height: 22,
                           fit: BoxFit.contain,
                         ),
                       ),

@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -30,7 +29,15 @@ class HelpCenterScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(l10n.t('help.title')),
+        backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: Text(
+          l10n.t('help.title'),
+          style: AppTextStyles.h3.copyWith(fontSize: 18),
+        ),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
           style: IconButton.styleFrom(
@@ -39,6 +46,10 @@ class HelpCenterScreen extends StatelessWidget {
             shape: const CircleBorder(),
           ),
           onPressed: () => context.pop(),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
         ),
       ),
       body: SingleChildScrollView(
@@ -77,7 +88,8 @@ class HelpCenterScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
                   color: AppColors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: ExpansionTile(
                   tilePadding: const EdgeInsets.symmetric(
@@ -85,16 +97,26 @@ class HelpCenterScreen extends StatelessWidget {
                     vertical: 4,
                   ),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                  iconColor: AppColors.dark,
+                  collapsedIconColor: AppColors.mediumGrey,
+                  shape: const RoundedRectangleBorder(
+                    side: BorderSide.none,
+                    borderRadius: BorderRadius.all(Radius.circular(18)),
+                  ),
+                  collapsedShape: const RoundedRectangleBorder(
+                    side: BorderSide.none,
+                    borderRadius: BorderRadius.all(Radius.circular(18)),
                   ),
                   title: Text(f.question, style: AppTextStyles.labelMedium),
                   children: [
-                    Text(
-                      f.answer,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.grey,
-                        height: 1.6,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        f.answer,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.grey,
+                          height: 1.6,
+                        ),
                       ),
                     ),
                   ],
@@ -105,17 +127,27 @@ class HelpCenterScreen extends StatelessWidget {
 
             // Contact info
             Container(
+              width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.primarySurface,
-                borderRadius: BorderRadius.circular(16),
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 children: [
-                  const Icon(
-                    LucideIcons.headset,
-                    color: AppColors.primary,
-                    size: 36,
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primarySurface,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      LucideIcons.headset,
+                      color: AppColors.primary,
+                      size: 30,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(l10n.t('help.still_need_help'), style: AppTextStyles.h4),
@@ -125,24 +157,13 @@ class HelpCenterScreen extends StatelessWidget {
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.grey,
                     ),
+                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 12),
-                  GestureDetector(
-                    onTap: () => _launchWhatsApp('25377442343'),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        l10n.t('help.contact_support'),
-                        style: AppTextStyles.badge.copyWith(fontSize: 13),
-                      ),
-                    ),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    onPressed: () => _launchWhatsApp('25377442343'),
+                    icon: const Icon(LucideIcons.messageCircle, size: 18),
+                    label: Text(l10n.t('help.contact_support')),
                   ),
                 ],
               ),

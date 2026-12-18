@@ -12,6 +12,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
 import '../../../core/config/zone_scope.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/utils/money_format.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/module_screen_app_bar.dart';
@@ -82,10 +83,11 @@ class _HomeScreenState extends State<HomeScreen> {
         : (locationSubtitle ??
               locationTitle ??
               l10n.t('ride.current_location'));
-    final hasEnabledOfferModules =
-        moduleProvider.isEnabled('grocery') ||
-        moduleProvider.isEnabled('pharmacy') ||
-        moduleProvider.isEnabled('ride');
+    // Special Offers section is disabled for now.
+    // final hasEnabledOfferModules =
+    //     moduleProvider.isEnabled('grocery') ||
+    //     moduleProvider.isEnabled('pharmacy') ||
+    //     moduleProvider.isEnabled('ride');
     final offerBannerModules = _offerBannerModuleIds
         .where(moduleProvider.isEnabled)
         .toList();
@@ -107,7 +109,6 @@ class _HomeScreenState extends State<HomeScreen> {
         displayName: displayName,
         locationDisplay: locationDisplay,
         enabledModuleIds: enabledModuleIds,
-        hasEnabledOfferModules: hasEnabledOfferModules,
         moduleProvider: moduleProvider,
       );
     }
@@ -225,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SectionHeader(title: 'Top Offers'),
+                      SectionHeader(title: l10n.t('home.top_offers')),
                       const SizedBox(height: 12),
                       _TopOffersCarousel(moduleIds: offerBannerModules),
                       const SizedBox(height: 10),
@@ -235,24 +236,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-            //Special Offers
-            if (hasEnabledOfferModules)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
-                  child: Column(
-                    children: [
-                      SectionHeader(
-                        title: l10n.t('home.special_offers'),
-                        actionText: l10n.t('common.see_all'),
-                        onAction: () => context.push('/promotions'),
-                      ),
-                      const SizedBox(height: 12),
-                      _SpecialOffers(enabledModules: enabledModuleIds),
-                    ],
-                  ),
-                ),
-              ),
+            // Special Offers — disabled for now.
+            // if (hasEnabledOfferModules)
+            //   SliverToBoxAdapter(
+            //     child: Padding(
+            //       padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
+            //       child: Column(
+            //         children: [
+            //           SectionHeader(
+            //             title: l10n.t('home.special_offers'),
+            //             actionText: l10n.t('common.see_all'),
+            //             onAction: () => context.push('/promotions'),
+            //           ),
+            //           const SizedBox(height: 12),
+            //           _SpecialOffers(enabledModules: enabledModuleIds),
+            //         ],
+            //       ),
+            //     ),
+            //   ),
 
             // Top Professionals (home services)
             if (moduleProvider.isEnabled('home-services'))
@@ -349,7 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required String displayName,
     required String locationDisplay,
     required Set<String> enabledModuleIds,
-    required bool hasEnabledOfferModules,
+    // required bool hasEnabledOfferModules,
     required ModuleProvider moduleProvider,
   }) {
     // Single-module runs keep the home AppBar and drop straight into that
@@ -460,23 +461,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-              // Special offers (grocery / pharmacy / ride).
-              if (!configKnown || hasEnabledOfferModules)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
-                    child: Column(
-                      children: [
-                        _shimmerSectionHeader(
-                          titleWidth: 130,
-                          height: sectionHeaderHeight,
-                        ),
-                        const SizedBox(height: 12),
-                        _shimmerCardRow(height: 92, cardWidth: 280),
-                      ],
-                    ),
-                  ),
-                ),
+              // Special offers (grocery / pharmacy / ride) — disabled.
+              // if (!configKnown || hasEnabledOfferModules)
+              //   SliverToBoxAdapter(
+              //     child: Padding(
+              //       padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
+              //       child: Column(
+              //         children: [
+              //           _shimmerSectionHeader(
+              //             titleWidth: 130,
+              //             height: sectionHeaderHeight,
+              //           ),
+              //           const SizedBox(height: 12),
+              //           _shimmerCardRow(height: 92, cardWidth: 280),
+              //         ],
+              //       ),
+              //     ),
+              //   ),
 
               // Top professionals (home services).
               if (!configKnown || moduleProvider.isEnabled('home-services'))
@@ -663,57 +664,7 @@ class _TopOffersBanner extends StatelessWidget {
 
   final String moduleId;
 
-  String get _badge {
-    switch (moduleId) {
-      case 'food':
-        return 'Food';
-      case 'pharmacy':
-        return 'Pharmacy';
-      case 'ride':
-        return 'Ride';
-      case 'parcel':
-        return 'Parcel';
-      case 'doctor':
-        return 'Doctor';
-      case 'home-services':
-        return 'Home Services';
-      case 'hotel':
-        return 'Hotel';
-      case 'laundry':
-        return 'Laundry';
-      case 'shopping':
-        return 'Shopping';
-      case 'grocery':
-      default:
-        return 'Grocery';
-    }
-  }
-
-  String get _title {
-    switch (moduleId) {
-      case 'food':
-        return 'Your favourite meals, faster';
-      case 'pharmacy':
-        return 'Medicines at your doorstep';
-      case 'ride':
-        return 'Book a ride in seconds';
-      case 'parcel':
-        return 'Send parcels across the city';
-      case 'doctor':
-        return 'Doctors and care at home';
-      case 'home-services':
-        return 'Trusted pros for your home';
-      case 'hotel':
-        return 'Find a place to stay';
-      case 'laundry':
-        return 'Wash, fold and deliver';
-      case 'shopping':
-        return 'Trending finds worldwide';
-      case 'grocery':
-      default:
-        return 'Groceries at your doorstep';
-    }
-  }
+  String get _l10nKey => moduleId.replaceAll('-', '_');
 
   String get _route {
     switch (moduleId) {
@@ -805,107 +756,106 @@ class _TopOffersBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.border),
         ),
-        child: Row(
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(_icon, color: AppColors.white, size: 12),
-                          const SizedBox(width: 5),
-                          Text(
-                            _badge,
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: AppColors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: Text(
-                        _title,
-                        style: AppTextStyles.h4.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                          letterSpacing: -0.4,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+            if (_asset != null)
+              Image.asset(
+                _asset!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: _asset != null ? 62 : 100,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          l10n.t('laundry.order_now'),
-                          style: AppTextStyles.labelMedium.copyWith(
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
                             color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(_icon, color: AppColors.white, size: 12),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  l10n.t('home.offer_badge_$_l10nKey'),
+                                  style: AppTextStyles.labelSmall.copyWith(
+                                    color: AppColors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 10.5,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        const Icon(
-                          LucideIcons.arrowRight,
-                          color: AppColors.primary,
-                          size: 15,
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.t('home.offer_title_$_l10nKey'),
+                            style: AppTextStyles.h4.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              height: 1.15,
+                              letterSpacing: -0.4,
+                            ),
+                            maxLines: 3,
+                            softWrap: true,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.t('laundry.order_now'),
+                              style: AppTextStyles.labelMedium.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(
+                              LucideIcons.arrowRight,
+                              color: AppColors.primary,
+                              size: 15,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 8, 10, 8),
-              child: SizedBox(
-                width: 104,
-                child: _asset != null
-                    ? Image.asset(
-                        _asset!,
-                        fit: BoxFit.contain,
-                        alignment: Alignment.centerRight,
-                        errorBuilder: (_, _, _) => Center(
-                          child: Icon(
-                            _icon,
-                            color: AppColors.primary,
-                            size: 38,
-                          ),
-                        ),
-                      )
-                    : Center(
-                        child: Container(
-                          width: 64,
-                          height: 64,
-                          decoration: const BoxDecoration(
-                            color: AppColors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            _icon,
-                            color: AppColors.primary,
-                            size: 32,
-                          ),
-                        ),
+                  ),
+                  if (_asset == null)
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: const BoxDecoration(
+                        color: AppColors.white,
+                        shape: BoxShape.circle,
                       ),
+                      child: Icon(
+                        _icon,
+                        color: AppColors.primary,
+                        size: 32,
+                      ),
+                    )
+                  else
+                    const Spacer(flex: 38),
+                ],
               ),
             ),
           ],
@@ -1200,7 +1150,7 @@ class _MoreTile extends StatelessWidget {
           color: AppColors.primarySurface,
           borderRadius: BorderRadius.circular(16),
         ),
-        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -1208,19 +1158,19 @@ class _MoreTile extends StatelessWidget {
               child: Center(
                 child: Image.asset(
                   'assets/icons/3d/more.png',
-                  width: 38,
-                  height: 38,
+                  width: 46,
+                  height: 46,
                   fit: BoxFit.contain,
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 5),
             Text(
               context.l10n.t('home.more'),
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.dark,
                 fontWeight: FontWeight.w700,
-                fontSize: 11.5,
+                fontSize: 10.5,
                 height: 1.15,
               ),
               textAlign: TextAlign.center,
@@ -1270,7 +1220,7 @@ double _servicesGridAspectRatio(BuildContext context) {
     context,
   ).scale(1.0).clamp(1.0, 1.35);
   final ratio =
-      0.82 -
+      0.80 -
       (context.l10n.languageCode == 'en' ? 0.0 : 0.05) -
       ((textScale - 1.0) * 0.12);
   return ratio.clamp(0.72, 0.84).toDouble();
@@ -1457,7 +1407,7 @@ class _ServiceTile extends StatelessWidget {
           color: AppColors.primarySurface,
           borderRadius: BorderRadius.circular(_radius),
         ),
-        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -1465,8 +1415,8 @@ class _ServiceTile extends StatelessWidget {
               child: Center(
                 child: Image.asset(
                   service.assetPath,
-                  width: 38,
-                  height: 38,
+                  width: 46,
+                  height: 46,
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) => Icon(
                     LucideIcons.layoutGrid,
@@ -1476,13 +1426,13 @@ class _ServiceTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 5),
             Text(
               service.title,
               style: AppTextStyles.labelMedium.copyWith(
                 color: AppColors.dark,
                 fontWeight: FontWeight.w700,
-                fontSize: 11.5,
+                fontSize: 10.5,
                 height: 1.15,
               ),
               textAlign: TextAlign.center,
@@ -1596,6 +1546,7 @@ class _ServiceItem {
   });
 }
 
+/* Special Offers section — disabled for now.
 class _SpecialOffers extends StatelessWidget {
   const _SpecialOffers({required this.enabledModules});
 
@@ -1748,6 +1699,7 @@ class _OfferData {
     required this.moduleId,
   });
 }
+*/
 
 /// Skeleton rail shown while a home section fetches its cards.
 class _HomeRailShimmer extends StatelessWidget {
@@ -1863,6 +1815,9 @@ class _PopularRestaurantCard extends StatelessWidget {
     final feeLabel = restaurant.deliveryFee == 'Free'
         ? l10n.t('food.free_delivery')
         : restaurant.deliveryFee;
+    final highlights = <MenuItem>[
+      for (final category in restaurant.menu) ...category.items,
+    ].take(3).toList();
 
     return GestureDetector(
       onTap: onTap,
@@ -1876,117 +1831,165 @@ class _PopularRestaurantCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Large rounded image on top, like the mockup cards.
+            // One horizontal line: image, name, rating, speciality, delivery
+            // time, distance and delivery price.
             Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-              child: SizedBox(
-                height: 118,
-                width: double.infinity,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const ColoredBox(color: AppColors.tile),
-                      if (hasImage)
-                        Image.network(
-                          imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _imageFallback(),
-                        )
-                      else
-                        _imageFallback(),
-                      if (!restaurant.isOpen)
-                        Positioned(
-                          top: 8,
-                          left: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.error,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              l10n.t('food.closed'),
-                              style: AppTextStyles.labelSmall.copyWith(
-                                fontSize: 9,
-                                color: AppColors.white,
+              padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 62,
+                    height: 62,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const ColoredBox(color: AppColors.tile),
+                          if (hasImage)
+                            Image.network(
+                              imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => _imageFallback(),
+                            )
+                          else
+                            _imageFallback(),
+                          if (!restaurant.isOpen)
+                            Positioned(
+                              top: 6,
+                              left: 6,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.error,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  l10n.t('food.closed'),
+                                  style: AppTextStyles.labelSmall.copyWith(
+                                    fontSize: 9,
+                                    color: AppColors.white,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      restaurant.name,
-                      style: AppTextStyles.labelLarge.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        ],
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 5),
-                    Row(
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          CupertinoIcons.star_fill,
-                          size: 12,
-                          color: AppColors.warning,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                restaurant.name,
+                                style: AppTextStyles.labelLarge.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primarySurface,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    CupertinoIcons.star_fill,
+                                    size: 10,
+                                    color: AppColors.warning,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    restaurant.rating.toStringAsFixed(1),
+                                    style: AppTextStyles.labelSmall.copyWith(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primaryDark,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 3),
+                        const SizedBox(height: 2),
                         Text(
-                          restaurant.rating.toStringAsFixed(1),
-                          style: AppTextStyles.labelSmall.copyWith(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.dark,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        const Icon(
-                          LucideIcons.clock,
-                          size: 12,
-                          color: AppColors.grey,
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          restaurant.deliveryTime,
+                          restaurant.cuisine,
                           style: AppTextStyles.caption.copyWith(
-                            fontSize: 11.5,
-                            color: AppColors.grey,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
+                        const SizedBox(height: 4),
+                        // Wraps instead of truncating so the delivery time is
+                        // never cut off on narrow screens.
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 3,
+                          children: [
+                            _PopularRestaurantMeta(
+                              icon: LucideIcons.clock,
+                              label: restaurant.deliveryTime,
+                            ),
+                            _PopularRestaurantMeta(
+                              icon: LucideIcons.navigation,
+                              label:
+                                  '${restaurant.distance.toStringAsFixed(1)} km',
+                              iconColor: AppColors.primary,
+                            ),
+                            _PopularRestaurantMeta(
+                              icon: LucideIcons.scooter,
+                              label: feeLabel,
+                              iconColor: AppColors.primary,
+                              textColor: AppColors.primary,
+                              bold: true,
+                            ),
+                          ],
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '${restaurant.cuisine} · $feeLabel',
-                      style: AppTextStyles.caption.copyWith(
-                        fontSize: 11.5,
-                        color: AppColors.grey,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (highlights.isNotEmpty) ...[
+              const Divider(height: 1, thickness: 1, color: AppColors.border),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(12, 10, 14, 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < highlights.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 10),
+                      _PopularRestaurantDish(item: highlights[i]),
+                    ],
                   ],
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -1997,9 +2000,124 @@ class _PopularRestaurantCard extends StatelessWidget {
     return const Center(
       child: Icon(
         LucideIcons.utensilsCrossed,
-        size: 26,
+        size: 22,
         color: AppColors.mediumGrey,
       ),
+    );
+  }
+}
+
+/// One small dish preview under a home restaurant card: image, name and price.
+class _PopularRestaurantDish extends StatelessWidget {
+  const _PopularRestaurantDish({required this.item});
+
+  final MenuItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final imageUrl = item.imageUrl?.trim();
+    final hasImage = imageUrl != null && imageUrl.isNotEmpty;
+
+    return SizedBox(
+      width: 96,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 96,
+              height: 58,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const ColoredBox(color: AppColors.tile),
+                  if (hasImage)
+                    Image.network(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => _fallback(),
+                    )
+                  else
+                    _fallback(),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            item.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.caption.copyWith(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.dark,
+            ),
+          ),
+          const SizedBox(height: 1),
+          Text(
+            'DJF${money(item.price)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.labelSmall.copyWith(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _fallback() {
+    return const Center(
+      child: Icon(
+        LucideIcons.sandwich,
+        size: 20,
+        color: AppColors.mediumGrey,
+      ),
+    );
+  }
+}
+
+class _PopularRestaurantMeta extends StatelessWidget {
+  const _PopularRestaurantMeta({
+    required this.icon,
+    required this.label,
+    this.iconColor,
+    this.textColor,
+    this.bold = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color? iconColor;
+  final Color? textColor;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12, color: iconColor ?? AppColors.mediumGrey),
+        const SizedBox(width: 2),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.caption.copyWith(
+              fontSize: 11,
+              color: textColor,
+              fontWeight: bold ? FontWeight.w700 : null,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -2376,53 +2494,51 @@ class _TrendingProductsState extends State<_TrendingProducts> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-                    child: SizedBox(
-                      height: 128,
-                      width: double.infinity,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            const ColoredBox(color: AppColors.tile),
-                            if (product.images.isNotEmpty &&
-                                product.images.first.trim().isNotEmpty)
-                              Image.network(
-                                product.images.first,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => const Center(
-                                  child: Icon(
-                                    LucideIcons.shoppingBag,
-                                    size: 32,
-                                    color: AppColors.mediumGrey,
-                                  ),
-                                ),
-                              )
-                            else
-                              const Center(
+                  SizedBox(
+                    height: 128,
+                    width: double.infinity,
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const ColoredBox(color: AppColors.tile),
+                          if (product.images.isNotEmpty &&
+                              product.images.first.trim().isNotEmpty)
+                            Image.network(
+                              product.images.first,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Center(
                                 child: Icon(
                                   LucideIcons.shoppingBag,
                                   size: 32,
                                   color: AppColors.mediumGrey,
                                 ),
                               ),
-                          ],
-                        ),
+                            )
+                          else
+                            const Center(
+                              child: Icon(
+                                LucideIcons.shoppingBag,
+                                size: 32,
+                                color: AppColors.mediumGrey,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    padding: const EdgeInsets.all(12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           product.name,
                           style: AppTextStyles.labelLarge.copyWith(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -2430,9 +2546,7 @@ class _TrendingProductsState extends State<_TrendingProducts> {
                         const SizedBox(height: 2),
                         Text(
                           product.category,
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.grey,
-                          ),
+                          style: AppTextStyles.caption,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -2441,9 +2555,7 @@ class _TrendingProductsState extends State<_TrendingProducts> {
                           children: [
                             Text(
                               'DJF${product.price.toStringAsFixed(0)}',
-                              style: AppTextStyles.priceSmall.copyWith(
-                                color: AppColors.primary,
-                              ),
+                              style: AppTextStyles.priceSmall,
                             ),
                             const SizedBox(width: 5),
                             if (product.originalPrice != null)
@@ -2476,29 +2588,30 @@ class _HomeQuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
           _QuickActionCard(
-            title: 'Quick ride',
-            subtitle: 'Home in 1 tap',
-            assetPath: 'assets/icons/3d/ride.png',
+            title: l10n.t('home.quick_ride'),
+            subtitle: l10n.t('home.quick_ride_sub'),
+            icon: LucideIcons.car,
             onTap: () => context.push('/ride'),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           _QuickActionCard(
-            title: 'Order again',
-            subtitle: 'Your last order',
-            assetPath: 'assets/icons/3d/nav_orders.png',
+            title: l10n.t('home.order_again'),
+            subtitle: l10n.t('home.order_again_sub'),
+            icon: LucideIcons.history,
             onTap: () => context.push('/orders'),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           _QuickActionCard(
-            title: 'Explore',
-            subtitle: 'Go anywhere',
-            assetPath: 'assets/icons/3d/explore.png',
+            title: l10n.t('home.explore'),
+            subtitle: l10n.t('home.explore_sub'),
+            icon: LucideIcons.search,
             onTap: () => context.push('/search'),
           ),
         ],
@@ -2511,13 +2624,13 @@ class _QuickActionCard extends StatelessWidget {
   const _QuickActionCard({
     required this.title,
     required this.subtitle,
-    required this.assetPath,
+    required this.icon,
     required this.onTap,
   });
 
   final String title;
   final String subtitle;
-  final String assetPath;
+  final IconData icon;
   final VoidCallback onTap;
 
   @override
@@ -2526,8 +2639,8 @@ class _QuickActionCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        width: 164,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        width: 150,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(14),
@@ -2543,36 +2656,35 @@ class _QuickActionCard extends StatelessWidget {
                   Text(
                     title,
                     style: AppTextStyles.caption.copyWith(
-                      fontSize: 11,
+                      fontSize: 10,
                       color: AppColors.grey,
                     ),
                     maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     subtitle,
                     style: AppTextStyles.labelSmall.copyWith(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: AppColors.dark,
                     ),
                     maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
             Container(
-              width: 34,
-              height: 34,
+              width: 28,
+              height: 28,
               decoration: const BoxDecoration(
-                color: AppColors.primarySurface,
+                color: AppColors.tile,
                 shape: BoxShape.circle,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Image.asset(assetPath, fit: BoxFit.contain),
-              ),
+              child: Icon(icon, size: 14, color: AppColors.mediumGrey),
             ),
           ],
         ),

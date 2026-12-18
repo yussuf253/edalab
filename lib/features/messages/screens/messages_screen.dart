@@ -4,15 +4,12 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/app_shimmer.dart';
-import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/module_screen_app_bar.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class MessagesScreen extends StatefulWidget {
@@ -80,14 +77,30 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: ModuleScreenAppBar(
-        title: l10n.t('messages.title'),
-        showBack: false,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: false,
+        titleSpacing: 20,
+        title: Text(
+          l10n.t('messages.title'),
+          style: AppTextStyles.h3.copyWith(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
+        ),
       ),
       body: _isLoading
           ? const SimpleListShimmer(itemCount: 6)
           : !isLoggedIn
-          ? EmptyState(
+          ? _MessagesEmpty(
               icon: LucideIcons.messageSquare,
               title: l10n.t('messages.login_title'),
               subtitle: l10n.t('messages.login_subtitle'),
@@ -95,7 +108,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
               onButtonPressed: () => context.push('/login'),
             )
           : visibleConversations.isEmpty
-          ? EmptyState(
+          ? _MessagesEmpty(
               icon: LucideIcons.messagesSquare,
               title: l10n.t('messages.empty_title'),
               subtitle: l10n.t('messages.empty_subtitle'),
@@ -115,24 +128,22 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: AppColors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         children: [
                           Container(
-                            width: 52,
-                            height: 52,
+                            width: 48,
+                            height: 48,
                             decoration: BoxDecoration(
-                              color: conversation.accent.withValues(
-                                alpha: 0.12,
-                              ),
-                              borderRadius: BorderRadius.circular(14),
+                              color: AppColors.tile,
+                              shape: BoxShape.circle,
                             ),
                             child: Icon(
                               _iconForEntity(conversation.entityType),
-                              color: conversation.accent,
-                              size: 24,
+                              color: AppColors.primary,
+                              size: 21,
                             ),
                           ),
                           const SizedBox(width: 14),
@@ -188,9 +199,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: conversation.accent,
+                                          color: AppColors.primary,
                                           borderRadius: BorderRadius.circular(
-                                            8,
+                                            999,
                                           ),
                                         ),
                                         child: Text(
@@ -259,5 +270,87 @@ class _MessagesScreenState extends State<MessagesScreen> {
     return sameDay
         ? DateFormat.Hm().format(value)
         : DateFormat.MMMd().format(value);
+  }
+}
+
+class _MessagesEmpty extends StatelessWidget {
+  const _MessagesEmpty({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.buttonText,
+    this.onButtonPressed,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String? buttonText;
+  final VoidCallback? onButtonPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 92,
+              height: 92,
+              decoration: const BoxDecoration(
+                color: AppColors.tile,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Icon(icon, color: AppColors.mediumGrey, size: 22),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.h4.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.grey,
+                height: 1.45,
+              ),
+            ),
+            if (buttonText != null && onButtonPressed != null) ...[
+              const SizedBox(height: 18),
+              FilledButton(
+                onPressed: onButtonPressed,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.white,
+                  minimumSize: const Size(0, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  shape: const StadiumBorder(),
+                ),
+                child: Text(buttonText!),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

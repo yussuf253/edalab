@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -696,141 +695,163 @@ class _RestaurantCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
+          // White surface; the category accent only shows as a hairline border
+          // and in the copy, so cards differ without shouting.
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: accentColor.withValues(alpha: 0.14)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Large rounded cover photo on top, like the mockup cards.
+            // One horizontal line: image, name, speciality, delivery time,
+            // location and delivery price.
             Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-              child: SizedBox(
-                height: 148,
-                width: double.infinity,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const ColoredBox(color: AppColors.primarySurface),
-                      if (hasImage)
-                        Image.network(
-                          imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _imageFallback(),
-                        )
-                      else
-                        _imageFallback(),
-                      if (!restaurant.isOpen)
-                        Positioned(
-                          top: 8,
-                          left: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.error,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              l10n.t('food.closed'),
-                              style: AppTextStyles.labelSmall.copyWith(
-                                fontSize: 9,
-                                color: AppColors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: Column(
+              padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    restaurant.name,
-                    style: AppTextStyles.labelLarge.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                  SizedBox(
+                    width: 62,
+                    height: 62,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const ColoredBox(color: AppColors.tile),
+                          if (hasImage)
+                            Image.network(
+                              imageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => _imageFallback(),
+                            )
+                          else
+                            _imageFallback(),
+                          if (!restaurant.isOpen)
+                            Positioned(
+                              top: 6,
+                              left: 6,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.error,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  l10n.t('food.closed'),
+                                  style: AppTextStyles.labelSmall.copyWith(
+                                    fontSize: 9,
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      const Icon(
-                        CupertinoIcons.star_fill,
-                        size: 12,
-                        color: AppColors.warning,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        restaurant.rating.toStringAsFixed(1),
-                        style: AppTextStyles.labelSmall.copyWith(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.dark,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                restaurant.name,
+                                style: AppTextStyles.labelLarge.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primarySurface,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    CupertinoIcons.star_fill,
+                                    size: 10,
+                                    color: AppColors.warning,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    restaurant.rating.toStringAsFixed(1),
+                                    style: AppTextStyles.labelSmall.copyWith(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primaryDark,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Icon(
-                        LucideIcons.clock,
-                        size: 12,
-                        color: AppColors.grey,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        restaurant.deliveryTime,
-                        style: AppTextStyles.caption.copyWith(
-                          fontSize: 11.5,
-                          color: AppColors.grey,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Icon(
-                        LucideIcons.scooter,
-                        size: 12,
-                        color: AppColors.grey,
-                      ),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          feeLabel,
+                        const SizedBox(height: 2),
+                        Text(
+                          restaurant.cuisine,
                           style: AppTextStyles.caption.copyWith(
-                            fontSize: 11.5,
-                            color: AppColors.grey,
+                            color: accentColor,
+                            fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    '${restaurant.cuisine} · ${restaurant.distance.toStringAsFixed(1)} km',
-                    style: AppTextStyles.caption.copyWith(
-                      fontSize: 11.5,
-                      color: AppColors.grey,
+                        const SizedBox(height: 4),
+                        // Wraps instead of truncating so the delivery time is
+                        // never cut off on narrow screens.
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 3,
+                          children: [
+                            _RestaurantMetaLine(
+                              icon: LucideIcons.clock,
+                              label: restaurant.deliveryTime,
+                            ),
+                            _RestaurantMetaLine(
+                              icon: LucideIcons.navigation,
+                              label:
+                                  '${restaurant.distance.toStringAsFixed(1)} km',
+                              iconColor: AppColors.primary,
+                            ),
+                            _RestaurantMetaLine(
+                              icon: LucideIcons.scooter,
+                              label: feeLabel,
+                              iconColor: AppColors.primary,
+                              textColor: AppColors.primary,
+                              bold: true,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
             if (highlights.isNotEmpty) ...[
               const Divider(height: 1, thickness: 1, color: AppColors.border),
+              // Sizes to its content (rather than a fixed height) so large
+              // text scales cannot overflow the card.
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(12, 10, 14, 12),
@@ -858,7 +879,7 @@ class _RestaurantCard extends StatelessWidget {
     return Center(
       child: Icon(
         LucideIcons.utensilsCrossed,
-        size: 26,
+        size: 22,
         color: accentColor.withValues(alpha: 0.55),
       ),
     );
@@ -884,7 +905,7 @@ class _RestaurantItemTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             child: SizedBox(
               width: 96,
               height: 58,

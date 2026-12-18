@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:animate_do/animate_do.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
@@ -100,9 +99,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final l10n = context.l10n;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        title: Text(
+          l10n.t('auth.sign_up'),
+          style: AppTextStyles.h3.copyWith(fontSize: 18),
+        ),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
           style: IconButton.styleFrom(
@@ -112,76 +119,64 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           onPressed: () => context.pop(),
         ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FadeInDown(
-                  child: Text(
-                    l10n.t('auth.register_title'),
-                    style: AppTextStyles.h1.copyWith(
-                      fontSize: 28,
-                      height: 1.05,
-                    ),
-                  ),
+                Text(
+                  l10n.t('auth.register_title'),
+                  style: AppTextStyles.h1.copyWith(fontSize: 28, height: 1.05),
                 ),
                 const SizedBox(height: 6),
-                FadeInDown(
-                  delay: const Duration(milliseconds: 100),
-                  child: Text(
-                    l10n.t('auth.register_subtitle'),
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.grey,
-                    ),
+                Text(
+                  l10n.t('auth.register_subtitle'),
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: AppColors.grey,
                   ),
                 ),
                 const SizedBox(height: 22),
-                // Full Name
-                FadeInDown(
-                  delay: const Duration(milliseconds: 200),
-                  child: _buildField(
-                    label: l10n.t('auth.full_name'),
-                    hint: l10n.t('auth.full_name_hint'),
-                    icon: LucideIcons.user,
-                    controller: _nameController,
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.border),
                   ),
-                ),
-                const SizedBox(height: 12),
-                // Email
-                FadeInDown(
-                  delay: const Duration(milliseconds: 300),
-                  child: _buildField(
-                    label: l10n.t('auth.email'),
-                    hint: l10n.t('auth.email_hint'),
-                    icon: LucideIcons.mail,
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Phone
-                FadeInDown(
-                  delay: const Duration(milliseconds: 400),
-                  child: _buildField(
-                    label: l10n.t('auth.phone_number'),
-                    hint: l10n.t('auth.phone_hint'),
-                    icon: LucideIcons.phone,
-                    controller: _phoneController,
-                    keyboardType: TextInputType.phone,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Password
-                FadeInDown(
-                  delay: const Duration(milliseconds: 500),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      _buildField(
+                        label: l10n.t('auth.full_name'),
+                        hint: l10n.t('auth.full_name_hint'),
+                        icon: LucideIcons.user,
+                        controller: _nameController,
+                      ),
+                      const SizedBox(height: 14),
+                      _buildField(
+                        label: l10n.t('auth.email'),
+                        hint: l10n.t('auth.email_hint'),
+                        icon: LucideIcons.mail,
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                      ),
+                      const SizedBox(height: 14),
+                      _buildField(
+                        label: l10n.t('auth.phone_number'),
+                        hint: l10n.t('auth.phone_hint'),
+                        icon: LucideIcons.phone,
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                      ),
+                      const SizedBox(height: 14),
                       Text(
                         l10n.t('auth.password'),
                         style: AppTextStyles.labelLarge,
@@ -220,87 +215,75 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                // Terms
-                FadeInDown(
-                  delay: const Duration(milliseconds: 600),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: Checkbox(
-                          value: _agreeToTerms,
-                          onChanged: (v) => setState(() => _agreeToTerms = v!),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          activeColor: AppColors.primary,
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Checkbox(
+                        value: _agreeToTerms,
+                        onChanged: (v) => setState(() => _agreeToTerms = v!),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
                         ),
+                        activeColor: AppColors.primary,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: RichText(
-                          text: TextSpan(
-                            style: AppTextStyles.bodySmall,
-                            children: [
-                              TextSpan(text: l10n.t('auth.agree_prefix')),
-                              TextSpan(
-                                text: l10n.t('auth.terms'),
-                                style: AppTextStyles.bodySmall.copyWith(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: RichText(
+                        text: TextSpan(
+                          style: AppTextStyles.bodySmall,
+                          children: [
+                            TextSpan(text: l10n.t('auth.agree_prefix')),
+                            TextSpan(
+                              text: l10n.t('auth.terms'),
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
                               ),
-                              TextSpan(text: l10n.t('auth.and')),
-                              TextSpan(
-                                text: l10n.t('auth.privacy'),
-                                style: AppTextStyles.bodySmall.copyWith(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            ),
+                            TextSpan(text: l10n.t('auth.and')),
+                            TextSpan(
+                              text: l10n.t('auth.privacy'),
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 18),
-                // Sign Up Button
-                FadeInUp(
-                  delay: const Duration(milliseconds: 700),
-                  child: AppButton(
-                    text: l10n.t('auth.create_account'),
-                    isLoading: isLoading,
-                    onPressed: _handleRegister,
-                  ),
+                const SizedBox(height: 16),
+                AppButton(
+                  text: l10n.t('auth.create_account'),
+                  isLoading: isLoading,
+                  onPressed: _handleRegister,
                 ),
-
-                const SizedBox(height: 26),
-                // Login Link
-                FadeInUp(
-                  delay: const Duration(milliseconds: 800),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        l10n.t('auth.already_have_account'),
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          color: AppColors.grey,
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      l10n.t('auth.already_have_account'),
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.grey,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: () => context.pop(),
+                      child: Text(
+                        l10n.t('auth.sign_in'),
+                        style: AppTextStyles.labelLarge.copyWith(
+                          color: AppColors.primary,
                         ),
                       ),
-                      GestureDetector(
-                        onTap: () => context.pop(),
-                        child: Text(
-                          l10n.t('auth.sign_in'),
-                          style: AppTextStyles.labelLarge.copyWith(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),

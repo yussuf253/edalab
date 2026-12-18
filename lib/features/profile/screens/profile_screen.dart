@@ -7,7 +7,6 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/common_widgets.dart';
-import '../../../core/widgets/module_screen_app_bar.dart';
 import '../../../core/widgets/notification_bell.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -90,9 +89,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: ModuleScreenAppBar(
-        title: l10n.t('profile.account'),
-        showBack: false,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        automaticallyImplyLeading: false,
+        titleSpacing: 20,
+        title: Text(
+          l10n.t('profile.account'),
+          style: AppTextStyles.h3.copyWith(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: NotificationBell(
+              size: 40,
+              backgroundColor: AppColors.primarySurface,
+              iconColor: AppColors.primary,
+              compact: true,
+              showBorder: false,
+            ),
+          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: AppColors.border),
+        ),
       ),
       body: CustomScrollView(
         slivers: [
@@ -109,43 +136,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 child: Column(
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        const NotificationBell(
-                          size: 40,
-                          backgroundColor: AppColors.tile,
-                          iconColor: AppColors.dark,
-                          compact: true,
-                          showBorder: false,
-                        ),
-                        // const SizedBox(width: 10),
-                        // Settings quick access is intentionally disabled for now.
-                        // GestureDetector(
-                        //   onTap: () => context.push('/profile/settings'),
-                        //   child: Container(
-                        //     width: 40, height: 40,
-                        //     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(14)),
-                        //     child: const Icon(LucideIcons.settings, color: AppColors.white, size: 22),
-                        //   ),
-                        // ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
                     Container(
-                      width: 74,
-                      height: 74,
+                      width: 84,
+                      height: 84,
                       decoration: BoxDecoration(
                         color: AppColors.primarySurface,
-                        borderRadius: BorderRadius.circular(14),
+                        shape: BoxShape.circle,
                         border: Border.all(
                           color: AppColors.primary.withValues(alpha: 0.18),
                           width: 1.5,
                         ),
                       ),
                       child: hasAvatar
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
+                          ? ClipOval(
                               child: Image.network(
                                 avatarUrl,
                                 fit: BoxFit.cover,
@@ -160,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           : const Icon(
                               LucideIcons.user,
                               color: AppColors.primary,
-                              size: 32,
+                              size: 34,
                             ),
                     ),
                     const SizedBox(height: 12),
@@ -192,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _Stat(
                             _statsLoaded || user == null ? '$_orderCount' : '—',
                             l10n.t('profile.orders'),
-                            valueColor: AppColors.dark,
+                            valueColor: AppColors.primary,
                             labelColor: AppColors.grey,
                           ),
                           Container(
@@ -205,7 +208,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ? 'DJF${_totalSpent.toInt()}'
                                 : '—',
                             l10n.t('profile.spent'),
-                            valueColor: AppColors.dark,
+                            valueColor: AppColors.primary,
                             labelColor: AppColors.grey,
                           ),
                           Container(
@@ -216,7 +219,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _Stat(
                             user != null ? '${user.points}' : '0',
                             l10n.t('profile.rewards'),
-                            valueColor: AppColors.dark,
+                            valueColor: AppColors.primary,
                             labelColor: AppColors.grey,
                           ),
                         ],
@@ -242,13 +245,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _MenuItem(
                     LucideIcons.user,
                     l10n.t('profile.edit_profile'),
-                    AppColors.primary,
                     onTap: () => context.push('/profile/edit'),
                   ),
                   _MenuItem(
                     LucideIcons.mapPin,
                     l10n.t('profile.addresses'),
-                    AppColors.secondary,
                     onTap: () => context.push('/profile/addresses'),
                   ),
                   const SizedBox(height: 20),
@@ -261,14 +262,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _MenuItem(
                     LucideIcons.bell,
                     l10n.t('profile.notifications'),
-                    AppColors.warning,
                     onTap: () => context.push('/notifications'),
                   ),
                   _LanguageMenuItem(
                     icon: LucideIcons.languages,
                     title: l10n.t('settings.language'),
                     value: languageProvider.currentLanguage.nativeName,
-                    color: AppColors.success,
                     onTap: () => _showLanguagePicker(context, languageProvider),
                   ),
                   // Settings row intentionally disabled for now.
@@ -288,7 +287,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _MenuItem(
                     LucideIcons.circleHelp,
                     l10n.t('profile.help_center'),
-                    AppColors.success,
                     onTap: () => context.push('/profile/help'),
                   ),
                   const SizedBox(height: 20),
@@ -306,22 +304,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.1),
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: AppColors.error.withValues(alpha: 0.25),
+                          ),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const Icon(
                               LucideIcons.logOut,
-                              color: AppColors.accent,
-                              size: 22,
+                              color: AppColors.error,
+                              size: 20,
                             ),
                             const SizedBox(width: 10),
                             Text(
                               l10n.t('profile.log_out'),
                               style: AppTextStyles.labelLarge.copyWith(
-                                color: AppColors.accent,
+                                color: AppColors.error,
                               ),
                             ),
                           ],
@@ -334,7 +335,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
+                          color: AppColors.primarySurface,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Row(
@@ -383,19 +384,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final l10n = context.l10n;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.t('settings.language'), style: AppTextStyles.h3),
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(l10n.t('settings.language'), style: AppTextStyles.h3),
                 const SizedBox(height: 6),
                 Text(
                   l10n.t('settings.choose_language'),
@@ -428,8 +443,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? AppColors.primary.withValues(alpha: 0.08)
-                                    : AppColors.background,
+                                    ? AppColors.primarySurface
+                                    : AppColors.white,
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
                                   color: isSelected
@@ -470,7 +485,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -506,18 +522,18 @@ class _Stat extends StatelessWidget {
 class _MenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
-  final Color color;
   final VoidCallback? onTap;
 
-  const _MenuItem(this.icon, this.title, this.color, {this.onTap});
+  const _MenuItem(this.icon, this.title, {this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(18),
@@ -528,11 +544,11 @@ class _MenuItem extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
+              decoration: const BoxDecoration(
+                color: AppColors.tile,
+                shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: color, size: 22),
+              child: Icon(icon, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: 14),
             Expanded(child: Text(title, style: AppTextStyles.labelMedium)),
@@ -552,24 +568,23 @@ class _LanguageMenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
   final String value;
-  final Color color;
   final VoidCallback? onTap;
 
   const _LanguageMenuItem({
     required this.icon,
     required this.title,
     required this.value,
-    required this.color,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(18),
@@ -580,11 +595,11 @@ class _LanguageMenuItem extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
+              decoration: const BoxDecoration(
+                color: AppColors.tile,
+                shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: color, size: 22),
+              child: Icon(icon, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: 14),
             Expanded(child: Text(title, style: AppTextStyles.labelMedium)),
