@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -362,6 +361,11 @@ class _HomeServiceAppointmentDetailScreenState
           title: Text(l10n.t('home_service_detail.title')),
           leading: IconButton(
             icon: const Icon(LucideIcons.chevronLeft, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.tile,
+              foregroundColor: AppColors.dark,
+              shape: const CircleBorder(),
+            ),
             onPressed: () {
               if (context.canPop()) {
                 context.pop();
@@ -393,13 +397,9 @@ class _HomeServiceAppointmentDetailScreenState
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            AppColors.homeServices,
-                            AppColors.secondaryLight,
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         children: [
@@ -407,13 +407,12 @@ class _HomeServiceAppointmentDetailScreenState
                             width: 62,
                             height: 62,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.16),
+                              color: AppColors.primarySurface,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Icon(
-                              provider?.categoryIcon ??
-                                  LucideIcons.hammer,
-                              color: AppColors.white,
+                              provider?.categoryIcon ?? LucideIcons.hammer,
+                              color: AppColors.primary,
                               size: 30,
                             ),
                           ),
@@ -425,7 +424,7 @@ class _HomeServiceAppointmentDetailScreenState
                                 Text(
                                   serviceName,
                                   style: AppTextStyles.h4.copyWith(
-                                    color: AppColors.white,
+                                    color: AppColors.dark,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -436,7 +435,7 @@ class _HomeServiceAppointmentDetailScreenState
                                         'home_service_detail.provider_name',
                                       ),
                                   style: AppTextStyles.bodyMedium.copyWith(
-                                    color: Colors.white70,
+                                    color: AppColors.grey,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -446,7 +445,7 @@ class _HomeServiceAppointmentDetailScreenState
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.14),
+                                    color: AppColors.primarySurface,
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Text(
@@ -455,7 +454,7 @@ class _HomeServiceAppointmentDetailScreenState
                                       orderStatus,
                                     ),
                                     style: AppTextStyles.labelSmall.copyWith(
-                                      color: AppColors.white,
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 ),
@@ -739,7 +738,6 @@ class _DetailCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

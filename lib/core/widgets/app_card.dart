@@ -12,7 +12,6 @@ class AppCard extends StatelessWidget {
   final EdgeInsets? margin;
   final double? borderRadius;
   final Color? color;
-  final List<BoxShadow>? shadow;
   final Border? border;
 
   const AppCard({
@@ -23,7 +22,6 @@ class AppCard extends StatelessWidget {
     this.margin,
     this.borderRadius,
     this.color,
-    this.shadow,
     this.border,
   });
 
@@ -37,7 +35,6 @@ class AppCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: color ?? AppColors.white,
           borderRadius: BorderRadius.circular(borderRadius ?? 18),
-          boxShadow: shadow ?? AppSpacing.shadowSm,
           border: border ?? Border.all(color: AppColors.border),
         ),
         child: child,

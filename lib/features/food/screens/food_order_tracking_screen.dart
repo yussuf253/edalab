@@ -234,7 +234,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: AppColors.foodBg,
+                          color: AppColors.primarySurface,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: AppColors.border),
                         ),
@@ -511,7 +511,11 @@ class _TimelineStep extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: isDone
-                  ? const Icon(LucideIcons.check, color: AppColors.white, size: 16)
+                  ? const Icon(
+                      LucideIcons.check,
+                      color: AppColors.white,
+                      size: 16,
+                    )
                   : isActive
                   ? const Icon(
                       LucideIcons.scooter,

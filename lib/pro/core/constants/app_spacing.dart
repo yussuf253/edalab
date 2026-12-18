@@ -32,39 +32,6 @@ class AppSpacing {
   static const double radiusXxl = 24;
   static const double radiusFull = 100;
 
-  // Elevation
-  static const List<BoxShadow> shadowSm = [
-    BoxShadow(
-      color: Color(0x0A000000),
-      blurRadius: 4,
-      offset: Offset(0, 2),
-    ),
-  ];
-
-  static const List<BoxShadow> shadowMd = [
-    BoxShadow(
-      color: Color(0x0F000000),
-      blurRadius: 8,
-      offset: Offset(0, 4),
-    ),
-  ];
-
-  static const List<BoxShadow> shadowLg = [
-    BoxShadow(
-      color: Color(0x14000000),
-      blurRadius: 16,
-      offset: Offset(0, 8),
-    ),
-  ];
-
-  static const List<BoxShadow> shadowXl = [
-    BoxShadow(
-      color: Color(0x1A000000),
-      blurRadius: 24,
-      offset: Offset(0, 12),
-    ),
-  ];
-
   // Icon sizes
   static const double iconXs = 16;
   static const double iconSm = 20;

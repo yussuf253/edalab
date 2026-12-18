@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/widgets/app_shimmer.dart';
 import '../services/car_rental_service.dart';
@@ -11,9 +10,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 // ─── Color palette for the rental module ──────────────────────────────────
 // Using a dark teal/slate palette distinct from ride (AppColors.ride = green)
 const _rentalPrimary = AppColors.primary; // brand green
-const _rentalAccent = Color(0xFF33C176); // light green accent
-const _rentalBg = Color(0xFFF7F8FA); // app background
-const _rentalSurface = Color(0xFF007B3C); // darker green for headers
+const _rentalAccent = AppColors.primaryLight; // light green accent
+const _rentalBg = AppColors.background; // app background
 
 class CarRentalScreen extends StatefulWidget {
   const CarRentalScreen({super.key});
@@ -125,7 +123,6 @@ class _CarRentalScreenState extends State<CarRentalScreen> {
               decoration: BoxDecoration(
                 color: selected ? _rentalPrimary : AppColors.white,
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: AppSpacing.shadowSm,
               ),
               child: Text(
                 type,
@@ -172,104 +169,29 @@ class _RentalAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 200,
       pinned: true,
-      backgroundColor: _rentalPrimary,
-      leading: IconButton(
-        icon: const Icon(
-          LucideIcons.chevronLeft,
-          size: 20,
-          color: Colors.white,
+      backgroundColor: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      leadingWidth: 56,
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 14),
+        child: IconButton(
+          icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/ride'),
         ),
-        onPressed: () => context.canPop() ? context.pop() : context.go('/ride'),
       ),
-      flexibleSpace: FlexibleSpaceBar(
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Navy gradient background
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [_rentalSurface, _rentalPrimary],
-                ),
-              ),
-            ),
-            // Decorative circles
-            Positioned(
-              right: -30,
-              top: -20,
-              child: Container(
-                width: 180,
-                height: 180,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _rentalAccent.withValues(alpha: 0.08),
-                ),
-              ),
-            ),
-            Positioned(
-              right: 40,
-              bottom: -40,
-              child: Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _rentalAccent.withValues(alpha: 0.06),
-                ),
-              ),
-            ),
-            // Content
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 24,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: _rentalAccent.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          LucideIcons.carFront,
-                          color: _rentalAccent,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Car Rental',
-                        style: AppTextStyles.h3.copyWith(color: Colors.white),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Flexible daily rentals across Djibouti',
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: Colors.white60,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        title: Text(
-          'Car Rental',
-          style: AppTextStyles.h4.copyWith(color: Colors.white),
-        ),
-        titlePadding: const EdgeInsets.only(left: 56, bottom: 16),
-        collapseMode: CollapseMode.parallax,
+      title: Text('Car Rental', style: AppTextStyles.h4.copyWith(color: AppColors.dark)),
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, color: AppColors.border),
       ),
     );
   }
@@ -290,8 +212,8 @@ class _CarCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.white,
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(20),
-          boxShadow: AppSpacing.shadowSm,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,10 +278,7 @@ class _CarCard extends StatelessWidget {
                         label: car.transmission,
                       ),
                       const SizedBox(width: 8),
-                      _SpecChip(
-                        icon: LucideIcons.fuel,
-                        label: car.fuelType,
-                      ),
+                      _SpecChip(icon: LucideIcons.fuel, label: car.fuelType),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -391,9 +310,7 @@ class _CarCard extends StatelessWidget {
                           vertical: 11,
                         ),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [AppColors.primary, AppColors.primaryLight],
-                          ),
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
@@ -436,11 +353,11 @@ class _CarImageSection extends StatelessWidget {
   Color get _typeColor {
     switch (car.type.toLowerCase()) {
       case 'suv':
-        return const Color(0xFF7C3AED);
+        return AppColors.ride;
       case 'van':
-        return const Color(0xFF065F46);
+        return AppColors.homeServices;
       case 'premium':
-        return const Color(0xFFB45309);
+        return AppColors.primaryDark;
       default:
         return _rentalPrimary;
     }
@@ -466,16 +383,9 @@ class _CarImageSection extends StatelessWidget {
   Widget _placeholder() {
     return Container(
       height: 160,
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            _typeColor.withValues(alpha: 0.08),
-            _typeColor.withValues(alpha: 0.18),
-          ],
-        ),
+      decoration: const BoxDecoration(
+        color: AppColors.primarySurface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Center(
         child: Icon(_icon, size: 72, color: _typeColor.withValues(alpha: 0.35)),
@@ -495,7 +405,7 @@ class _SpecChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: _rentalBg,
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

@@ -156,6 +156,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         title: Text(l10n.t('checkout.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -170,8 +175,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: AppColors.white,
+                  border: Border.all(color: AppColors.border),
                   borderRadius: BorderRadius.circular(18),
-                  boxShadow: AppSpacing.shadowSm,
                 ),
                 child: Row(
                   children: [
@@ -225,8 +230,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.white,
+                  border: Border.all(color: AppColors.border),
                   borderRadius: BorderRadius.circular(18),
-                  boxShadow: AppSpacing.shadowSm,
                 ),
                 child: Column(
                   children: moduleItems
@@ -303,10 +308,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      LucideIcons.mapPin,
-                      color: AppColors.grey,
-                    ),
+                    const Icon(LucideIcons.mapPin, color: AppColors.grey),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(
@@ -340,7 +342,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       border: sel
                           ? Border.all(color: AppColors.primary, width: 2)
                           : null,
-                      boxShadow: AppSpacing.shadowSm,
                     ),
                     child: Row(
                       children: [
@@ -427,8 +428,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.white,
+                  border: Border.all(color: AppColors.border),
                   borderRadius: BorderRadius.circular(18),
-                  boxShadow: AppSpacing.shadowSm,
                 ),
                 child: Text(instructions, style: AppTextStyles.bodyMedium),
               ),

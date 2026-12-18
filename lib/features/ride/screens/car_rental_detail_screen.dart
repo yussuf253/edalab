@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/providers/providers.dart';
@@ -13,8 +12,8 @@ import '../services/car_rental_service.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _rentalPrimary = AppColors.primary;
-const _rentalAccent = Color(0xFF33C176);
-const _rentalBg = Color(0xFFF7F8FA);
+const _rentalAccent = AppColors.primaryLight;
+const _rentalBg = AppColors.background;
 
 class CarRentalDetailScreen extends StatefulWidget {
   final String carId;
@@ -234,8 +233,8 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.white,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(18),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Row(
         children: [
@@ -323,8 +322,8 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.white,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -380,10 +379,7 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
           // Pickup location
           TextField(
             controller: _pickupController,
-            decoration: _inputDecoration(
-              'Pickup Location',
-              LucideIcons.mapPin,
-            ),
+            decoration: _inputDecoration('Pickup Location', LucideIcons.mapPin),
             style: AppTextStyles.bodyMedium,
           ),
           const SizedBox(height: 12),
@@ -466,8 +462,8 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.white,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -521,121 +517,52 @@ class _DetailAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 260,
+      expandedHeight: 220,
       pinned: true,
-      backgroundColor: _rentalPrimary,
-      leading: IconButton(
-        icon: const Icon(
-          LucideIcons.chevronLeft,
-          size: 20,
-          color: Colors.white,
+      backgroundColor: AppColors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: true,
+      leadingWidth: 56,
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 14),
+        child: IconButton(
+          icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
+          onPressed: () => context.pop(),
         ),
-        onPressed: () => context.pop(),
       ),
       flexibleSpace: FlexibleSpaceBar(
         background: car.imageUrl != null && car.imageUrl!.isNotEmpty
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.network(
-                    car.imageUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _placeholder(),
-                  ),
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          _rentalPrimary.withValues(alpha: 0.85),
-                        ],
-                        stops: const [0.4, 1.0],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: 20,
-                    child: _buildHeaderContent(context, car),
-                  ),
-                ],
+            ? Image.network(
+                car.imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _placeholder(),
               )
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  _placeholder(),
-                  Positioned(
-                    left: 20,
-                    right: 20,
-                    bottom: 20,
-                    child: _buildHeaderContent(context, car),
-                  ),
-                ],
-              ),
-        title: Text(
-          car.name,
-          style: AppTextStyles.h4.copyWith(color: Colors.white),
-        ),
-        titlePadding: const EdgeInsets.only(left: 56, bottom: 16),
-        collapseMode: CollapseMode.parallax,
+            : _placeholder(),
+      ),
+      title: Text(
+        car.name,
+        style: AppTextStyles.h4.copyWith(color: AppColors.dark),
       ),
     );
   }
 
   Widget _placeholder() {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.primaryDark, _rentalPrimary],
-        ),
-      ),
+      color: AppColors.primarySurface,
       child: Center(
         child: Icon(
           _icon,
           size: 100,
-          color: Colors.white.withValues(alpha: 0.12),
+          color: AppColors.primary.withValues(alpha: 0.35),
         ),
       ),
-    );
-  }
-
-  Widget _buildHeaderContent(BuildContext context, CarRentalCar car) {
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                car.name,
-                style: AppTextStyles.h3.copyWith(color: Colors.white),
-              ),
-              Text(
-                '${car.year != null ? '${car.year} · ' : ''}${car.type}',
-                style: AppTextStyles.caption.copyWith(color: Colors.white70),
-              ),
-            ],
-          ),
-        ),
-        if (car.badge != null)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              color: _rentalAccent,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              car.badge!,
-              style: AppTextStyles.labelSmall.copyWith(color: _rentalPrimary),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -684,9 +611,9 @@ class _DateButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: _rentalBg,
+          color: AppColors.primarySurface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFBAE6FD)),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

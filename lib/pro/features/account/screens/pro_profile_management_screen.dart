@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/media_upload_service.dart';
 import '../../../core/constants/pro_design_system.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../../core/models/pro_profile.dart';
 import '../../../core/providers/pro_auth_provider.dart';
 import '../../../core/router/pro_route_paths.dart';
@@ -786,7 +787,7 @@ class _ProProfileManagementScreenState
                     Text(
                       l10n.connectedBusinesses(businesses.length),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF6B7280),
+                        color: AppColors.grey,
                       ),
                     ),
                   ],
@@ -3246,7 +3247,7 @@ class _ProfileIdentityCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
+                          border: Border.all(color: AppColors.lightGrey),
                         ),
                         child: isUploadingAvatar
                             ? const Padding(
@@ -3280,7 +3281,7 @@ class _ProfileIdentityCard extends StatelessWidget {
                     Text(
                       ProModuleHelper.getProfileDescription(profile.type),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF6B7280),
+                        color: AppColors.grey,
                       ),
                     ),
                   ],
@@ -3359,9 +3360,9 @@ class _MetricPill extends StatelessWidget {
         vertical: ProDesignSystem.spacing8,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(ProDesignSystem.radiusCircle),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AppColors.lightGrey),
       ),
       child: Text(
         '$label: $value',
@@ -3440,7 +3441,7 @@ class _InlineProfileEditorCard extends StatelessWidget {
               ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 2),
-            const Icon(LucideIcons.edit, size: 16, color: Color(0xFF6B7280)),
+            const Icon(LucideIcons.edit, size: 16, color: AppColors.grey),
           ],
         ),
       ),

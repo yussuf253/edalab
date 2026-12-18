@@ -95,10 +95,7 @@ class _CartHubScreenState extends State<CartHubScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: ModuleScreenAppBar(
-        title: l10n.t('cart.title'),
-        showBack: false,
-      ),
+      appBar: ModuleScreenAppBar(title: l10n.t('cart.title'), showBack: false),
       // Sections are filtered by module activation, which is unknown until a
       // real configuration arrives: keep the skeleton up rather than claim an
       // empty cart while that answer is still missing.

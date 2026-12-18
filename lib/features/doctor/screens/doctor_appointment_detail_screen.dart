@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -140,6 +139,11 @@ class _DoctorAppointmentDetailScreenState
           title: Text(l10n.t('appointments.detail_title')),
           leading: IconButton(
             icon: const Icon(LucideIcons.chevronLeft, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.tile,
+              foregroundColor: AppColors.dark,
+              shape: const CircleBorder(),
+            ),
             onPressed: () {
               if (context.canPop()) {
                 context.pop();
@@ -172,10 +176,9 @@ class _DoctorAppointmentDetailScreenState
                     Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppColors.doctor, AppColors.secondaryLight],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         children: [
@@ -183,12 +186,12 @@ class _DoctorAppointmentDetailScreenState
                             width: 62,
                             height: 62,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.16),
+                              color: AppColors.primarySurface,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: const Icon(
                               LucideIcons.user,
-                              color: AppColors.white,
+                              color: AppColors.primary,
                               size: 32,
                             ),
                           ),
@@ -200,14 +203,14 @@ class _DoctorAppointmentDetailScreenState
                                 Text(
                                   doctorName,
                                   style: AppTextStyles.h4.copyWith(
-                                    color: AppColors.white,
+                                    color: AppColors.dark,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   specialty,
                                   style: AppTextStyles.bodyMedium.copyWith(
-                                    color: Colors.white70,
+                                    color: AppColors.grey,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -217,13 +220,13 @@ class _DoctorAppointmentDetailScreenState
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.14),
+                                    color: AppColors.primarySurface,
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Text(
                                     status.toUpperCase(),
                                     style: AppTextStyles.labelSmall.copyWith(
-                                      color: AppColors.white,
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 ),
@@ -293,7 +296,6 @@ class _DoctorAppointmentDetailScreenState
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: AppColors.border),
-                          boxShadow: AppSpacing.shadowSm,
                         ),
                         child: Text(
                           l10n.t('appointments.chat_available'),
@@ -326,7 +328,6 @@ class _DetailCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

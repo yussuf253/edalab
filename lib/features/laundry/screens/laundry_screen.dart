@@ -94,7 +94,7 @@ class _LaundryScreenState extends State<LaundryScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: AppColors.laundryBg,
+                  color: AppColors.primarySurface,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: AppColors.laundry.withValues(alpha: 0.16),
@@ -131,8 +131,8 @@ class _LaundryScreenState extends State<LaundryScreen> {
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.laundry,
-                                borderRadius: BorderRadius.circular(12),
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               child: Text(
                                 l10n.t('laundry.order_now'),
@@ -183,8 +183,8 @@ class _LaundryScreenState extends State<LaundryScreen> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppColors.white,
+                        border: Border.all(color: AppColors.border),
                         borderRadius: BorderRadius.circular(18),
-                        boxShadow: AppSpacing.shadowSm,
                       ),
                       child: Row(
                         children: [
@@ -293,7 +293,8 @@ class _LaundryScreenState extends State<LaundryScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppColors.white,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
                     children: [
@@ -301,14 +302,14 @@ class _LaundryScreenState extends State<LaundryScreen> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
+                          color: AppColors.primarySurface,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
                           child: Text(
                             s.$1,
                             style: AppTextStyles.labelLarge.copyWith(
-                              color: AppColors.white,
+                              color: AppColors.primary,
                             ),
                           ),
                         ),

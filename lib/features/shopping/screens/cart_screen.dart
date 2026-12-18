@@ -40,6 +40,11 @@ class _CartScreenState extends State<CartScreen> {
         title: Text(l10n.t('shopping_cart.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
         actions: [
@@ -135,7 +140,6 @@ class _CartScreenState extends State<CartScreen> {
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: AppColors.border),
-                        boxShadow: AppSpacing.shadowSm,
                       ),
                       child: Row(
                         children: [
@@ -262,9 +266,7 @@ class _CartScreenState extends State<CartScreen> {
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
                   color: AppColors.white,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(20),
-                  ),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                   border: Border(top: BorderSide(color: AppColors.border)),
                 ),
                 child: SafeArea(

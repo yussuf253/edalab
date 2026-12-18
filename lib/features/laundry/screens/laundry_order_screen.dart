@@ -410,6 +410,11 @@ class _LaundryOrderScreenState extends State<LaundryOrderScreen> {
         title: Text(l10n.t('laundry_order.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -722,7 +727,7 @@ class _LaundryOrderScreenState extends State<LaundryOrderScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.laundryBg,
+                      color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(

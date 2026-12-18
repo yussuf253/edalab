@@ -400,7 +400,7 @@ class _ShoppingHero extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.shoppingBg,
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
       ),
@@ -583,10 +583,7 @@ class _ShoppingItemCard extends StatelessWidget {
               color: AppColors.white,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
-              LucideIcons.package,
-              color: AppColors.shopping,
-            ),
+            child: const Icon(LucideIcons.package, color: AppColors.shopping),
           ),
           const SizedBox(width: 12),
           Expanded(

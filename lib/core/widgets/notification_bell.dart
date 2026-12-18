@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../constants/app_colors.dart';
-import '../constants/app_spacing.dart';
 import '../providers/notification_provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -13,7 +12,6 @@ class NotificationBell extends StatelessWidget {
     this.size = 48,
     this.backgroundColor = AppColors.white,
     this.iconColor = AppColors.dark,
-    this.useShadow = false,
     this.compact = false,
     this.showBorder = true,
   });
@@ -21,7 +19,6 @@ class NotificationBell extends StatelessWidget {
   final double size;
   final Color backgroundColor;
   final Color iconColor;
-  final bool useShadow;
   final bool compact;
   final bool showBorder;
 
@@ -38,7 +35,6 @@ class NotificationBell extends StatelessWidget {
           color: backgroundColor,
           shape: BoxShape.circle,
           border: showBorder ? Border.all(color: AppColors.border) : null,
-          boxShadow: useShadow ? AppSpacing.shadowSm : null,
         ),
         child: Stack(
           clipBehavior: Clip.none,

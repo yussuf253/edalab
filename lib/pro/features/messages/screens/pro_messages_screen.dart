@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/models/message_model.dart';
 import '../../../../core/network/api_client.dart';
@@ -145,8 +144,7 @@ class _ProMessagesScreenState extends State<ProMessagesScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(18),
-                        boxShadow: AppSpacing.shadowSm,
-                      ),
+                                              ),
                       child: Row(
                         children: [
                           Container(

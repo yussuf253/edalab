@@ -97,8 +97,9 @@ class ModuleScreenAppBar extends StatelessWidget
       toolbarHeight: kToolbarHeight,
       systemOverlayStyle: SystemUiOverlayStyle.dark,
       automaticallyImplyLeading: false,
-      titleSpacing: showBack ? null : 20,
-      leadingWidth: showBack ? 52 : 20,
+      centerTitle: true,
+      titleSpacing: showBack ? 0 : 20,
+      leadingWidth: showBack ? 56 : 20,
       leading: showBack
           ? Padding(
               padding: const EdgeInsets.only(left: 8),
@@ -129,10 +130,7 @@ class ModuleScreenAppBar extends StatelessWidget
       ),
       actions: actions,
       bottom: search == null
-          ? PreferredSize(
-              preferredSize: const Size.fromHeight(1),
-              child: Container(height: 1, color: AppColors.border),
-            )
+          ? null
           : PreferredSize(
               preferredSize: Size.fromHeight(searchHeight),
               child: Container(

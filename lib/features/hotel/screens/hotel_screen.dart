@@ -237,8 +237,8 @@ class _HotelScreenState extends State<HotelScreen> {
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: AppColors.white,
+                      border: Border.all(color: AppColors.border),
                       borderRadius: BorderRadius.circular(18),
-                      boxShadow: AppSpacing.shadowSm,
                     ),
                     child: Column(
                       children: [
@@ -289,22 +289,17 @@ class _HotelScreenState extends State<HotelScreen> {
                       margin: const EdgeInsets.fromLTRB(20, 0, 20, 14),
                       decoration: BoxDecoration(
                         color: AppColors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: AppSpacing.shadowSm,
+                        border: Border.all(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
                             height: 160,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppColors.hotel.withValues(alpha: 0.3),
-                                  AppColors.hotel.withValues(alpha: 0.1),
-                                ],
-                              ),
-                              borderRadius: const BorderRadius.vertical(
+                            decoration: const BoxDecoration(
+                              color: AppColors.primarySurface,
+                              borderRadius: BorderRadius.vertical(
                                 top: Radius.circular(16),
                               ),
                             ),
@@ -314,8 +309,8 @@ class _HotelScreenState extends State<HotelScreen> {
                                   child: Icon(
                                     LucideIcons.hotel,
                                     size: 48,
-                                    color: AppColors.hotel.withValues(
-                                      alpha: 0.4,
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.45,
                                     ),
                                   ),
                                 ),
@@ -328,7 +323,7 @@ class _HotelScreenState extends State<HotelScreen> {
                                       vertical: 5,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.hotel,
+                                      color: AppColors.primary,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -406,7 +401,7 @@ class _HotelScreenState extends State<HotelScreen> {
                                     Text(
                                       'DJF${h.pricePerNight.toInt()}',
                                       style: AppTextStyles.priceSmall.copyWith(
-                                        color: AppColors.hotel,
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                     Text(
@@ -528,7 +523,7 @@ class _HotelCardShimmer extends StatelessWidget {
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Color(0xFFF3F6FB),
+                      color: AppColors.tile,
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(16),
                       ),
@@ -603,7 +598,7 @@ class _DestChip extends StatelessWidget {
         margin: const EdgeInsets.only(right: 12),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.hotelBg,
+          color: AppColors.primarySurface,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(

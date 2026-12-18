@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
@@ -124,6 +123,9 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
     final driverAssigned =
         (ride?['driverUserId'] as String?)?.isNotEmpty == true;
     final driverPhone = ride?['driverPhone'] as String?;
+    final isCompleted =
+        (ride?['status'] as String?)?.toLowerCase().contains('completed') ??
+        false;
     final trackingData = ride?['trackingData'] is Map
         ? Map<String, dynamic>.from(ride!['trackingData'] as Map)
         : <String, dynamic>{};
@@ -218,17 +220,14 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
                       }
                     },
                     child: Container(
-                      width: 44,
-                      height: 44,
+                      width: 42,
+                      height: 42,
                       decoration: BoxDecoration(
                         color: AppColors.white,
                         border: Border.all(color: AppColors.border),
-                        borderRadius: BorderRadius.circular(14),
+                        shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        LucideIcons.chevronLeft,
-                        size: 18,
-                      ),
+                      child: const Icon(LucideIcons.chevronLeft, size: 19),
                     ),
                   ),
                 ),
@@ -241,7 +240,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
                 color: AppColors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: SafeArea(
@@ -323,6 +322,19 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
                                 ),
                               ],
                             ),
+                            if (isCompleted) ...[
+                              const SizedBox(height: 14),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: () => context.push(
+                                    '/ride/completed/${widget.rideId}',
+                                    extra: _rideData ?? const {},
+                                  ),
+                                  child: const Text('Complete & Pay'),
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 14),
                             Container(
                               padding: const EdgeInsets.all(14),
@@ -337,7 +349,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
                                     width: 50,
                                     height: 50,
                                     decoration: BoxDecoration(
-                                      color: AppColors.rideBg,
+                                      color: AppColors.primarySurface,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: const Icon(
@@ -419,10 +431,26 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
+                                        'Pickup point',
+                                        style: AppTextStyles.caption.copyWith(
+                                          color: AppColors.grey,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
                                         pickup,
                                         style: AppTextStyles.labelMedium,
                                       ),
                                       const SizedBox(height: 14),
+                                      Text(
+                                        'Drop-off point',
+                                        style: AppTextStyles.caption.copyWith(
+                                          color: AppColors.grey,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
                                       Text(
                                         destination,
                                         style: AppTextStyles.labelMedium,

@@ -10,11 +10,10 @@ import '../../core/analytics/analytics_events.dart';
 import '../../core/analytics/analytics_service.dart';
 import '../../core/providers/providers.dart';
 
-/// Root shell: a white bottom navigation bar with a soft top shadow.
+/// Root shell: a white bottom navigation bar with a border on top.
 ///
-/// Icons are the shipped nav PNGs, tinted with the tab's foreground colour.
-/// The active tab is shown with the darker green icon and label plus a short
-/// green underline bar.
+/// Icons are the 3D Color nav PNGs. The active tab is shown in full colour
+/// with a green label; inactive tabs are slightly faded.
 class AppShell extends StatelessWidget {
   final Widget child;
 
@@ -71,16 +70,10 @@ class AppShell extends StatelessWidget {
         top: false,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
-          decoration: BoxDecoration(
-            color: AppColors.white.withValues(alpha: 0.98),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.dark.withValues(alpha: 0.04),
-                blurRadius: 18,
-                offset: const Offset(0, -4),
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
+          decoration: const BoxDecoration(
+            color: AppColors.white,
+            border: Border(top: BorderSide(color: AppColors.border)),
           ),
           child: Row(
             children: List.generate(navItems.length, (index) {
@@ -145,8 +138,6 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = isActive ? AppColors.primaryDark : AppColors.mediumGrey;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -158,20 +149,17 @@ class _NavButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                height: 24,
+                height: 28,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
                     Center(
-                      child: ColorFiltered(
-                        colorFilter: ColorFilter.mode(
-                          foreground,
-                          BlendMode.srcIn,
-                        ),
+                      child: Opacity(
+                        opacity: isActive ? 1 : 0.55,
                         child: Image.asset(
                           item.assetPath,
-                          width: 20,
-                          height: 20,
+                          width: 26,
+                          height: 26,
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -207,21 +195,10 @@ class _NavButton extends StatelessWidget {
                 overflow: TextOverflow.visible,
                 softWrap: false,
                 style: AppTextStyles.labelMedium.copyWith(
-                  color: isActive ? AppColors.primaryDark : AppColors.grey,
+                  color: isActive ? AppColors.primary : AppColors.grey,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 10,
+                  fontSize: 11,
                   letterSpacing: 0,
-                ),
-              ),
-              const SizedBox(height: 2),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                height: 2,
-                width: isActive ? 18 : 0,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
             ],

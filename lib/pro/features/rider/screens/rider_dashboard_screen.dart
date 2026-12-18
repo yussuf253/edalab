@@ -299,10 +299,8 @@ class _RiderShiftHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.ride, AppColors.ride.withValues(alpha: 0.8)],
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.dark,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,7 +311,7 @@ class _RiderShiftHero extends StatelessWidget {
                 child: Text(
                   businessName,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
+                    color: AppColors.dark,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -325,14 +323,14 @@ class _RiderShiftHero extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isOnline
-                      ? Colors.greenAccent.withValues(alpha: 0.2)
-                      : Colors.black26,
+                      ? AppColors.primarySurface
+                      : AppColors.tile,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   isOnline ? l10n.onShift : l10n.offShift,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.dark,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -346,7 +344,7 @@ class _RiderShiftHero extends StatelessWidget {
                 : l10n.riderDashboardSubtitle,
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.grey),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -360,7 +358,7 @@ class _RiderShiftHero extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
@@ -368,14 +366,14 @@ class _RiderShiftHero extends StatelessWidget {
                       children: [
                         Icon(
                           ProModuleHelper.getModuleIcon(module),
-                          color: Colors.white,
+                          color: AppColors.dark,
                           size: 14,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           ProModuleHelper.getModuleName(module),
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.dark,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -391,7 +389,7 @@ class _RiderShiftHero extends StatelessWidget {
             icon: const Icon(LucideIcons.route),
             label: Text(l10n.openRiderQueue),
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.dark,
               foregroundColor: AppColors.ride,
             ),
           ),

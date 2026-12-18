@@ -7,7 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -235,8 +234,7 @@ class _RideRoutePreviewState extends State<RideRoutePreview> {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        boxShadow: AppSpacing.shadowMd,
-      ),
+              ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
@@ -304,8 +302,7 @@ class _RideRoutePreviewState extends State<RideRoutePreview> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      boxShadow: AppSpacing.shadowMd,
-                    ),
+                                          ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -505,12 +502,8 @@ class _EmptyRoutePreview extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE5F7F0), Color(0xFFF7FCFA)],
-        ),
-        boxShadow: AppSpacing.shadowMd,
+        color: AppColors.primarySurface,
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
       ),
       child: Stack(
         children: [

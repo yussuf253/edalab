@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../core/providers/pro_auth_provider.dart';
 import '../../../core/router/pro_route_paths.dart';
 import '../../../core/constants/pro_design_system.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -106,9 +107,9 @@ class _ProRegisterScreenState extends State<ProRegisterScreen> {
                   ModernInfoBox(
                     message: _errorMessage!,
                     icon: LucideIcons.circleAlert,
-                    backgroundColor: const Color(0xFFFFF5F5),
-                    textColor: const Color(0xFFDC2626),
-                    borderColor: const Color(0xFFF87171),
+                    backgroundColor: AppColors.errorLight,
+                    textColor: AppColors.error,
+                    borderColor: AppColors.error,
                   ),
                   const SizedBox(height: ProDesignSystem.spacing20),
                 ],

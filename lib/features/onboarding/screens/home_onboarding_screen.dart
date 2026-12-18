@@ -23,12 +23,6 @@ class _HomeOnboardingScreenState extends State<HomeOnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  static const _backgroundGradient = LinearGradient(
-    colors: [AppColors.white, AppColors.primarySurface],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  );
-
   // ── Services (icônes orbit) ── restent const car pas de texte localisé ──
   static const List<_HomeServiceData> _services = [
     _HomeServiceData(
@@ -154,7 +148,7 @@ class _HomeOnboardingScreenState extends State<HomeOnboardingScreen> {
       body: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
-        decoration: const BoxDecoration(gradient: _backgroundGradient),
+        decoration: const BoxDecoration(color: AppColors.background),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
@@ -415,16 +409,9 @@ class _HomeOrbitHero extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    ringColor.withValues(alpha: 0.30),
-                    ringColor.withValues(alpha: 0.10),
-                    Colors.transparent,
-                  ],
-                  stops: const [0.20, 0.55, 1.0],
-                ),
+                color: AppColors.primarySurface,
               ),
             ),
           ),
@@ -507,13 +494,6 @@ class _ServiceNode extends StatelessWidget {
         color: AppColors.primary.withValues(alpha: 0.15),
         width: 1.5,
       ),
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.dark.withValues(alpha: 0.08),
-          blurRadius: 12,
-          offset: const Offset(0, 6),
-        ),
-      ],
     ),
     child: Padding(
       padding: EdgeInsets.all(size * 0.22),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_colors.dart';
 
 /// Modern Design System for Pro App
 /// Ensures consistent UI/UX across all pro app screens
@@ -25,21 +26,13 @@ class ProDesignSystem {
   static const double radiusCircle = 999.0;
 
   // ============== ELEVATION & SHADOWS ==============
-  static const List<BoxShadow> shadowElevation1 = [
-    BoxShadow(color: Color(0x0A000000), blurRadius: 2, offset: Offset(0, 1)),
-  ];
+  static const List<BoxShadow> shadowElevation1 = [];
 
-  static const List<BoxShadow> shadowElevation2 = [
-    BoxShadow(color: Color(0x0F000000), blurRadius: 4, offset: Offset(0, 2)),
-  ];
+  static const List<BoxShadow> shadowElevation2 = [];
 
-  static const List<BoxShadow> shadowElevation3 = [
-    BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 4)),
-  ];
+  static const List<BoxShadow> shadowElevation3 = [];
 
-  static const List<BoxShadow> shadowElevation4 = [
-    BoxShadow(color: Color(0x1A000000), blurRadius: 12, offset: Offset(0, 6)),
-  ];
+  static const List<BoxShadow> shadowElevation4 = [];
 
   // ============== CARD DECORATION ==============
   static BoxDecoration cardDecoration({
@@ -49,10 +42,9 @@ class ProDesignSystem {
     Border? border,
   }) {
     return BoxDecoration(
-      color: backgroundColor ?? Colors.white,
+      color: backgroundColor ?? AppColors.white,
       borderRadius: BorderRadius.circular(borderRadius ?? radiusMedium),
-      boxShadow: shadows ?? shadowElevation1,
-      border: border,
+      border: border ?? Border.all(color: AppColors.border),
     );
   }
 
@@ -83,29 +75,29 @@ class ProDesignSystem {
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+        borderSide: const BorderSide(color: AppColors.lightGrey),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+        borderSide: const BorderSide(color: AppColors.lightGrey),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
-        borderSide: const BorderSide(color: Color(0xFF039D55), width: 2),
+        borderSide: const BorderSide(color: AppColors.primary, width: 2),
       ),
       prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
       suffixIcon: suffixIcon != null
           ? GestureDetector(onTap: onSuffixTap, child: Icon(suffixIcon))
           : null,
       filled: true,
-      fillColor: const Color(0xFFFAFAFA),
+      fillColor: AppColors.background,
     );
   }
 
   // ============== BUTTON STYLES ==============
   static ButtonStyle primaryButtonStyle({double? width, double? height}) {
     return ElevatedButton.styleFrom(
-      backgroundColor: const Color(0xFF039D55),
+      backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
       padding: const EdgeInsets.symmetric(
         horizontal: spacing16,
@@ -120,8 +112,8 @@ class ProDesignSystem {
 
   static ButtonStyle secondaryButtonStyle({double? width, double? height}) {
     return ElevatedButton.styleFrom(
-      backgroundColor: const Color(0xFFF0F9F4),
-      foregroundColor: const Color(0xFF039D55),
+      backgroundColor: AppColors.primarySurface,
+      foregroundColor: AppColors.primary,
       padding: const EdgeInsets.symmetric(
         horizontal: spacing16,
         vertical: spacing12,
@@ -129,7 +121,7 @@ class ProDesignSystem {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
       ),
-      side: const BorderSide(color: Color(0xFF039D55), width: 1.5),
+      side: const BorderSide(color: AppColors.primary, width: 1.5),
     );
   }
 
@@ -142,7 +134,7 @@ class ProDesignSystem {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radiusMedium),
       ),
-      side: const BorderSide(color: Color(0xFFD1D5DB), width: 1),
+      side: const BorderSide(color: AppColors.lightGrey, width: 1),
     );
   }
 
@@ -164,7 +156,7 @@ class ProDesignSystem {
   static const Divider modernDivider = Divider(
     height: spacing12,
     thickness: 1,
-    color: Color(0xFFE5E7EB),
+    color: AppColors.lightGrey,
   );
 
   // ============== APPBAR STYLE ==============
@@ -216,8 +208,7 @@ class ModernCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(borderRadius),
-          boxShadow: shadows,
-          border: border,
+          border: border ?? Border.all(color: AppColors.border),
         ),
         child: child,
       ),
@@ -240,7 +231,7 @@ class ModernStatCard extends StatelessWidget {
     required this.value,
     this.icon,
     this.iconColor,
-    this.backgroundColor = const Color(0xFFF0F9F4),
+    this.backgroundColor = AppColors.primarySurface,
     this.onTap,
   });
 
@@ -278,7 +269,7 @@ class ModernStatCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(ProDesignSystem.spacing6),
                     decoration: BoxDecoration(
-                      color: (iconColor ?? const Color(0xFF039D55)).withValues(
+                      color: (iconColor ?? AppColors.primary).withValues(
                         alpha: 0.1,
                       ),
                       borderRadius: BorderRadius.circular(
@@ -288,7 +279,7 @@ class ModernStatCard extends StatelessWidget {
                     child: Icon(
                       icon,
                       size: 14,
-                      color: iconColor ?? const Color(0xFF039D55),
+                      color: iconColor ?? AppColors.primary,
                     ),
                   ),
                 ],
@@ -352,7 +343,7 @@ class ModernTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(ProDesignSystem.spacing8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F9F4),
+                  color: AppColors.primarySurface,
                   borderRadius: BorderRadius.circular(
                     ProDesignSystem.radiusSmall,
                   ),
@@ -360,7 +351,7 @@ class ModernTile extends StatelessWidget {
                 child: Icon(
                   leadingIcon,
                   size: 20,
-                  color: const Color(0xFF039D55),
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: ProDesignSystem.spacing12),
@@ -373,7 +364,7 @@ class ModernTile extends StatelessWidget {
                     title,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1A1A2E),
+                      color: AppColors.dark,
                     ),
                   ),
                   if (subtitle != null) ...[
@@ -381,7 +372,7 @@ class ModernTile extends StatelessWidget {
                     Text(
                       subtitle!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: const Color(0xFF6B7280),
+                        color: AppColors.grey,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -432,7 +423,7 @@ class ModernHeader extends StatelessWidget {
                 titleStyle ??
                 Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1A1A2E),
+                  color: AppColors.dark,
                 ),
           ),
           if (actionText != null && onAction != null)
@@ -441,7 +432,7 @@ class ModernHeader extends StatelessWidget {
               child: Text(
                 actionText!,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: const Color(0xFF039D55),
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -464,9 +455,9 @@ class ModernInfoBox extends StatelessWidget {
     super.key,
     required this.message,
     this.icon,
-    this.backgroundColor = const Color(0xFFF0F9F4),
-    this.textColor = const Color(0xFF027A42),
-    this.borderColor = const Color(0xFF039D55),
+    this.backgroundColor = AppColors.primarySurface,
+    this.textColor = AppColors.primaryDark,
+    this.borderColor = AppColors.primary,
   });
 
   @override

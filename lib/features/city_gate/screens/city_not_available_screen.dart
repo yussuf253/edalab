@@ -100,7 +100,9 @@ class CityNotAvailableScreen extends StatelessWidget {
       case CityAvailabilityStatus.unknown:
         return [
           const SizedBox(height: 40),
-          const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+          const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          ),
           const SizedBox(height: 16),
           Text(
             t.t('city_gate.checking'),
@@ -111,7 +113,11 @@ class CityNotAvailableScreen extends StatelessWidget {
 
       case CityAvailabilityStatus.outOfZone:
       case CityAvailabilityStatus.available:
-        return _outOfZoneLayout(context: context, t: t, languageCode: languageCode);
+        return _outOfZoneLayout(
+          context: context,
+          t: t,
+          languageCode: languageCode,
+        );
     }
   }
 
@@ -130,9 +136,9 @@ class CityNotAvailableScreen extends StatelessWidget {
       const SizedBox(height: 24),
       Text(
         t.t('city_gate.title'),
-        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.bold,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 12),

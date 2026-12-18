@@ -202,6 +202,11 @@ class _HotelOrderDetailScreenState extends State<HotelOrderDetailScreen> {
           title: Text(l10n.t('hotel_tracking.title')),
           leading: IconButton(
             icon: const Icon(LucideIcons.chevronLeft, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.tile,
+              foregroundColor: AppColors.dark,
+              shape: const CircleBorder(),
+            ),
             onPressed: () {
               if (context.canPop()) {
                 context.pop();
@@ -310,11 +315,9 @@ class _HotelHero extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.hotelBg,
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppColors.hotel.withValues(alpha: 0.16),
-        ),
+        border: Border.all(color: AppColors.hotel.withValues(alpha: 0.16)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,7 +378,6 @@ class _TimelineCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Column(
         children: [
@@ -496,7 +498,6 @@ class _HotelStatTile extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Row(
         children: [
@@ -541,7 +542,6 @@ class _HotelInfoCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

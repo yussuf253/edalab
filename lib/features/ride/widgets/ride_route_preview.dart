@@ -211,7 +211,11 @@ class _RideRoutePreviewState extends State<RideRoutePreview>
   Future<void> _loadCarIcons() async {
     final results = await Future.wait([
       RideMapIcons.car(color: AppColors.ride),
-      RideMapIcons.car(color: AppColors.mediumGrey, muted: true, logicalSize: 56),
+      RideMapIcons.car(
+        color: AppColors.mediumGrey,
+        muted: true,
+        logicalSize: 56,
+      ),
     ]);
     if (!mounted) return;
     setState(() {
@@ -336,7 +340,6 @@ class _RideRoutePreviewState extends State<RideRoutePreview>
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        boxShadow: AppSpacing.shadowMd,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -405,14 +408,12 @@ class _RideRoutePreviewState extends State<RideRoutePreview>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      boxShadow: AppSpacing.shadowMd,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          widget.overlayStatusIcon ??
-                              LucideIcons.route,
+                          widget.overlayStatusIcon ?? LucideIcons.route,
                           size: 18,
                           color: AppColors.ride,
                         ),
@@ -614,12 +615,8 @@ class _EmptyRoutePreview extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFE5F7F0), Color(0xFFF7FCFA)],
-        ),
-        boxShadow: AppSpacing.shadowMd,
+        color: AppColors.primarySurface,
+        border: Border.all(color: AppColors.border),
       ),
       child: Stack(
         children: [

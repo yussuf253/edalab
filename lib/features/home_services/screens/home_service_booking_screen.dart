@@ -661,6 +661,11 @@ class _HomeServiceBookingScreenState extends State<HomeServiceBookingScreen> {
         title: Text(l10n.t('home_service_booking.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -1014,10 +1019,10 @@ class _HomeServiceBookingScreenState extends State<HomeServiceBookingScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFF4E5),
-                                borderRadius: BorderRadius.circular(12),
+                                color: AppColors.primarySurface,
+                                borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: const Color(0xFFFFC86E),
+                                  color: AppColors.primary.withValues(alpha: 0.25),
                                 ),
                               ),
                               child: Text(
@@ -1408,7 +1413,7 @@ class _HomeServiceBookingScreenState extends State<HomeServiceBookingScreen> {
                                           width: 42,
                                           height: 42,
                                           decoration: BoxDecoration(
-                                            color: AppColors.homeServicesBg,
+                                            color: AppColors.primarySurface,
                                             borderRadius: BorderRadius.circular(
                                               12,
                                             ),
@@ -1496,7 +1501,7 @@ class _HomeServiceBookingScreenState extends State<HomeServiceBookingScreen> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: AppColors.homeServicesBg,
+                              color: AppColors.primarySurface,
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: Column(

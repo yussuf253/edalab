@@ -638,7 +638,7 @@ class _AccountActionTile extends StatelessWidget {
         trailing: const Icon(
           LucideIcons.chevronRight,
           size: 16,
-          color: Color(0xFF6B7280),
+          color: AppColors.grey,
         ),
       ),
     );

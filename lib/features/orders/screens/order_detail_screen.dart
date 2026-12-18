@@ -62,10 +62,7 @@ class OrderDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(
-                    _title(data, firstItem, l10n),
-                    style: AppTextStyles.h3,
-                  ),
+                  Text(_title(data, firstItem, l10n), style: AppTextStyles.h3),
                   const SizedBox(height: 4),
                   Text(
                     data['moduleName']?.toString() ?? module,

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -89,6 +88,11 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -101,7 +105,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                     margin: const EdgeInsets.all(20),
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppColors.doctorBg,
+                      color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: AppColors.doctor.withValues(alpha: 0.16),
@@ -378,7 +382,6 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                               color: AppColors.white,
                               borderRadius: BorderRadius.circular(18),
                               border: Border.all(color: AppColors.border),
-                              boxShadow: AppSpacing.shadowSm,
                             ),
                             child: Column(
                               children: [
@@ -417,7 +420,6 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                                 color: AppColors.white,
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(color: AppColors.border),
-                                boxShadow: AppSpacing.shadowSm,
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,7 +430,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                                         width: 36,
                                         height: 36,
                                         decoration: BoxDecoration(
-                                          color: AppColors.doctorBg,
+                                          color: AppColors.primarySurface,
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
@@ -484,13 +486,9 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 20,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
+                border: const Border(
+                  top: BorderSide(color: AppColors.border),
+                ),
               ),
               child: SafeArea(
                 child: doctor.usesDirectContactOnly
@@ -780,7 +778,7 @@ class _ContactRow extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: AppColors.doctorBg,
+            color: AppColors.primarySurface,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, size: 20, color: AppColors.doctor),

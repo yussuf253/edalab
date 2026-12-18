@@ -24,9 +24,7 @@ class RideMapIcons {
   static Future<ui.Image> _loadSourceImage() {
     return _sourceImageFuture ??= () async {
       final data = await rootBundle.load(_assetPath);
-      final codec = await ui.instantiateImageCodec(
-        data.buffer.asUint8List(),
-      );
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       final frame = await codec.getNextFrame();
       return frame.image;
     }();
@@ -95,10 +93,7 @@ class RideMapIcons {
     canvas.drawImageRect(source, srcRect, dstRect, tintPaint);
 
     final picture = recorder.endRecording();
-    final image = await picture.toImage(
-      canvasSize.toInt(),
-      canvasSize.toInt(),
-    );
+    final image = await picture.toImage(canvasSize.toInt(), canvasSize.toInt());
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     final descriptor = BitmapDescriptor.fromBytes(bytes!.buffer.asUint8List());
     _cache[key] = descriptor;

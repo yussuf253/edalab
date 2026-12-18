@@ -32,6 +32,11 @@ class GroceryCategoryScreen extends StatelessWidget {
         title: Text(l10n.t('grocery_category.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -156,7 +161,6 @@ class GroceryCategoryScreen extends StatelessWidget {
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: AppColors.border),
-                          boxShadow: AppSpacing.shadowSm,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,7 +169,7 @@ class GroceryCategoryScreen extends StatelessWidget {
                               flex: 3,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: AppColors.groceryBg,
+                                  color: AppColors.primarySurface,
                                   borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(14),
                                   ),

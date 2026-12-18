@@ -693,7 +693,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                       padding: const EdgeInsets.all(18),
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        color: AppColors.pharmacyBg,
+                        color: AppColors.primarySurface,
                         image: const DecorationImage(
                           image: AssetImage(
                             'assets/images/headers/header_medicine.png',
@@ -788,8 +788,8 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: AppColors.white,
+                          border: Border.all(color: AppColors.border),
                           borderRadius: BorderRadius.circular(18),
-                          boxShadow: AppSpacing.shadowSm,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -849,8 +849,8 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: AppColors.white,
+                          border: Border.all(color: AppColors.border),
                           borderRadius: BorderRadius.circular(18),
-                          boxShadow: AppSpacing.shadowSm,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

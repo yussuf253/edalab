@@ -246,6 +246,11 @@ class _FoodDishDetailScreenState extends State<FoodDishDetailScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
         title: Text(l10n.t('food_detail.title')),
@@ -254,9 +259,7 @@ class _FoodDishDetailScreenState extends State<FoodDishDetailScreen> {
             : [
                 IconButton(
                   icon: Icon(
-                    isFavorite
-                        ? CupertinoIcons.heart_fill
-                        : LucideIcons.heart,
+                    isFavorite ? CupertinoIcons.heart_fill : LucideIcons.heart,
                     color: isFavorite ? AppColors.accent : null,
                   ),
                   splashRadius: 24,
@@ -380,7 +383,7 @@ class _FoodDishDetailScreenState extends State<FoodDishDetailScreen> {
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.foodBg,
+                                  color: AppColors.primarySurface,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
@@ -595,13 +598,7 @@ class _FoodDishDetailScreenState extends State<FoodDishDetailScreen> {
         decoration: const BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 20,
-              offset: Offset(0, -6),
-            ),
-          ],
+          border: Border(top: BorderSide(color: AppColors.border)),
         ),
         child: SafeArea(
           child: AppButton(
@@ -725,11 +722,7 @@ class _DishNotFoundState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              LucideIcons.sandwich,
-              size: 56,
-              color: AppColors.mediumGrey,
-            ),
+            Icon(LucideIcons.sandwich, size: 56, color: AppColors.mediumGrey),
             const SizedBox(height: 12),
             Text(
               l10n.t('food_detail.not_found_title'),

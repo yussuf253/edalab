@@ -381,10 +381,8 @@ class _DeliveryDispatchHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.food, AppColors.food.withValues(alpha: 0.8)],
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.dark,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,7 +393,7 @@ class _DeliveryDispatchHero extends StatelessWidget {
                 child: Text(
                   businessName,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
+                    color: AppColors.dark,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -407,14 +405,14 @@ class _DeliveryDispatchHero extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: isOnline
-                      ? Colors.greenAccent.withValues(alpha: 0.2)
-                      : Colors.black26,
+                      ? AppColors.primarySurface
+                      : AppColors.tile,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   isOnline ? l10n.onlineStatus : l10n.offlineStatus,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.dark,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -428,7 +426,7 @@ class _DeliveryDispatchHero extends StatelessWidget {
                 : l10n.runDeliveryOperations,
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.grey),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -442,13 +440,13 @@ class _DeliveryDispatchHero extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       ProModuleHelper.getModuleName(module),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.dark,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -462,7 +460,7 @@ class _DeliveryDispatchHero extends StatelessWidget {
             icon: const Icon(LucideIcons.route),
             label: Text(l10n.openDispatchQueue),
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.dark,
               foregroundColor: AppColors.food,
             ),
           ),

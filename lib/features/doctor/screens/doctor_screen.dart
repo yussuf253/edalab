@@ -7,7 +7,6 @@ import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_search_bar.dart';
 import '../../../core/widgets/module_screen_app_bar.dart';
-import '../../home_services/utils/home_service_category_image.dart';
 import '../../home_services/widgets/home_service_category_art.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -55,7 +54,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
       id: 'hsc-medicine',
       labelKey: 'doctor.medicine',
       icon: LucideIcons.pill,
-      color: Color(0xFFF59E0B),
+      color: AppColors.doctor,
       imagePath: 'assets/images/doctor/main_category/med.png',
       artWidthFraction: 0.43,
       artHeightFraction: 0.70,
@@ -64,7 +63,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
       id: 'hsc-lab-tests',
       labelKey: 'doctor.lab_tests',
       icon: LucideIcons.flaskConical,
-      color: Color(0xFF3B82F6),
+      color: AppColors.pharmacy,
       imagePath: 'assets/images/doctor/main_category/lab.png',
       artWidthFraction: 0.44,
       artHeightFraction: 0.74,
@@ -172,7 +171,7 @@ class _DoctorScreenState extends State<DoctorScreen> {
                   padding: const EdgeInsets.all(18),
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: AppColors.doctorBg,
+                    color: AppColors.primarySurface,
                     image: const DecorationImage(
                       image: AssetImage(
                         'assets/images/headers/header_painreleaf.png',
@@ -252,11 +251,11 @@ class _DoctorScreenState extends State<DoctorScreen> {
                 _categories.firstWhere((c) => c.id == 'hsc-consultation'),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.doctor,
+                backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               child: Text(
@@ -291,8 +290,8 @@ class _MainCategoryCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
         decoration: BoxDecoration(
-          color: homeServiceCategoryPlateColor,
-          borderRadius: BorderRadius.circular(18),
+          color: AppColors.primarySurface,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [

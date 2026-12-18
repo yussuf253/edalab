@@ -190,14 +190,11 @@ class _CarRentalScreenState extends State<CarRentalScreen> {
 
   Widget _hero(AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, AppColors.primary],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.primarySurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -205,15 +202,12 @@ class _CarRentalScreenState extends State<CarRentalScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  l10n.t('car_rental.hero_title'),
-                  style: AppTextStyles.h4.copyWith(color: AppColors.white),
-                ),
-                const SizedBox(height: 6),
+                Text(l10n.t('car_rental.hero_title'), style: AppTextStyles.h4),
+                const SizedBox(height: 4),
                 Text(
                   l10n.t('car_rental.hero_subtitle'),
                   style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.white.withValues(alpha: 0.86),
+                    color: AppColors.grey,
                   ),
                 ),
               ],
@@ -224,13 +218,14 @@ class _CarRentalScreenState extends State<CarRentalScreen> {
             width: 54,
             height: 54,
             decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.14),
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
             ),
             child: const Icon(
               LucideIcons.car,
-              color: AppColors.white,
-              size: 30,
+              color: AppColors.primary,
+              size: 28,
             ),
           ),
         ],
@@ -362,8 +357,8 @@ class _CarLoadingTile extends StatelessWidget {
       height: 260,
       decoration: BoxDecoration(
         color: AppColors.white,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: const Center(child: CircularProgressIndicator()),
     );

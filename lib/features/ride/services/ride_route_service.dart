@@ -172,10 +172,8 @@ class RideRouteService {
       final route = routes.first;
       if (route is! Map) return null;
       final routeMap = Map<String, dynamic>.from(route);
-      final distanceMeters =
-          (routeMap['distance'] as num?)?.toDouble() ?? 0;
-      final durationSeconds =
-          (routeMap['duration'] as num?)?.toDouble() ?? 0;
+      final distanceMeters = (routeMap['distance'] as num?)?.toDouble() ?? 0;
+      final durationSeconds = (routeMap['duration'] as num?)?.toDouble() ?? 0;
       final encodedPolyline = routeMap['geometry']?.toString() ?? '';
       final duration = Duration(seconds: durationSeconds.round());
 

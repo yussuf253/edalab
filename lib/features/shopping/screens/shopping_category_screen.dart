@@ -19,7 +19,10 @@ class ShoppingCategoryScreen extends StatelessWidget {
       appBar: ModuleScreenAppBar(
         title: l10n.t('shopping_category.electronics'),
         actions: [
-          IconButton(icon: const Icon(LucideIcons.slidersHorizontal), onPressed: () {}),
+          IconButton(
+            icon: const Icon(LucideIcons.slidersHorizontal),
+            onPressed: () {},
+          ),
         ],
       ),
       body: GridView.builder(
@@ -39,7 +42,6 @@ class ShoppingCategoryScreen extends StatelessWidget {
                 color: AppColors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.border),
-                boxShadow: AppSpacing.shadowSm,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

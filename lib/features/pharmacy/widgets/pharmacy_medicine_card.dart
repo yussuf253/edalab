@@ -48,7 +48,7 @@ class PharmacyMedicineCard extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
         child: Row(
@@ -88,7 +88,7 @@ class PharmacyMedicineCard extends StatelessWidget {
                 Text(
                   'DJF${formatDjf(medicine.price)}',
                   style: AppTextStyles.priceSmall.copyWith(
-                    color: AppColors.pharmacy,
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -115,23 +115,16 @@ class _MedicineArt extends StatelessWidget {
     return Container(
       width: 64,
       height: 64,
+      padding: const EdgeInsets.all(6),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.pharmacyBg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        color: AppColors.primarySurface,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: artwork != null
-          ? Image.asset(
-              artwork,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-            )
+          ? Image.asset(artwork, fit: BoxFit.contain)
           : const Center(
-              child: Icon(
-                LucideIcons.pill,
-                color: AppColors.pharmacy,
-                size: 26,
-              ),
+              child: Icon(LucideIcons.pill, color: AppColors.primary, size: 26),
             ),
     );
   }
@@ -154,7 +147,7 @@ class _AddButton extends StatelessWidget {
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            color: AppColors.pharmacy,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
           child: const Center(

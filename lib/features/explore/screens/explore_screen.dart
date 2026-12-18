@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_search_bar.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -75,8 +74,19 @@ class ExploreScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(l10n.t('explore.title'), style: AppTextStyles.h3),
-        centerTitle: false,
+        title: Text(l10n.t('explore.title')),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 14),
+          child: IconButton(
+            icon: const Icon(LucideIcons.chevronLeft, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.tile,
+              foregroundColor: AppColors.dark,
+              shape: const CircleBorder(),
+            ),
+            onPressed: () => context.pop(),
+          ),
+        ),
       ),
       body: CustomScrollView(
         slivers: [
@@ -113,7 +123,6 @@ class ExploreScreen extends StatelessWidget {
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.border),
-                      boxShadow: AppSpacing.shadowSm,
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -229,7 +238,6 @@ class _ActionTile extends StatelessWidget {
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
-          boxShadow: AppSpacing.shadowSm,
         ),
         child: Row(
           children: [

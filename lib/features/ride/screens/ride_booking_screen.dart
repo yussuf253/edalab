@@ -225,6 +225,11 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
         title: Text(l10n.t('ride_booking.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -413,15 +418,15 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
                                     color: sel
-                                        ? AppColors.rideBg
+                                        ? AppColors.primarySurface
                                         : AppColors.extraLightGrey,
                                     borderRadius: BorderRadius.circular(14),
-                                    border: sel
-                                        ? Border.all(
-                                            color: AppColors.ride,
-                                            width: 2,
-                                          )
-                                        : null,
+                                    border: Border.all(
+                                      color: sel
+                                          ? AppColors.primary
+                                          : AppColors.border,
+                                      width: sel ? 1.5 : 1,
+                                    ),
                                   ),
                                   child: Row(
                                     children: [
@@ -485,14 +490,31 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
                                           ],
                                         ),
                                       ),
-                                      Text(
-                                        'DJF${money(estPrice)}',
-                                        style: AppTextStyles.labelLarge
-                                            .copyWith(
-                                              color: sel
-                                                  ? AppColors.ride
-                                                  : AppColors.dark,
-                                            ),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            'Starting from',
+                                            style: AppTextStyles.caption
+                                                .copyWith(
+                                                  fontSize: 10,
+                                                  color: AppColors.grey,
+                                                ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'DJF${money(estPrice)}',
+                                            style: AppTextStyles.labelLarge
+                                                .copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                  color: sel
+                                                      ? AppColors.primary
+                                                      : AppColors.dark,
+                                                ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),

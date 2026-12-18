@@ -412,8 +412,8 @@ class _RideScreenState extends State<RideScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.white,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Column(
         children: [
@@ -576,8 +576,8 @@ class _RideScreenState extends State<RideScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppColors.white,
+                    border: Border.all(color: AppColors.border),
                     borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-                    boxShadow: AppSpacing.shadowSm,
                   ),
                   child: Row(
                     children: [
@@ -585,7 +585,7 @@ class _RideScreenState extends State<RideScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: AppColors.rideBg,
+                          color: AppColors.primarySurface,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
@@ -633,8 +633,9 @@ class _RideScreenState extends State<RideScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -644,12 +645,12 @@ class _RideScreenState extends State<RideScreen> {
             children: [
               Text(
                 l10n.t('ride.promo_title'),
-                style: AppTextStyles.h4.copyWith(color: AppColors.white),
+                style: AppTextStyles.h4.copyWith(color: AppColors.dark),
               ),
               const SizedBox(height: 4),
               Text(
                 l10n.t('ride.promo_subtitle'),
-                style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.grey),
               ),
             ],
           );
@@ -1315,7 +1316,7 @@ class _PlacePickerSheetState extends State<_PlacePickerSheet> {
                                 width: 42,
                                 height: 42,
                                 decoration: BoxDecoration(
-                                  color: AppColors.rideBg,
+                                  color: AppColors.primarySurface,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(place.icon, color: AppColors.ride),
@@ -1422,8 +1423,8 @@ class _QuickRide extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.white,
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(18),
-          boxShadow: AppSpacing.shadowSm,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1432,7 +1433,7 @@ class _QuickRide extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.rideBg,
+                color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, color: AppColors.ride),
@@ -1522,7 +1523,7 @@ class _PlacePickerStatus extends StatelessWidget {
               width: 54,
               height: 54,
               decoration: BoxDecoration(
-                color: AppColors.rideBg,
+                color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, color: AppColors.ride, size: 26),
@@ -1781,15 +1782,18 @@ class _RideModePill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.primary : AppColors.white,
+          color: isActive ? AppColors.primarySurface : AppColors.white,
           borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-          boxShadow: isActive ? AppSpacing.shadowSm : null,
+          border: Border.all(
+            color: isActive ? AppColors.primary : AppColors.border,
+          ),
         ),
         child: Center(
           child: Text(
             label,
             style: AppTextStyles.labelMedium.copyWith(
-              color: isActive ? AppColors.white : AppColors.primary,
+              color: isActive ? AppColors.primary : AppColors.grey,
+              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ),
@@ -1827,91 +1831,48 @@ class _RideCategoryCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        width: 184,
+        width: 286,
         margin: const EdgeInsets.only(right: 12),
-        clipBehavior: Clip.antiAlias,
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(color: AppColors.border),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
             Container(
-              height: 92,
-              width: double.infinity,
+              width: 64,
+              height: 56,
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.ride.withValues(alpha: 0.16),
-                    AppColors.ride.withValues(alpha: 0.04),
-                  ],
-                ),
+                color: AppColors.tile,
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Stack(
-                children: [
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      child: path == null
-                          ? Icon(fallbackIcon, color: AppColors.ride, size: 30)
-                          : Image.asset(
-                              path,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => Icon(
-                                fallbackIcon,
-                                color: AppColors.ride,
-                                size: 30,
-                              ),
-                            ),
+              child: path == null
+                  ? Icon(fallbackIcon, color: AppColors.ride, size: 28)
+                  : Image.asset(
+                      path,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) =>
+                          Icon(fallbackIcon, color: AppColors.ride, size: 28),
                     ),
-                  ),
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusSm,
-                        ),
-                      ),
-                      child: Text(
-                        seatLabel,
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.ride,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            const SizedBox(width: 12),
+            Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     name,
-                    style: AppTextStyles.labelLarge,
+                    style: AppTextStyles.labelLarge.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       const Icon(
@@ -1920,7 +1881,7 @@ class _RideCategoryCard extends StatelessWidget {
                         color: AppColors.grey,
                       ),
                       const SizedBox(width: 4),
-                      Expanded(
+                      Flexible(
                         child: Text(
                           etaLabel,
                           style: AppTextStyles.caption.copyWith(
@@ -1931,18 +1892,26 @@ class _RideCategoryCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 6),
+                      Icon(LucideIcons.users, size: 13, color: AppColors.grey),
+                      const SizedBox(width: 3),
                       Text(
-                        priceLabel,
-                        style: AppTextStyles.priceSmall.copyWith(
-                          color: AppColors.ride,
+                        seatLabel,
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.grey,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ],
               ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              priceLabel,
+              style: AppTextStyles.priceSmall.copyWith(
+                color: AppColors.primary,
+              ),
+              maxLines: 1,
             ),
           ],
         ),
@@ -1957,22 +1926,20 @@ class _RideCategoryCardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 184,
+      width: 286,
       margin: const EdgeInsets.only(right: 12),
-      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         border: Border.all(color: AppColors.border),
       ),
       child: const AppShimmer(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            ShimmerBlock(width: double.infinity, height: 92, radius: 0),
-            Padding(
-              padding: EdgeInsets.fromLTRB(12, 10, 12, 12),
+            ShimmerBlock(width: 64, height: 56, radius: 12),
+            SizedBox(width: 12),
+            Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2003,8 +1970,8 @@ class _ModuleInfoCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.white,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Row(
         children: [
@@ -2012,7 +1979,7 @@ class _ModuleInfoCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.rideBg,
+              color: AppColors.primarySurface,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, color: AppColors.ride, size: 20),

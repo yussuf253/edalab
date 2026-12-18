@@ -489,7 +489,7 @@ class _StoreManagementPanel extends StatelessWidget {
             l10n.shopManagementSubtitle,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: const Color(0xFF6B7280)),
+            ).textTheme.bodySmall?.copyWith(color: AppColors.grey),
           ),
           const SizedBox(height: ProDesignSystem.spacing16),
           Row(
@@ -565,7 +565,7 @@ class _ManagementActionTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1A1A2E),
+                color: AppColors.dark,
               ),
             ),
             const SizedBox(height: ProDesignSystem.spacing4),
@@ -575,7 +575,7 @@ class _ManagementActionTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: const Color(0xFF6B7280)),
+              ).textTheme.bodySmall?.copyWith(color: AppColors.grey),
             ),
           ],
         ),
@@ -620,7 +620,7 @@ class _RecentOrdersListCard extends StatelessWidget {
                 child: Text(
                   l10n.openQueue,
                   style: const TextStyle(
-                    color: Color(0xFF039D55),
+                    color: AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -637,7 +637,7 @@ class _RecentOrdersListCard extends StatelessWidget {
                 l10n.noRecentOrders,
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: const Color(0xFF6B7280)),
+                ).textTheme.bodySmall?.copyWith(color: AppColors.grey),
               ),
             )
           else
@@ -676,7 +676,7 @@ class _RecentOrderTile extends StatelessWidget {
     final statusLabel = _statusLabel(entry.item.status, l10n);
     return ModernCard(
       onTap: onTap,
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.background,
       borderRadius: ProDesignSystem.radiusMedium,
       shadows: ProDesignSystem.shadowElevation1,
       padding: const EdgeInsets.all(ProDesignSystem.spacing12),
@@ -707,7 +707,7 @@ class _RecentOrderTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1A1A2E),
+                    color: AppColors.dark,
                   ),
                 ),
                 const SizedBox(height: ProDesignSystem.spacing4),
@@ -716,7 +716,7 @@ class _RecentOrderTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF6B7280),
+                    color: AppColors.grey,
                   ),
                 ),
               ],
@@ -731,7 +731,7 @@ class _RecentOrderTile extends StatelessWidget {
                   entry.item.amount!,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1A1A2E),
+                    color: AppColors.dark,
                   ),
                 ),
               const SizedBox(height: ProDesignSystem.spacing4),

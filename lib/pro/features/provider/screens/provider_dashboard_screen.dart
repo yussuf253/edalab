@@ -431,7 +431,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                       Text(
                         summary.subtitle,
                         style: const TextStyle(
-                          color: Color(0xFF6B7280),
+                          color: AppColors.grey,
                           fontSize: 13,
                         ),
                       ),
@@ -446,7 +446,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                 Text(
                   l10n.noPendingBookings,
                   style: const TextStyle(
-                    color: Color(0xFF6B7280),
+                    color: AppColors.grey,
                     fontSize: 13,
                   ),
                 )
@@ -471,7 +471,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                               Text(
                                 item.title,
                                 style: const TextStyle(
-                                  color: Color(0xFF374151),
+                                  color: AppColors.darkGrey,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -480,7 +480,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                               Text(
                                 '${item.subtitle}${item.amount == null || item.amount!.isEmpty ? '' : ' • ${item.amount}'}',
                                 style: const TextStyle(
-                                  color: Color(0xFF6B7280),
+                                  color: AppColors.grey,
                                   fontSize: 12,
                                 ),
                               ),
@@ -585,16 +585,16 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                         vertical: ProDesignSystem.spacing6,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F4F6),
+                        color: AppColors.extraLightGrey,
                         borderRadius: BorderRadius.circular(
                           ProDesignSystem.radiusMedium,
                         ),
-                        border: Border.all(color: const Color(0xFFE5E7EB)),
+                        border: Border.all(color: AppColors.lightGrey),
                       ),
                       child: Text(
                         l10n.moreCount(hiddenMetricCount),
                         style: const TextStyle(
-                          color: Color(0xFF6B7280),
+                          color: AppColors.grey,
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
                         ),
@@ -641,7 +641,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                                       Text(
                                         '${item.subtitle}${item.amount == null || item.amount!.isEmpty ? '' : ' • ${item.amount}'}',
                                         style: const TextStyle(
-                                          color: Color(0xFF6B7280),
+                                          color: AppColors.grey,
                                           fontSize: 13,
                                         ),
                                       ),
@@ -777,13 +777,8 @@ class _ProviderPipelineHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.homeServices,
-            AppColors.homeServices.withValues(alpha: 0.8),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.dark,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -791,7 +786,7 @@ class _ProviderPipelineHero extends StatelessWidget {
           Text(
             businessName,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: Colors.white,
+              color: AppColors.dark,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -802,7 +797,7 @@ class _ProviderPipelineHero extends StatelessWidget {
                 : l10n.providerDashboardSubtitle,
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.grey),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -816,13 +811,13 @@ class _ProviderPipelineHero extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: AppColors.primarySurface,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       ProModuleHelper.getModuleName(module),
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.dark,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -839,8 +834,8 @@ class _ProviderPipelineHero extends StatelessWidget {
                   icon: const Icon(LucideIcons.clock),
                   label: const Text('Schedule'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white54),
+                    foregroundColor: AppColors.dark,
+                    side: const BorderSide(color: AppColors.mediumGrey),
                     minimumSize: const Size.fromHeight(40),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -857,7 +852,7 @@ class _ProviderPipelineHero extends StatelessWidget {
                   icon: const Icon(LucideIcons.slidersHorizontal),
                   label: const Text('Services'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.dark,
                     foregroundColor: AppColors.homeServices,
                     minimumSize: const Size.fromHeight(40),
                     padding: const EdgeInsets.symmetric(
@@ -1308,7 +1303,7 @@ class _ProviderSetupOnboardingCard extends StatelessWidget {
             cardSubtitle,
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: const Color(0xFF4B5563)),
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.darkGrey),
           ),
           const SizedBox(height: ProDesignSystem.spacing12),
           Row(
@@ -1341,7 +1336,7 @@ class _ProviderSetupOnboardingCard extends StatelessWidget {
                         ? LucideIcons.checkCircle
                         : LucideIcons.circle,
                     size: 20,
-                    color: step.done ? Colors.green : const Color(0xFF9CA3AF),
+                    color: step.done ? AppColors.primary : AppColors.mediumGrey,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -1357,7 +1352,7 @@ class _ProviderSetupOnboardingCard extends StatelessWidget {
                           step.subtitle,
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF6B7280),
+                            color: AppColors.grey,
                           ),
                         ),
                       ],
@@ -1393,14 +1388,14 @@ class _ProviderSetupOnboardingCard extends StatelessWidget {
             const SizedBox(height: ProDesignSystem.spacing8),
             const Text(
               'Tip: open Availability, then tap the + button to create your first service listing.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+              style: TextStyle(fontSize: 12, color: AppColors.grey),
             ),
           ],
           if (setup.supportsLaundry && !setup.hasLaundryBinding) ...[
             const SizedBox(height: ProDesignSystem.spacing8),
             const Text(
               'Tip: if no laundry service appears, make sure your business name matches your laundry listing so it can be linked.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+              style: TextStyle(fontSize: 12, color: AppColors.grey),
             ),
           ],
         ],

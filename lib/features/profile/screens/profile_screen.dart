@@ -116,7 +116,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           size: 40,
                           backgroundColor: AppColors.tile,
                           iconColor: AppColors.dark,
-                          useShadow: false,
                           compact: true,
                           showBorder: false,
                         ),

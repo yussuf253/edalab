@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
@@ -60,6 +59,11 @@ class _CouponsScreenState extends State<CouponsScreen> {
         title: Text(l10n.t('rewards.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -71,15 +75,9 @@ class _CouponsScreenState extends State<CouponsScreen> {
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   children: [
@@ -89,7 +87,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                         Text(
                           l10n.t('rewards.my_rewards'),
                           style: AppTextStyles.labelMedium.copyWith(
-                            color: Colors.white70,
+                            color: AppColors.grey,
                           ),
                         ),
                         Container(
@@ -98,14 +96,17 @@ class _CouponsScreenState extends State<CouponsScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(8),
+                            color: AppColors.primarySurface,
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             user != null && user.points >= 3000
                                 ? l10n.t('rewards.platinum')
                                 : l10n.t('rewards.gold'),
-                            style: AppTextStyles.badge.copyWith(fontSize: 10),
+                            style: AppTextStyles.badge.copyWith(
+                              fontSize: 10,
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                       ],
@@ -117,7 +118,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                         Text(
                           '${user?.points ?? 0}',
                           style: AppTextStyles.h1.copyWith(
-                            color: AppColors.white,
+                            color: AppColors.primary,
                             fontSize: 40,
                           ),
                         ),
@@ -127,7 +128,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                           child: Text(
                             l10n.t('rewards.points'),
                             style: AppTextStyles.bodyMedium.copyWith(
-                              color: Colors.white60,
+                              color: AppColors.grey,
                             ),
                           ),
                         ),
@@ -140,9 +141,9 @@ class _CouponsScreenState extends State<CouponsScreen> {
                         value: ((user?.points ?? 0) / 3000)
                             .clamp(0, 1)
                             .toDouble(),
-                        backgroundColor: Colors.white.withValues(alpha: 0.2),
+                        backgroundColor: AppColors.primarySurface,
                         valueColor: const AlwaysStoppedAnimation(
-                          AppColors.white,
+                          AppColors.primary,
                         ),
                         minHeight: 8,
                       ),
@@ -200,6 +201,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Text(
                     l10n.t('rewards.no_coupons'),
@@ -224,7 +226,6 @@ class _CouponsScreenState extends State<CouponsScreen> {
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: AppColors.border),
-                    boxShadow: AppSpacing.shadowSm,
                   ),
                   child: Row(
                     children: [

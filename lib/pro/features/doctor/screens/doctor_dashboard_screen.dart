@@ -484,10 +484,8 @@ class _DoctorClinicalHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.doctor, AppColors.doctor.withValues(alpha: 0.82)],
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.dark,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,7 +493,7 @@ class _DoctorClinicalHero extends StatelessWidget {
           Text(
             '${l10n.dr} $doctorName',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: Colors.white,
+              color: AppColors.dark,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -506,7 +504,7 @@ class _DoctorClinicalHero extends StatelessWidget {
                 : l10n.doctorDashboardSubtitle,
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ).textTheme.bodyMedium?.copyWith(color: AppColors.grey),
           ),
           const SizedBox(height: 12),
           Row(
@@ -526,7 +524,7 @@ class _DoctorClinicalHero extends StatelessWidget {
                 icon: const Icon(LucideIcons.calendarRange),
                 label: Text(l10n.openQueue),
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.dark,
                   foregroundColor: AppColors.doctor,
                 ),
               ),

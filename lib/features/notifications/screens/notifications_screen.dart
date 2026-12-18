@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/app_notification_model.dart';
@@ -48,6 +47,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         title: Text(l10n.t('notifications.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
         actions: [
@@ -79,7 +83,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: AppColors.border),
-                          boxShadow: AppSpacing.shadowSm,
                         ),
                         child: Row(
                           children: [
@@ -205,7 +208,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                             alpha: 0.18,
                                           ),
                                   ),
-                                  boxShadow: AppSpacing.shadowSm,
                                 ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,

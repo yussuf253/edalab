@@ -62,16 +62,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         centerAssetPath: _brandLogoAsset,
         centerIcon: LucideIcons.layoutGrid,
         ctaColor: AppColors.primary,
-        backgroundGradient: const LinearGradient(
-          colors: [AppColors.white, AppColors.primarySurface],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
         ringColor: AppColors.primaryLight,
         nodes: [
           // First-step spotlight: Food, Pharmacy, Grocery, Shopping only.
           _OrbitNodeData(
-            assetPath: 'assets/icons/food.png',
+            assetPath: 'assets/icons/3d/food.png',
             fallbackIcon: LucideIcons.utensilsCrossed,
             alignment: const Alignment(0.00, -0.94),
             size: 58,
@@ -79,7 +74,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             tintColor: AppColors.primary,
           ),
           _OrbitNodeData(
-            assetPath: 'assets/icons/pharmacy.png',
+            assetPath: 'assets/icons/3d/pharmacy.png',
             fallbackIcon: LucideIcons.pill,
             alignment: const Alignment(0.90, -0.20),
             size: 58,
@@ -87,7 +82,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             tintColor: AppColors.primary,
           ),
           _OrbitNodeData(
-            assetPath: '',
+            assetPath: 'assets/icons/3d/grocery.png',
             fallbackIcon: LucideIcons.shoppingBasket,
             alignment: const Alignment(0.00, 0.94),
             size: 58,
@@ -95,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             tintColor: AppColors.primary,
           ),
           _OrbitNodeData(
-            assetPath: 'assets/icons/shopping.png',
+            assetPath: 'assets/icons/3d/shopping.png',
             fallbackIcon: LucideIcons.shoppingBag,
             alignment: const Alignment(-0.90, -0.20),
             size: 58,
@@ -111,11 +106,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         heroAssetPath: 'assets/images/onboarding/delivery.png',
         centerIcon: LucideIcons.zap,
         ctaColor: AppColors.primary,
-        backgroundGradient: const LinearGradient(
-          colors: [AppColors.white, AppColors.primarySurface],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
       ),
       _OnboardingData(
         heroType: _OnboardingHeroType.trust,
@@ -124,11 +114,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         heroAssetPath: 'assets/images/onboarding/secure.png',
         centerIcon: LucideIcons.shieldCheck,
         ctaColor: AppColors.primary,
-        backgroundGradient: const LinearGradient(
-          colors: [AppColors.white, AppColors.primarySurface],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
       ),
     ];
 
@@ -138,7 +123,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
-        decoration: BoxDecoration(gradient: page.backgroundGradient),
+        decoration: const BoxDecoration(color: AppColors.background),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
@@ -363,7 +348,6 @@ class _OnboardingPageContent extends StatelessWidget {
       },
     );
   }
-
 }
 
 class _OrbitHero extends StatelessWidget {
@@ -395,16 +379,9 @@ class _OrbitHero extends StatelessWidget {
           Container(
             width: size,
             height: size,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  ringColor.withValues(alpha: 0.34),
-                  ringColor.withValues(alpha: 0.11),
-                  Colors.transparent,
-                ],
-                stops: const [0.22, 0.62, 1],
-              ),
+              color: AppColors.primarySurface,
             ),
           ),
           _ring(size * 0.78, ringColor.withValues(alpha: 0.24)),
@@ -457,14 +434,7 @@ class _OrbitHero extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: node.backgroundColor,
-          border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.dark.withValues(alpha: 0.08),
-              blurRadius: 14,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          border: Border.all(color: AppColors.border),
         ),
         child: node.assetPath.isEmpty
             ? Icon(
@@ -473,14 +443,10 @@ class _OrbitHero extends StatelessWidget {
                 size: node.size * 0.46,
               )
             : Padding(
-                padding: EdgeInsets.all(node.size * 0.24),
+                padding: EdgeInsets.all(node.size * 0.14),
                 child: Image.asset(
                   node.assetPath,
                   fit: BoxFit.contain,
-                  color: node.tintColor,
-                  colorBlendMode: node.tintColor == null
-                      ? null
-                      : BlendMode.srcIn,
                   errorBuilder: (context, error, stackTrace) => Icon(
                     node.fallbackIcon ?? LucideIcons.imageOff,
                     color: node.tintColor ?? AppColors.grey,
@@ -557,7 +523,6 @@ class _OnboardingData {
     this.heroAssetPath,
     required this.centerIcon,
     required this.ctaColor,
-    required this.backgroundGradient,
     this.centerAssetPath,
     this.ringColor,
     this.nodes,
@@ -569,7 +534,6 @@ class _OnboardingData {
   final String? heroAssetPath;
   final IconData centerIcon;
   final Color ctaColor;
-  final LinearGradient backgroundGradient;
   final String? centerAssetPath;
   final Color? ringColor;
   final List<_OrbitNodeData>? nodes;

@@ -57,6 +57,11 @@ class MyAppointmentsScreen extends StatelessWidget {
           title: Text(l10n.t('appointments.title')),
           leading: IconButton(
             icon: const Icon(LucideIcons.chevronLeft, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.tile,
+              foregroundColor: AppColors.dark,
+              shape: const CircleBorder(),
+            ),
             onPressed: () {
               if (context.canPop()) {
                 context.pop();
@@ -143,7 +148,6 @@ class MyAppointmentsScreen extends StatelessWidget {
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: AppColors.border),
-                      boxShadow: AppSpacing.shadowSm,
                     ),
                     child: Column(
                       children: [
@@ -153,7 +157,7 @@ class MyAppointmentsScreen extends StatelessWidget {
                               width: 50,
                               height: 50,
                               decoration: BoxDecoration(
-                                color: AppColors.doctorBg,
+                                color: AppColors.primarySurface,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: const Icon(

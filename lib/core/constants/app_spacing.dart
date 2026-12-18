@@ -50,41 +50,6 @@ class AppSpacing {
   static const double radiusXxl = 20;
   static const double radiusFull = 100;
 
-  // Elevation — hairline borders carry the structure, shadows only lift a
-  // surface off the canvas. The tint is warm-neutral, never pure black, so
-  // cards on the green-tinted canvas don't read as dirty.
-  static const List<BoxShadow> shadowSm = [
-    BoxShadow(
-      color: Color(0x0A0B1A14),
-      blurRadius: 10,
-      offset: Offset(0, 3),
-    ),
-  ];
-
-  static const List<BoxShadow> shadowMd = [
-    BoxShadow(
-      color: Color(0x0A000000),
-      blurRadius: 8,
-      offset: Offset(0, 2),
-    ),
-  ];
-
-  static const List<BoxShadow> shadowLg = [
-    BoxShadow(
-      color: Color(0x0F000000),
-      blurRadius: 16,
-      offset: Offset(0, 6),
-    ),
-  ];
-
-  static const List<BoxShadow> shadowXl = [
-    BoxShadow(
-      color: Color(0x14000000),
-      blurRadius: 28,
-      offset: Offset(0, 12),
-    ),
-  ];
-
   // Icon sizes
   static const double iconXs = 16;
   static const double iconSm = 20;

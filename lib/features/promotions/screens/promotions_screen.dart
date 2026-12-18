@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
@@ -85,7 +85,18 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(l10n.t('promotions.title')),
-        centerTitle: false,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 14),
+          child: IconButton(
+            icon: const Icon(LucideIcons.chevronLeft, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.tile,
+              foregroundColor: AppColors.dark,
+              shape: const CircleBorder(),
+            ),
+            onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
+          ),
+        ),
       ),
       body: CustomScrollView(
         slivers: [
@@ -98,7 +109,6 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.border),
-                  boxShadow: AppSpacing.shadowSm,
                 ),
                 child: Row(
                   children: [
@@ -301,7 +311,6 @@ class _DealCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Row(
         children: [
@@ -355,7 +364,6 @@ class _CouponCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Row(
         children: [

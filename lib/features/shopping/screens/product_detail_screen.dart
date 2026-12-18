@@ -6,7 +6,6 @@ import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_shimmer.dart';
@@ -122,6 +121,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
         title: Text(l10n.t('product_detail.title')),
@@ -322,7 +326,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                           : AppColors.lightGrey,
                                       width: _selectedColor == i ? 3 : 1,
                                     ),
-                                    boxShadow: AppSpacing.shadowSm,
                                   ),
                                   child:
                                       _selectedColor == i &&
@@ -508,13 +511,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 20,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
+                border: const Border(
+                  top: BorderSide(color: AppColors.border),
+                ),
               ),
               child: SafeArea(
                 child: Row(
@@ -945,6 +944,7 @@ class _ProductImageViewerState extends State<_ProductImageViewer> {
     initialPage: widget.initialIndex,
   );
   late int _index = widget.initialIndex;
+
   /// Shared across pages so paging can be locked while any image is zoomed.
   final ValueNotifier<bool> _zoomed = ValueNotifier(false);
 
@@ -973,8 +973,10 @@ class _ProductImageViewerState extends State<_ProductImageViewer> {
                     : const PageScrollPhysics(),
                 itemCount: widget.images.length,
                 onPageChanged: (value) => setState(() => _index = value),
-                itemBuilder: (context, pageIndex) =>
-                    _ZoomableImage(url: widget.images[pageIndex], zoomed: _zoomed),
+                itemBuilder: (context, pageIndex) => _ZoomableImage(
+                  url: widget.images[pageIndex],
+                  zoomed: _zoomed,
+                ),
               ),
             ),
             Positioned(

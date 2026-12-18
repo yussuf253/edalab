@@ -1,7 +1,6 @@
 import '/pro/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/utils/contact_launcher.dart';
@@ -264,14 +263,7 @@ class _RiderActiveTripScreenState extends State<RiderActiveTripScreen> {
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(28),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 20,
-                        offset: const Offset(0, -5),
-                      ),
-                    ],
-                  ),
+                                      ),
                   child: SafeArea(
                     top: false,
                     child: _isLoading
@@ -488,8 +480,7 @@ class _RiderActiveTripScreenState extends State<RiderActiveTripScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: AppSpacing.shadowMd,
-                ),
+                                  ),
                 child: const Icon(LucideIcons.chevronLeft, size: 18),
               ),
             ),

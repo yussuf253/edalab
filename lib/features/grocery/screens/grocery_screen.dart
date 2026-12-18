@@ -231,7 +231,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
                   height: 132,
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: AppColors.groceryBg,
+                    color: AppColors.primarySurface,
                     image: const DecorationImage(
                       image: AssetImage(
                         'assets/images/headers/header_grocery.png',
@@ -372,29 +372,50 @@ class _GroceryScreenState extends State<GroceryScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           color: AppColors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: AppSpacing.shadowSm,
+                          border: Border.all(color: AppColors.border),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
                               flex: 3,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: AppColors.groceryBg,
-                                  borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(14),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+                                child: Container(
+                                  width: double.infinity,
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primarySurface,
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    itemIcon,
-                                    size: 36,
-                                    color: AppColors.grocery.withValues(
-                                      alpha: 0.55,
-                                    ),
-                                  ),
+                                  child:
+                                      item.imageUrl != null &&
+                                          item.imageUrl!.trim().isNotEmpty
+                                      ? Padding(
+                                          padding: const EdgeInsets.all(8),
+                                          child: Image.network(
+                                            item.imageUrl!,
+                                            fit: BoxFit.contain,
+                                            errorBuilder: (_, _, _) => Center(
+                                              child: Icon(
+                                                itemIcon,
+                                                size: 36,
+                                                color: AppColors.primary
+                                                    .withValues(alpha: 0.55),
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      : Center(
+                                          child: Icon(
+                                            itemIcon,
+                                            size: 36,
+                                            color: AppColors.primary.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                          ),
+                                        ),
                                 ),
                               ),
                             ),
@@ -438,7 +459,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
                                                 'DJF${money(item.price)}',
                                                 style: AppTextStyles.priceSmall
                                                     .copyWith(
-                                                      color: AppColors.grocery,
+                                                      color: AppColors.primary,
                                                       fontSize: 13,
                                                     ),
                                               ),
@@ -631,23 +652,23 @@ String _groceryCategorySymbol(String value) {
 
 Color _groceryCategoryColor(String value) {
   final normalized = value.toLowerCase();
-  if (normalized.contains('fruit')) return const Color(0xFFFF6B6B);
+  if (normalized.contains('fruit')) return AppColors.food;
   if (normalized.contains('veg') || normalized.contains('salad')) {
-    return const Color(0xFF2ED573);
+    return AppColors.grocery;
   }
   if (normalized.contains('dairy') || normalized.contains('egg')) {
-    return AppColors.warning;
+    return AppColors.secondary;
   }
   if (normalized.contains('meat') || normalized.contains('seafood')) {
-    return const Color(0xFF3498DB);
+    return AppColors.shopping;
   }
   if (normalized.contains('bakery') || normalized.contains('bread')) {
-    return const Color(0xFFFF8C42);
+    return AppColors.primary;
   }
   if (normalized.contains('beverage') || normalized.contains('drink')) {
-    return const Color(0xFF6C63FF);
+    return AppColors.homeServices;
   }
-  if (normalized.contains('snack')) return const Color(0xFF9B59B6);
+  if (normalized.contains('snack')) return AppColors.doctor;
   return AppColors.grocery;
 }
 
@@ -685,7 +706,7 @@ class _GroceryAddButton extends StatelessWidget {
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            color: AppColors.grocery,
+            color: AppColors.primary,
             borderRadius: BorderRadius.circular(12),
           ),
           child: const Center(
@@ -720,36 +741,29 @@ class _GroceryCategoryCard extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                width: 64,
-                height: 64,
-                child: imagePath != null
-                    ? Image.asset(
-                        imagePath!,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          color: color.withValues(alpha: 0.12),
-                          child: Center(
-                            child: Text(
-                              symbol,
-                              style: const TextStyle(fontSize: 24),
-                            ),
-                          ),
-                        ),
-                      )
-                    : Container(
-                        color: color.withValues(alpha: 0.12),
-                        child: Center(
-                          child: Text(
-                            symbol,
-                            style: const TextStyle(fontSize: 24),
-                          ),
+            Container(
+              width: 68,
+              height: 68,
+              padding: const EdgeInsets.all(8),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: AppColors.primarySurface,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: imagePath != null
+                  ? Image.asset(
+                      imagePath!,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Center(
+                        child: Text(
+                          symbol,
+                          style: const TextStyle(fontSize: 24),
                         ),
                       ),
-              ),
+                    )
+                  : Center(
+                      child: Text(symbol, style: const TextStyle(fontSize: 24)),
+                    ),
             ),
             const SizedBox(height: 6),
             SizedBox(

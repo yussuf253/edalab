@@ -263,6 +263,18 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
         title: Text(car?.name ?? l10n.t('car_rental.title')),
         backgroundColor: AppColors.background,
         scrolledUnderElevation: 0,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 14),
+          child: IconButton(
+            icon: const Icon(LucideIcons.chevronLeft, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.tile,
+              foregroundColor: AppColors.dark,
+              shape: const CircleBorder(),
+            ),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: l10n.t('car_rental.my_bookings'),
@@ -291,11 +303,7 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              LucideIcons.cloudOff,
-              size: 44,
-              color: AppColors.grey,
-            ),
+            const Icon(LucideIcons.cloudOff, size: 44, color: AppColors.grey),
             const SizedBox(height: 12),
             Text(
               _loadError ?? _l10n.t('car_rental.load_error'),
@@ -467,11 +475,7 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
         height: 220,
         color: AppColors.primarySurface,
         alignment: Alignment.center,
-        child: const Icon(
-          LucideIcons.car,
-          size: 86,
-          color: AppColors.primary,
-        ),
+        child: const Icon(LucideIcons.car, size: 86, color: AppColors.primary),
       );
     }
     return Image.network(
@@ -483,11 +487,7 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
         height: 220,
         color: AppColors.primarySurface,
         alignment: Alignment.center,
-        child: const Icon(
-          LucideIcons.car,
-          size: 86,
-          color: AppColors.primary,
-        ),
+        child: const Icon(LucideIcons.car, size: 86, color: AppColors.primary),
       ),
     );
   }

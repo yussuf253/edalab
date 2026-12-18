@@ -81,6 +81,11 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
         actions: [
@@ -143,7 +148,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
                       width: 150,
                       height: 150,
                       decoration: BoxDecoration(
-                        color: AppColors.pharmacyBg,
+                        color: AppColors.primarySurface,
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: const Icon(

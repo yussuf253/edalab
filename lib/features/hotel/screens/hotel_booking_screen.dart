@@ -459,6 +459,11 @@ class _HotelBookingScreenState extends State<HotelBookingScreen> {
         title: Text(l10n.t('hotel_booking.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -477,7 +482,6 @@ class _HotelBookingScreenState extends State<HotelBookingScreen> {
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: AppColors.border),
-                        boxShadow: AppSpacing.shadowSm,
                       ),
                       child: Row(
                         children: [
@@ -485,7 +489,7 @@ class _HotelBookingScreenState extends State<HotelBookingScreen> {
                             width: 60,
                             height: 60,
                             decoration: BoxDecoration(
-                              color: AppColors.hotelBg,
+                              color: AppColors.primarySurface,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: const Icon(
@@ -569,7 +573,6 @@ class _HotelBookingScreenState extends State<HotelBookingScreen> {
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: AppColors.border),
-                        boxShadow: AppSpacing.shadowSm,
                       ),
                       child: Column(
                         children: [
@@ -668,7 +671,7 @@ class _HotelBookingScreenState extends State<HotelBookingScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.hotelBg,
+                        color: AppColors.primarySurface,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Column(
@@ -738,7 +741,6 @@ class _BookingField extends StatelessWidget {
           color: AppColors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.border),
-          boxShadow: AppSpacing.shadowSm,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -780,7 +782,9 @@ class _GuestAdjustButton extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: onTap == null ? AppColors.extraLightGrey : AppColors.hotelBg,
+          color: onTap == null
+              ? AppColors.extraLightGrey
+              : AppColors.primarySurface,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(
@@ -819,7 +823,6 @@ class _SelectableRoomCard extends StatelessWidget {
             color: isSelected ? AppColors.hotel : AppColors.border,
             width: isSelected ? 2 : 1,
           ),
-          boxShadow: AppSpacing.shadowSm,
         ),
         child: Row(
           children: [
@@ -827,7 +830,7 @@ class _SelectableRoomCard extends StatelessWidget {
               width: 70,
               height: 70,
               decoration: BoxDecoration(
-                color: AppColors.hotelBg,
+                color: AppColors.primarySurface,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(

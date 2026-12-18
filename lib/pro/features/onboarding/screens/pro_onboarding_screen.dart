@@ -31,37 +31,32 @@ class _ProOnboardingScreenState extends State<ProOnboardingScreen> {
       centerAssetPath: _brandLogoAsset,
       centerIcon: LucideIcons.heartPulse,
       ctaColor: AppColors.primary,
-      backgroundGradient: LinearGradient(
-        colors: [Color(0xFFF6FFF9), Color(0xFFE8FEEB)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      ringColor: Color(0xFFBFEFD0),
+      ringColor: AppColors.primaryLight,
       nodes: [
         _OrbitNodeData(
           // Use built‑in icon instead of asset image
           icon: LucideIcons.briefcaseMedical,
           alignment: Alignment(-0.82, -0.50),
           size: 58,
-          backgroundColor: Color(0xFFE4F8EC),
+          backgroundColor: AppColors.primarySurface,
         ),
         _OrbitNodeData(
           icon: LucideIcons.pill,
           alignment: Alignment(0.82, -0.56),
           size: 56,
-          backgroundColor: Color(0xFFDEF7ED),
+          backgroundColor: AppColors.successLight,
         ),
         _OrbitNodeData(
           icon: LucideIcons.shoppingCart,
           alignment: Alignment(0.82, 0.54),
           size: 62,
-          backgroundColor: Color(0xFFFFF3DD),
+          backgroundColor: AppColors.warningLight,
         ),
         _OrbitNodeData(
           icon: LucideIcons.messageSquare,
           alignment: Alignment(-0.82, 0.52),
           size: 60,
-          backgroundColor: Color(0xFFE4F8EC),
+          backgroundColor: AppColors.primarySurface,
         ),
       ],
     ),
@@ -71,11 +66,6 @@ class _ProOnboardingScreenState extends State<ProOnboardingScreen> {
       subtitleKey: 'onboardingSubtitle2',
       centerIcon: LucideIcons.bolt,
       ctaColor: AppColors.primary,
-      backgroundGradient: LinearGradient(
-        colors: [Color(0xFFF6FFF9), Color(0xFFE8FEEB)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
     ),
     _ProOnboardingPageData(
       heroType: _ProOnboardingHeroType.insights,
@@ -83,11 +73,6 @@ class _ProOnboardingScreenState extends State<ProOnboardingScreen> {
       subtitleKey: 'onboardingSubtitle3',
       centerIcon: LucideIcons.chartLine,
       ctaColor: AppColors.primary,
-      backgroundGradient: LinearGradient(
-        colors: [Color(0xFFF6FFF9), Color(0xFFE8FEEB)],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
     ),
   ];
 
@@ -134,7 +119,7 @@ class _ProOnboardingScreenState extends State<ProOnboardingScreen> {
       body: AnimatedContainer(
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeInOut,
-        decoration: BoxDecoration(gradient: page.backgroundGradient),
+        decoration: const BoxDecoration(color: AppColors.background),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
@@ -349,13 +334,6 @@ class _TopBar extends StatelessWidget {
                 color: AppColors.primary.withValues(alpha: 0.25),
                 width: 1,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 6,
-                  offset: const Offset(0, 1),
-                ),
-              ],
             ),
             child: Text(
               currentCode,
@@ -544,16 +522,9 @@ class _OrbitHero extends StatelessWidget {
           Container(
             width: size,
             height: size,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  ringColor.withValues(alpha: 0.34),
-                  ringColor.withValues(alpha: 0.10),
-                  Colors.transparent,
-                ],
-                stops: const [0.22, 0.62, 1],
-              ),
+              color: AppColors.primarySurface,
             ),
           ),
           _ring(size * 0.78, ringColor.withValues(alpha: 0.26)),
@@ -564,18 +535,8 @@ class _OrbitHero extends StatelessWidget {
             height: centerSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [Colors.white, Color(0xFFF4FDF8)],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.dark.withValues(alpha: 0.09),
-                  blurRadius: 20,
-                  offset: const Offset(0, 12),
-                ),
-              ],
+              color: AppColors.white,
+              border: Border.all(color: AppColors.border),
             ),
             child: Padding(
               padding: EdgeInsets.all(compact ? 24 : 28),
@@ -617,13 +578,6 @@ class _OrbitHero extends StatelessWidget {
           shape: BoxShape.circle,
           color: node.backgroundColor,
           border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.dark.withValues(alpha: 0.08),
-              blurRadius: 14,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: Padding(
           padding: EdgeInsets.all(node.size * 0.24),
@@ -678,19 +632,8 @@ class _FlowHero extends StatelessWidget {
       padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFEDFFF6), Colors.white],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(color: const Color(0xFFC8F2DD)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.dark.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        color: AppColors.white,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -698,21 +641,21 @@ class _FlowHero extends StatelessWidget {
             label: queuedText,
             detail: queuedDetail,
             icon: LucideIcons.package,
-            color: const Color(0xFF2A9E64),
+            color: AppColors.primary,
           ),
           const _FlowConnector(),
           _FlowStep(
             label: assignedText,
             detail: assignedDetail,
             icon: icon,
-            color: const Color(0xFF039D55),
+            color: AppColors.primary,
           ),
           const _FlowConnector(),
           _FlowStep(
             label: completedText,
             detail: completedDetail,
             icon: LucideIcons.checkCircle,
-            color: const Color(0xFF19844D),
+            color: AppColors.primaryDark,
           ),
         ],
       ),
@@ -811,19 +754,8 @@ class _InsightsHero extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
-          colors: [Colors.white, Color(0xFFF2F7FF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(color: const Color(0xFFD5E4FF)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.dark.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        color: AppColors.white,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -834,9 +766,9 @@ class _InsightsHero extends StatelessWidget {
                 height: 36,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0xFFDDF5EB),
+                  color: AppColors.primarySurface,
                 ),
-                child: Icon(icon, color: Color(0xFF039D55), size: 18),
+                child: Icon(icon, color: AppColors.primary, size: 18),
               ),
               const SizedBox(width: 10),
               Text(
@@ -856,15 +788,15 @@ class _InsightsHero extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: const [
-                _InsightBar(height: 0.42, color: Color(0xFFB8ECCD)),
+                _InsightBar(height: 0.42, color: AppColors.primarySurface),
                 SizedBox(width: 8),
-                _InsightBar(height: 0.68, color: Color(0xFF90DDB0)),
+                _InsightBar(height: 0.68, color: AppColors.primaryLight),
                 SizedBox(width: 8),
-                _InsightBar(height: 0.90, color: Color(0xFF3BBB79)),
+                _InsightBar(height: 0.90, color: AppColors.primary),
                 SizedBox(width: 8),
-                _InsightBar(height: 0.64, color: Color(0xFF90DDB0)),
+                _InsightBar(height: 0.64, color: AppColors.primaryLight),
                 SizedBox(width: 8),
-                _InsightBar(height: 0.78, color: Color(0xFF60CC95)),
+                _InsightBar(height: 0.78, color: AppColors.secondary),
               ],
             ),
           ),
@@ -923,13 +855,13 @@ class _InsightPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFDDF5EB),
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
         style: AppTextStyles.labelMedium.copyWith(
-          color: const Color(0xFF027A42),
+          color: AppColors.primaryDark,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -948,7 +880,7 @@ class _StatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2FBF6),
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -978,7 +910,6 @@ class _ProOnboardingPageData {
     required this.subtitleKey,
     required this.centerIcon,
     required this.ctaColor,
-    required this.backgroundGradient,
     this.centerAssetPath,
     this.ringColor,
     this.nodes,
@@ -989,7 +920,6 @@ class _ProOnboardingPageData {
   final String subtitleKey;
   final IconData centerIcon;
   final Color ctaColor;
-  final LinearGradient backgroundGradient;
   final String? centerAssetPath;
   final Color? ringColor;
   final List<_OrbitNodeData>? nodes;

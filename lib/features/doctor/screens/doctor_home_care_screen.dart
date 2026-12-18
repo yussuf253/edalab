@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -198,6 +197,11 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
         title: Text(l10n.t('doctor.home_care_title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -219,17 +223,9 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF0B7F66),
-                      AppColors.homeServices,
-                      Color(0xFF5AC29A),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: AppSpacing.shadowSm,
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Row(
                   children: [
@@ -240,7 +236,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                           Text(
                             l10n.t('doctor.home_care_banner_title'),
                             style: AppTextStyles.h3.copyWith(
-                              color: AppColors.white,
+                              color: AppColors.dark,
                               fontWeight: FontWeight.w800,
                               height: 1.2,
                             ),
@@ -249,7 +245,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                           Text(
                             l10n.t('doctor.home_care_banner_subtitle'),
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.86),
+                              color: AppColors.grey,
                               height: 1.35,
                             ),
                           ),
@@ -260,8 +256,8 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(12),
+                              color: AppColors.primarySurface,
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               l10n.t(
@@ -269,7 +265,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                                 params: {'count': _providers.length.toString()},
                               ),
                               style: AppTextStyles.labelMedium.copyWith(
-                                color: AppColors.homeServices,
+                                color: AppColors.primary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -282,12 +278,12 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: AppColors.primarySurface,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
                         LucideIcons.heartPulse,
-                        color: AppColors.white,
+                        color: AppColors.primary,
                         size: 30,
                       ),
                     ),
@@ -428,7 +424,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                         width: 70,
                         height: 70,
                         decoration: BoxDecoration(
-                          color: AppColors.doctorBg,
+                          color: AppColors.primarySurface,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Icon(
@@ -468,7 +464,6 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: AppColors.border),
-                    boxShadow: AppSpacing.shadowSm,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,7 +474,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                             width: 62,
                             height: 62,
                             decoration: BoxDecoration(
-                              color: AppColors.doctorBg,
+                              color: AppColors.primarySurface,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child:

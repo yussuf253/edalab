@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/ride_model.dart';
@@ -118,6 +117,11 @@ class _RideBookingSummaryScreenState extends State<RideBookingSummaryScreen> {
         title: Text(l10n.t('ride_summary.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -384,7 +388,11 @@ class _RideBookingSummaryScreenState extends State<RideBookingSummaryScreen> {
           ),
         ),
       );
-      context.go('/ride/tracking/${ride['id']}', extra: ride);
+      // Show nearby driver offers first; accepting one opens live tracking.
+      context.go(
+        '/ride/available-driver',
+        extra: {'rideId': ride['id'], 'ride': ride},
+      );
     } catch (e) {
       AnalyticsService.instance.track(
         AnalyticsEvents.checkoutValidationFailed,
@@ -417,9 +425,8 @@ class _SummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: child,
     );

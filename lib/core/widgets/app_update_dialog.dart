@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:edalab/core/providers/app_version_provider.dart';
 import 'package:edalab/core/utils/app_store_util.dart';
 import 'package:edalab/core/constants/app_colors.dart';
-import 'package:edalab/core/constants/app_spacing.dart';
 import 'package:edalab/core/constants/app_text_styles.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -67,8 +66,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog>
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: AppSpacing.shadowSm,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -81,20 +80,12 @@ class _AppUpdateDialogState extends State<AppUpdateDialog>
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [
-                              Color(0xFF0E8E68),
-                              AppColors.homeServices,
-                              Color(0xFF57C49A),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: AppColors.primarySurface,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Icon(
                           LucideIcons.refreshCw,
-                          color: AppColors.white,
+                          color: AppColors.primary,
                           size: 24,
                         ),
                       ),

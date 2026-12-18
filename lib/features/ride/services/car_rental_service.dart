@@ -47,14 +47,10 @@ class CarRentalCar {
       unit: data['unit']?.toString() ?? 'per day',
       badge: data['badge']?.toString(),
       imageUrl: data['imageUrl']?.toString(),
-      imageUrls: (data['imageUrls'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
-      features: (data['features'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          [],
+      imageUrls:
+          (data['imageUrls'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      features:
+          (data['features'] as List?)?.map((e) => e.toString()).toList() ?? [],
       seats: (data['seats'] as num?)?.toInt() ?? 5,
       transmission: data['transmission']?.toString() ?? 'Automatic',
       fuelType: data['fuelType']?.toString() ?? 'Petrol',
@@ -63,7 +59,6 @@ class CarRentalCar {
       available: data['available'] as bool? ?? true,
     );
   }
-
 }
 
 class CarRentalBooking {
@@ -112,9 +107,11 @@ class CarRentalBooking {
       carId: data['carId']?.toString() ?? '',
       carName: data['carName']?.toString() ?? '',
       carType: data['carType']?.toString() ?? '',
-      startDate: DateTime.tryParse(data['startDate']?.toString() ?? '') ??
+      startDate:
+          DateTime.tryParse(data['startDate']?.toString() ?? '') ??
           DateTime.now(),
-      endDate: DateTime.tryParse(data['endDate']?.toString() ?? '') ??
+      endDate:
+          DateTime.tryParse(data['endDate']?.toString() ?? '') ??
           DateTime.now().add(const Duration(days: 1)),
       totalDays: (data['totalDays'] as num?)?.toInt() ?? 1,
       pricePerDay: (data['pricePerDay'] as num?)?.toDouble() ?? 0,
@@ -126,7 +123,8 @@ class CarRentalBooking {
       dropoffLocation: data['dropoffLocation']?.toString(),
       notes: data['notes']?.toString(),
       createdAt:
-          DateTime.tryParse(data['createdAt']?.toString() ?? '') ?? DateTime.now(),
+          DateTime.tryParse(data['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
     );
   }
 }
@@ -139,8 +137,10 @@ class CarRentalService {
       final data = response as Map<String, dynamic>?;
       final carList = data?['cars'] as List? ?? [];
       final cars = carList
-          .map((item) =>
-              CarRentalCar.fromApi(Map<String, dynamic>.from(item as Map)))
+          .map(
+            (item) =>
+                CarRentalCar.fromApi(Map<String, dynamic>.from(item as Map)),
+          )
           .toList();
       return cars;
     } catch (_) {
@@ -175,12 +175,13 @@ class CarRentalService {
   }
 
   static Future<List<CarRentalBooking>> fetchUserBookings(String userId) async {
-    final response =
-        await ApiClient.get('/car-rentals/bookings/user/$userId');
+    final response = await ApiClient.get('/car-rentals/bookings/user/$userId');
     final list = response as List? ?? [];
     return list
-        .map((item) =>
-            CarRentalBooking.fromApi(Map<String, dynamic>.from(item as Map)))
+        .map(
+          (item) =>
+              CarRentalBooking.fromApi(Map<String, dynamic>.from(item as Map)),
+        )
         .toList();
   }
 }

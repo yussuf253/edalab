@@ -416,9 +416,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   ),
                   decoration: const BoxDecoration(
                     color: AppColors.white,
-                    border: Border(
-                      top: BorderSide(color: AppColors.border),
-                    ),
+                    border: Border(top: BorderSide(color: AppColors.border)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,

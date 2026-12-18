@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -341,8 +340,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(16),
-                      boxShadow: AppSpacing.shadowSm,
-                    ),
+                                          ),
                     child: Row(
                       children: [
                         Container(
@@ -397,8 +395,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           decoration: BoxDecoration(
                             color: isMine ? AppColors.primary : AppColors.white,
                             borderRadius: BorderRadius.circular(18),
-                            boxShadow: isMine ? null : AppSpacing.shadowSm,
-                          ),
+                                                      ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -449,14 +446,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 18,
-                        offset: const Offset(0, -4),
-                      ),
-                    ],
-                  ),
+                                      ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [

@@ -830,9 +830,13 @@ class _ParcelScreenState extends State<ParcelScreen> {
         ? Map<String, dynamic>.from(parcel['courier'] as Map)
         : null;
     final progress = _statusProgress(status);
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      color: AppColors.white,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(

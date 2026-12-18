@@ -200,7 +200,6 @@ class _DoctorProfessionalsScreenState extends State<DoctorProfessionalsScreen> {
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: AppColors.border),
-                      boxShadow: AppSpacing.shadowSm,
                     ),
                     child: Row(
                       children: [
@@ -208,7 +207,7 @@ class _DoctorProfessionalsScreenState extends State<DoctorProfessionalsScreen> {
                           width: 72,
                           height: 72,
                           decoration: BoxDecoration(
-                            color: AppColors.doctorBg,
+                            color: AppColors.primarySurface,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child:
@@ -372,7 +371,7 @@ class _ProfessionalsEmptyState extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: AppColors.doctorBg,
+              color: AppColors.primarySurface,
               borderRadius: BorderRadius.circular(24),
             ),
             child: const Icon(

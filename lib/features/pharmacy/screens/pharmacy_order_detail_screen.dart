@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
@@ -267,7 +266,7 @@ class _PharmacyOrderDetailScreenState extends State<PharmacyOrderDetailScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFFAF4),
+                        color: AppColors.primarySurface,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: AppColors.pharmacy.withValues(alpha: 0.18),
@@ -439,7 +438,7 @@ class _PharmacyHero extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.pharmacyBg,
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
       ),
@@ -737,10 +736,7 @@ class _MedicineLine extends StatelessWidget {
               color: AppColors.white,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
-              LucideIcons.pill,
-              color: AppColors.pharmacy,
-            ),
+            child: const Icon(LucideIcons.pill, color: AppColors.pharmacy),
           ),
           const SizedBox(width: 12),
           Expanded(

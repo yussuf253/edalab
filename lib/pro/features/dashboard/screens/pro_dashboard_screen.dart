@@ -177,14 +177,7 @@ class _ProDashboardScreenState extends State<ProDashboardScreen> {
       body: IndexedStack(index: _currentIndex, children: screens),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.dark.withValues(alpha: 0.05),
-              blurRadius: 20,
-              offset: const Offset(0, -5),
-            ),
-          ],
-        ),
+                  ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: (index) {

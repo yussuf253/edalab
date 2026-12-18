@@ -102,6 +102,11 @@ class _GroceryDetailScreenState extends State<GroceryDetailScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
         title: Text(l10n.t('grocery_detail.title')),
@@ -155,7 +160,7 @@ class _GroceryDetailScreenState extends State<GroceryDetailScreen> {
                   Container(
                     height: 300,
                     width: double.infinity,
-                    color: AppColors.groceryBg,
+                    color: AppColors.primarySurface,
                     child: Center(
                       child: Container(
                         width: 160,
@@ -189,7 +194,7 @@ class _GroceryDetailScreenState extends State<GroceryDetailScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.groceryBg,
+                                color: AppColors.primarySurface,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(

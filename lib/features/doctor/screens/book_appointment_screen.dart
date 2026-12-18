@@ -149,6 +149,11 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
         ),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -182,7 +187,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: AppColors.doctorBg,
+                        color: AppColors.primarySurface,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
@@ -274,7 +279,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.doctorBg,
+                  color: AppColors.primarySurface,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -505,7 +510,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.doctorBg,
+                  color: AppColors.primarySurface,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -845,7 +850,7 @@ class _ContactInfoRow extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: AppColors.doctorBg,
+            color: AppColors.primarySurface,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, size: 20, color: AppColors.doctor),

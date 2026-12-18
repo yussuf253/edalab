@@ -79,14 +79,7 @@ class _SwipeableButtonState extends State<SwipeableButton> {
                     decoration: BoxDecoration(
                       color: widget.baseColor,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: widget.baseColor.withValues(alpha: 0.4),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
+                                          ),
                     child: const Icon(
                       LucideIcons.chevronRight,
                       color: Colors.white,

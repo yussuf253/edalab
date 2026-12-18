@@ -123,6 +123,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         title: Text(l10n.t('profile_edit.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),

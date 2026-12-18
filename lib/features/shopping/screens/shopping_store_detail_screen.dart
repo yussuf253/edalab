@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -261,16 +260,7 @@ class _ShoppingStoreDetailScreenState extends State<ShoppingStoreDetailScreen> {
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.shopping.withValues(alpha: 0.45),
-                      AppColors.primary.withValues(alpha: 0.16),
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                ),
+                decoration: const BoxDecoration(color: AppColors.primarySurface),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -280,21 +270,6 @@ class _ShoppingStoreDetailScreenState extends State<ShoppingStoreDetailScreen> {
                           _store.imageUrl,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ),
-                    if (_store.imageUrl.trim().isNotEmpty)
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.black.withValues(alpha: 0.08),
-                                Colors.black.withValues(alpha: 0.24),
-                              ],
-                            ),
-                          ),
                         ),
                       ),
                     if (_store.imageUrl.trim().isEmpty) ...[
@@ -506,7 +481,6 @@ class _ShoppingStoreDetailScreenState extends State<ShoppingStoreDetailScreen> {
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: AppColors.border),
-                        boxShadow: AppSpacing.shadowSm,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

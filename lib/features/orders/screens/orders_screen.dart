@@ -1089,9 +1089,7 @@ class _ModuleFilterBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selected ? AppColors.primary : AppColors.white,
                 borderRadius: BorderRadius.circular(999),
-                border: selected
-                    ? null
-                    : Border.all(color: AppColors.border),
+                border: selected ? null : Border.all(color: AppColors.border),
               ),
               child: Text(
                 l10n.t(_label(module)),

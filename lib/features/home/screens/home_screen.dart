@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/widgets/app_shimmer.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
@@ -14,7 +13,6 @@ import '../../../core/models/models.dart';
 import '../../../core/config/zone_scope.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/providers.dart';
-import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/common_widgets.dart';
 import '../../../core/widgets/module_screen_app_bar.dart';
 import '../../../core/widgets/notification_bell.dart';
@@ -26,8 +24,6 @@ import '../../parcel/screens/parcel_screen.dart';
 import '../../pharmacy/screens/pharmacy_screen.dart';
 import '../../hotel/screens/hotel_screen.dart';
 import '../../home_services/screens/home_services_screen.dart';
-import '../../home_services/utils/home_service_category_image.dart';
-import '../../home_services/widgets/home_service_category_art.dart';
 import '../../laundry/screens/laundry_screen.dart';
 import '../../grocery/screens/grocery_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -55,9 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       unawaited(ApiClient.get(ZoneScope.appendZone('/catalog/doctors')));
       unawaited(
-        ApiClient.get(
-          ZoneScope.appendZone('/catalog/home-service-providers'),
-        ),
+        ApiClient.get(ZoneScope.appendZone('/catalog/home-service-providers')),
       );
       if (context.read<ModuleProvider>().isEnabled('shopping')) {
         final aliExpress = context.read<AliExpressProvider?>();
@@ -92,6 +86,9 @@ class _HomeScreenState extends State<HomeScreen> {
         moduleProvider.isEnabled('grocery') ||
         moduleProvider.isEnabled('pharmacy') ||
         moduleProvider.isEnabled('ride');
+    final offerBannerModules = _offerBannerModuleIds
+        .where(moduleProvider.isEnabled)
+        .toList();
 
     // ── Config-unknown guard ────────────────────────────────────────────
     // The enabled set is only trustworthy once a real configuration is known;
@@ -162,80 +159,81 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: false,
         child: CustomScrollView(
           slivers: [
-            // Header: greeting, location, notifications, search.
+            // Header: greeting, subtitle and avatar, like the mockup.
             SliverToBoxAdapter(
               child: Container(
-                color: AppColors.white,
-                padding: const EdgeInsets.fromLTRB(20, 10, 16, 16),
-                child: Column(
+                color: AppColors.background,
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        _HomeAvatar(user: user, size: 42),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  locationDisplay,
-                                  style: AppTextStyles.caption.copyWith(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.grey,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                displayName,
-                                style: AppTextStyles.h4.copyWith(
-                                  fontSize: 16.5,
-                                  letterSpacing: -0.3,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Hi, $displayName!',
+                            style: AppTextStyles.h3.copyWith(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        const NotificationBell(
-                          size: 40,
-                          backgroundColor: AppColors.white,
-                          iconColor: AppColors.dark,
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            'What service do you need today?',
+                            style: AppTextStyles.caption.copyWith(
+                              fontSize: 12.5,
+                              color: AppColors.grey,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    _HomeSearchPill(
-                      hint: l10n.t('common.search_services'),
-                      onTap: () => context.push('/search'),
-                    ),
+                    const SizedBox(width: 12),
+                    _HomeAvatar(user: user, size: 46),
                   ],
                 ),
               ),
             ),
 
-            // Promo banner — swipeable promotions, right under the header.
+            // Services Grid — light rounded module tiles, right under the header.
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-                child: const _PromoBanner(),
-              ),
-            ),
-
-            // Services Grid — module tiles under the banner.
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 34, 0, 0),
+                padding: const EdgeInsets.fromLTRB(0, 18, 0, 0),
                 child: _ServicesGrid(enabledModules: enabledModuleIds),
               ),
             ),
+
+            // Quick actions strip under the module tiles.
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(0, 16, 0, 0),
+                child: _HomeQuickActions(),
+              ),
+            ),
+
+            // Top Offers — swipeable module banners, one per enabled module.
+            if (offerBannerModules.isNotEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SectionHeader(title: 'Top Offers'),
+                      const SizedBox(height: 12),
+                      _TopOffersCarousel(moduleIds: offerBannerModules),
+                      const SizedBox(height: 10),
+                      const _HomeOfferDots(),
+                    ],
+                  ),
+                ),
+              ),
 
             //Special Offers
             if (hasEnabledOfferModules)
@@ -389,50 +387,26 @@ class _HomeScreenState extends State<HomeScreen> {
         child: AppShimmer(
           child: CustomScrollView(
             slivers: [
-              // Header block — avatar · greeting · bell · search pill.
+              // Header block — greeting · subtitle · avatar.
               SliverToBoxAdapter(
                 child: Container(
-                  color: AppColors.white,
-                  padding: const EdgeInsets.fromLTRB(20, 10, 16, 16),
-                  child: Column(
-                    children: const [
-                      Row(
-                        children: [
-                          ShimmerCircle(size: 42),
-                          SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ShimmerBlock(width: 120, height: 11, radius: 6),
-                                SizedBox(height: 7),
-                                ShimmerBlock(width: 150, height: 15, radius: 6),
-                              ],
-                            ),
-                          ),
-                          SizedBox(width: 8),
-                          ShimmerBlock(width: 40, height: 40, radius: 20),
-                        ],
+                  color: AppColors.background,
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+                  child: const Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ShimmerBlock(width: 150, height: 17, radius: 7),
+                            SizedBox(height: 7),
+                            ShimmerBlock(width: 190, height: 11, radius: 6),
+                          ],
+                        ),
                       ),
-                      SizedBox(height: 14),
-                      ShimmerBlock(
-                        width: double.infinity,
-                        height: 50,
-                        radius: 14,
-                      ),
+                      SizedBox(width: 12),
+                      ShimmerCircle(size: 46),
                     ],
-                  ),
-                ),
-              ),
-
-              // Promo banner — 132 tall, radius 16.
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-                  child: const ShimmerBlock(
-                    width: double.infinity,
-                    height: 132,
-                    radius: 16,
                   ),
                 ),
               ),
@@ -444,6 +418,47 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: _ServicesGridShimmer(count: serviceCount),
                 ),
               ),
+
+              // Quick actions strip.
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: ShimmerBlock(
+                    width: double.infinity,
+                    height: 58,
+                    radius: 12,
+                  ),
+                ),
+              ),
+
+              // Top Offers — heading plus the 140 tall mint banner.
+              if (!configKnown ||
+                  enabledModuleIds.contains('grocery') ||
+                  enabledModuleIds.contains('food') ||
+                  enabledModuleIds.contains('pharmacy'))
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 24, 0, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _shimmerSectionHeader(
+                          titleWidth: 96,
+                          height: sectionHeaderHeight,
+                        ),
+                        const SizedBox(height: 12),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20),
+                          child: ShimmerBlock(
+                            width: double.infinity,
+                            height: 124,
+                            radius: 18,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
 
               // Special offers (grocery / pharmacy / ride).
               if (!configKnown || hasEnabledOfferModules)
@@ -457,7 +472,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           height: sectionHeaderHeight,
                         ),
                         const SizedBox(height: 12),
-                        _shimmerCardRow(height: 88, cardWidth: 280),
+                        _shimmerCardRow(height: 92, cardWidth: 280),
                       ],
                     ),
                   ),
@@ -611,54 +626,289 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Home promo banner (single image, art ships with its own copy).
-///
-/// Each city has its own artwork: the banner follows the matched service zone,
-/// and falls back to the *nearest* known zone when the device sits in a city
-/// that hasn't launched yet (Djibouti City is still upcoming, but its customers
-/// must still see Djibouti's banner). So Djibouti and Ali Sabieh customers
-/// never see each other's launch banner. A zone with no artwork of its own, or
-/// a position that hasn't resolved yet, keeps the Ali Sabieh launch banner.
-class _PromoBanner extends StatelessWidget {
-  const _PromoBanner();
+/// Top Offers banner: soft mint card with a module badge, a short headline,
+/// an "Order Now" link and the module artwork on the right side.
+/// Swipeable Top Offers banners. Each card is narrower than the screen so the
+/// next module peeks in from the right.
+class _TopOffersCarousel extends StatelessWidget {
+  const _TopOffersCarousel({required this.moduleIds});
 
-  static String bannerAssetForZone(String? zoneKey) {
-    switch (zoneKey) {
-      case 'djibouti_ville':
-      case 'djibouti':
-        return 'assets/images/banners/banner-djibouti.png';
-      case 'ali_sabieh':
+  final List<String> moduleIds;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 124,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cardWidth = (constraints.maxWidth * 0.82).clamp(220.0, 340.0);
+          return ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: moduleIds.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (context, index) => SizedBox(
+              width: cardWidth,
+              child: _TopOffersBanner(moduleId: moduleIds[index]),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TopOffersBanner extends StatelessWidget {
+  const _TopOffersBanner({required this.moduleId});
+
+  final String moduleId;
+
+  String get _badge {
+    switch (moduleId) {
+      case 'food':
+        return 'Food';
+      case 'pharmacy':
+        return 'Pharmacy';
+      case 'ride':
+        return 'Ride';
+      case 'parcel':
+        return 'Parcel';
+      case 'doctor':
+        return 'Doctor';
+      case 'home-services':
+        return 'Home Services';
+      case 'hotel':
+        return 'Hotel';
+      case 'laundry':
+        return 'Laundry';
+      case 'shopping':
+        return 'Shopping';
+      case 'grocery':
       default:
-        return 'assets/images/banners/banner-alisabieh.png';
+        return 'Grocery';
+    }
+  }
+
+  String get _title {
+    switch (moduleId) {
+      case 'food':
+        return 'Your favourite meals, faster';
+      case 'pharmacy':
+        return 'Medicines at your doorstep';
+      case 'ride':
+        return 'Book a ride in seconds';
+      case 'parcel':
+        return 'Send parcels across the city';
+      case 'doctor':
+        return 'Doctors and care at home';
+      case 'home-services':
+        return 'Trusted pros for your home';
+      case 'hotel':
+        return 'Find a place to stay';
+      case 'laundry':
+        return 'Wash, fold and deliver';
+      case 'shopping':
+        return 'Trending finds worldwide';
+      case 'grocery':
+      default:
+        return 'Groceries at your doorstep';
+    }
+  }
+
+  String get _route {
+    switch (moduleId) {
+      case 'food':
+        return '/food';
+      case 'pharmacy':
+        return '/pharmacy';
+      case 'ride':
+        return '/ride';
+      case 'parcel':
+        return '/parcel';
+      case 'doctor':
+        return '/doctor';
+      case 'home-services':
+        return '/home-services';
+      case 'hotel':
+        return '/hotel';
+      case 'laundry':
+        return '/laundry';
+      case 'shopping':
+        return '/shopping';
+      case 'grocery':
+      default:
+        return '/grocery';
+    }
+  }
+
+  String? get _asset {
+    switch (moduleId) {
+      case 'food':
+        return 'assets/images/headers/header_food.png';
+      case 'pharmacy':
+        return 'assets/images/headers/header_medicine.png';
+      case 'ride':
+        return 'assets/images/headers/header_cab.png';
+      case 'parcel':
+        return 'assets/images/headers/header_package.png';
+      case 'doctor':
+        return 'assets/images/headers/header_painreleaf.png';
+      case 'home-services':
+        return 'assets/images/headers/header_handyman.png';
+      case 'shopping':
+        return 'assets/images/headers/header_ecommerce.png';
+      case 'grocery':
+        return 'assets/images/headers/header_grocery.png';
+      case 'hotel':
+      case 'laundry':
+      default:
+        return null;
+    }
+  }
+
+  IconData get _icon {
+    switch (moduleId) {
+      case 'food':
+        return LucideIcons.utensilsCrossed;
+      case 'pharmacy':
+        return LucideIcons.pill;
+      case 'ride':
+        return LucideIcons.car;
+      case 'parcel':
+        return LucideIcons.package;
+      case 'doctor':
+        return LucideIcons.stethoscope;
+      case 'home-services':
+        return LucideIcons.wrench;
+      case 'hotel':
+        return LucideIcons.hotel;
+      case 'laundry':
+        return LucideIcons.washingMachine;
+      case 'shopping':
+        return LucideIcons.shoppingBag;
+      case 'grocery':
+      default:
+        return LucideIcons.shoppingBasket;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Rebuild when the matched zone changes so the artwork follows the city.
-    final cityProvider = context.watch<CityAvailabilityProvider>();
-    // Matched (live) zone first, then the closest known one: an upcoming city
-    // has no matched zone, but its residents still belong to that banner.
-    final zoneKey =
-        cityProvider.matchedZone?.id ??
-        cityProvider.nearestZone?.id ??
-        ZoneScope.currentZoneKey;
-    final bannerAsset = bannerAssetForZone(zoneKey);
-    return Container(
-      height: 132,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.secondary.withValues(alpha: 0.18),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-        image: DecorationImage(
-          image: AssetImage(bannerAsset),
-          fit: BoxFit.cover,
-          alignment: Alignment.center,
+    final l10n = context.l10n;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push(_route),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: AppColors.primarySurface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(_icon, color: AppColors.white, size: 12),
+                          const SizedBox(width: 5),
+                          Text(
+                            _badge,
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 10.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: Text(
+                        _title,
+                        style: AppTextStyles.h4.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                          letterSpacing: -0.4,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.t('laundry.order_now'),
+                          style: AppTextStyles.labelMedium.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          LucideIcons.arrowRight,
+                          color: AppColors.primary,
+                          size: 15,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 8, 10, 8),
+              child: SizedBox(
+                width: 104,
+                child: _asset != null
+                    ? Image.asset(
+                        _asset!,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.centerRight,
+                        errorBuilder: (_, _, _) => Center(
+                          child: Icon(
+                            _icon,
+                            color: AppColors.primary,
+                            size: 38,
+                          ),
+                        ),
+                      )
+                    : Center(
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: const BoxDecoration(
+                            color: AppColors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            _icon,
+                            color: AppColors.primary,
+                            size: 32,
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -677,98 +927,82 @@ class _ServicesGrid extends StatelessWidget {
     final services = [
       _ServiceItem(
         key: 'food',
-        assetPath: 'assets/icons/food.png',
-        imagePath: 'assets/images/modules/catg_food.png',
+        assetPath: 'assets/icons/3d/food.png',
         title: l10n.t('home.food'),
         color: AppColors.food,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/food',
       ),
       _ServiceItem(
         key: 'shopping',
-        assetPath: 'assets/icons/shopping.png',
-        imagePath: 'assets/images/modules/catg_ecommerce.png',
+        assetPath: 'assets/icons/3d/shopping.png',
         title: l10n.t('home.shopping'),
         color: AppColors.shopping,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/shopping',
       ),
       _ServiceItem(
         key: 'doctor',
-        assetPath: 'assets/icons/doctor.png',
-        // The doctor category artwork used by the doctor screen, drawn through
-        // the same art widget so the figure is scaled into the tile instead of
-        // being cropped out of its wide canvas.
-        imagePath: 'assets/images/doctor/main_category/doc.png',
-        imageArt: _ServiceImageArt(
-          sourceAspectRatio: 340 / 220,
-          contentWidthFraction: 0.27,
-          contentHeightFraction: 0.84,
-        ),
+        assetPath: 'assets/icons/3d/doctor.png',
         title: l10n.t('home.doctor'),
         color: AppColors.doctor,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/doctor',
       ),
       _ServiceItem(
         key: 'hotel',
-        assetPath: 'assets/icons/hotel.png',
+        assetPath: 'assets/icons/3d/hotel.png',
         title: l10n.t('home.hotel'),
         color: AppColors.hotel,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/hotel',
       ),
       _ServiceItem(
         key: 'ride',
-        assetPath: 'assets/icons/car.png',
-        imagePath: 'assets/images/modules/catg_cab.png',
+        assetPath: 'assets/icons/3d/ride.png',
         title: l10n.t('home.ride'),
         color: AppColors.ride,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/ride',
       ),
       _ServiceItem(
         key: 'parcel',
-        assetPath: 'assets/icons/package.png',
-        imagePath: 'assets/images/modules/catg_parcel.png',
+        assetPath: 'assets/icons/3d/parcel.png',
         title: l10n.t('home.parcel'),
         color: AppColors.shopping,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/parcel',
       ),
       _ServiceItem(
         key: 'pharmacy',
-        assetPath: 'assets/icons/pharmacy.png',
-        imagePath: 'assets/images/modules/catg_medicine.png',
+        assetPath: 'assets/icons/3d/pharmacy.png',
         title: l10n.t('home.pharmacy'),
         color: AppColors.pharmacy,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/pharmacy',
       ),
       _ServiceItem(
         key: 'home-services',
-        assetPath: 'assets/icons/repair-service.png',
-        imagePath: 'assets/images/modules/catg_hanydman.png',
+        assetPath: 'assets/icons/3d/home_services.png',
         title: l10n.t('home.home_services'),
         color: AppColors.homeServices,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/home-services',
       ),
       _ServiceItem(
         key: 'laundry',
-        assetPath: 'assets/icons/laundry.png',
+        assetPath: 'assets/icons/3d/laundry.png',
         title: l10n.t('home.laundry'),
         color: AppColors.laundry,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/laundry',
       ),
       _ServiceItem(
         key: 'grocery',
-        assetPath: 'assets/icons/grocery.png',
-        imagePath: 'assets/images/modules/catg_grocery.png',
+        assetPath: 'assets/icons/3d/grocery.png',
         title: l10n.t('home.grocery'),
         color: AppColors.grocery,
-        bgColor: AppColors.tile,
+        bgColor: AppColors.primarySurface,
         route: '/grocery',
       ),
     ].where((service) => enabledModules.contains(service.key)).toList();
@@ -819,6 +1053,14 @@ class _ServicesGrid extends StatelessWidget {
     }
 
     // ── 4+ modules: 4-column icon-tile grid ──────────────────────────────────
+    // More than seven modules: show the first seven and a More tile in the
+    // 8th slot that opens a bottom sheet with the remaining modules grouped
+    // by service type.
+    final hasMore = services.length > 7;
+    final visibleServices = hasMore ? services.sublist(0, 7) : services;
+    final hiddenServices = hasMore
+        ? services.sublist(7)
+        : const <_ServiceItem>[];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GridView.builder(
@@ -830,12 +1072,181 @@ class _ServicesGrid extends StatelessWidget {
           crossAxisSpacing: 10,
           childAspectRatio: serviceGridAspectRatio,
         ),
-        itemCount: services.length,
-        itemBuilder: (context, index) => _ServiceTile(service: services[index]),
+        itemCount: visibleServices.length + (hasMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == visibleServices.length) {
+            return _MoreTile(
+              onTap: () => _showMoreModules(context, hiddenServices),
+            );
+          }
+          return _ServiceTile(service: visibleServices[index]);
+        },
       ),
     );
   }
 }
+
+/// Opens the bottom sheet that lists the modules hidden behind the More tile.
+void _showMoreModules(
+  BuildContext context,
+  List<_ServiceItem> hiddenServices,
+) {
+  final l10n = context.l10n;
+  const groupDefs = <(String, List<String>)>[
+    ('home.more_group_go', ['ride', 'parcel']),
+    ('home.more_group_get', ['food', 'grocery', 'shopping', 'pharmacy']),
+    ('home.more_group_stay', ['hotel']),
+    ('home.more_group_extra', ['doctor', 'home-services', 'laundry']),
+  ];
+  final groups = <_MoreGroup>[];
+  for (final (titleKey, keys) in groupDefs) {
+    final items = hiddenServices
+        .where((service) => keys.contains(service.key))
+        .toList();
+    if (items.isNotEmpty) {
+      groups.add(_MoreGroup(title: l10n.t(titleKey), services: items));
+    }
+  }
+
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (sheetContext) => Container(
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              for (var i = 0; i < groups.length; i++) ...[
+                if (i > 0) const SizedBox(height: 22),
+                Text(
+                  groups[i].title,
+                  style: AppTextStyles.labelLarge.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.dark,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: _servicesGridAspectRatio(sheetContext),
+                  ),
+                  itemCount: groups[i].services.length,
+                  itemBuilder: (tileContext, index) {
+                    final service = groups[i].services[index];
+                    return _ServiceTile(
+                      service: service,
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        context.push(service.route);
+                      },
+                    );
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _MoreGroup {
+  const _MoreGroup({required this.title, required this.services});
+
+  final String title;
+  final List<_ServiceItem> services;
+}
+
+/// More tile: same shape as a module tile, opens the rest of the modules.
+class _MoreTile extends StatelessWidget {
+  const _MoreTile({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.primarySurface,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Center(
+                child: Image.asset(
+                  'assets/icons/3d/more.png',
+                  width: 38,
+                  height: 38,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              context.l10n.t('home.more'),
+              style: AppTextStyles.labelMedium.copyWith(
+                color: AppColors.dark,
+                fontWeight: FontWeight.w700,
+                fontSize: 11.5,
+                height: 1.15,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Module ids shown as swipeable Top Offers banners, in priority order.
+const _offerBannerModuleIds = <String>[
+  'grocery',
+  'food',
+  'pharmacy',
+  'ride',
+  'doctor',
+  'home-services',
+  'hotel',
+  'laundry',
+  'shopping',
+  'parcel',
+];
 
 /// Module ids the home services grid knows how to render — keeps the
 /// skeleton's tile count in step with the loaded grid.
@@ -995,7 +1406,7 @@ class _ServicesGridShimmer extends StatelessWidget {
           crossAxisSpacing: 10,
           childAspectRatio: _servicesGridAspectRatio(context),
         ),
-        itemCount: count,
+        itemCount: count > 7 ? 8 : count,
         itemBuilder: (context, index) => const _GridServiceTileShimmer(),
       ),
     );
@@ -1023,115 +1434,63 @@ class _GridServiceTileShimmer extends StatelessWidget {
   }
 }
 
-/// One module slot: artwork tile with the module name inside the box, near
-/// the bottom edge.
+/// One module slot: a light rounded tile with the module icon centred above
+/// its label, like the reference home screen.
 ///
 /// Used by the 4-column grid and by the narrow columns of the 3-module row, so
 /// every layout draws the same tile at the same proportions.
 class _ServiceTile extends StatelessWidget {
-  const _ServiceTile({required this.service});
+  const _ServiceTile({required this.service, this.onTap});
 
   final _ServiceItem service;
+  final VoidCallback? onTap;
 
-  static const double _radius = 18;
+  static const double _radius = 16;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => context.push(service.route),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final height = constraints.hasBoundedHeight
-              ? constraints.maxHeight
-              : constraints.maxWidth / 0.82;
-          final imagePath = service.imagePath;
-          final imageArt = service.imageArt;
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(_radius),
-            child: SizedBox(
-              height: height,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (imagePath == null)
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: service.bgColor,
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
-                        child: Image.asset(
-                          service.assetPath,
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) => Icon(
-                            LucideIcons.layoutGrid,
-                            color: service.color,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    )
-                  else if (imageArt != null)
-                    // Fill the whole tile with the artwork plate so the label
-                    // sits on the image like the other module tiles; the art
-                    // box keeps bottom room so the figure stays above it.
-                    ColoredBox(
-                      color: homeServiceCategoryPlateColor,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 22),
-                        child: HomeServiceCategoryArt(
-                          imagePath: imagePath,
-                          fallbackIcon: LucideIcons.layoutGrid,
-                          fallbackColor: service.color,
-                          sourceAspectRatio: imageArt.sourceAspectRatio,
-                          contentWidthFraction: imageArt.contentWidthFraction,
-                          contentHeightFraction: imageArt.contentHeightFraction,
-                          alignment: Alignment.centerRight,
-                          // The doctor art has a 23/340 empty margin on its
-                          // right edge; skip it so the figure is flush right.
-                          rightInsetFraction: 23 / 340,
-                        ),
-                      ),
-                    )
-                  else
-                    Image.asset(
-                      imagePath,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.topCenter,
-                      errorBuilder: (context, error, stackTrace) =>
-                          ColoredBox(
-                            color: service.bgColor,
-                            child: Icon(
-                              LucideIcons.layoutGrid,
-                              color: service.color,
-                              size: 22,
-                            ),
-                          ),
-                    ),
-                  Positioned(
-                    left: 4,
-                    right: 4,
-                    bottom: 7,
-                    child: Text(
-                      service.title,
-                      style: AppTextStyles.labelMedium.copyWith(
-                        color: AppColors.dark,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 11,
-                        height: 1.15,
-                      ),
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+      onTap: onTap ?? () => context.push(service.route),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.primarySurface,
+          borderRadius: BorderRadius.circular(_radius),
+        ),
+        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Center(
+                child: Image.asset(
+                  service.assetPath,
+                  width: 38,
+                  height: 38,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    LucideIcons.layoutGrid,
+                    color: service.color,
+                    size: 24,
                   ),
-                ],
+                ),
               ),
             ),
-          );
-        },
+            const SizedBox(height: 6),
+            Text(
+              service.title,
+              style: AppTextStyles.labelMedium.copyWith(
+                color: AppColors.dark,
+                fontWeight: FontWeight.w700,
+                fontSize: 11.5,
+                height: 1.15,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1152,61 +1511,24 @@ class _ServiceImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imagePath = service.imagePath;
-    final imageArt = service.imageArt;
-    if (imageArt != null) {
-      // Artwork that needs framing (wide canvas, figure on one edge) goes
-      // through the shared category-art widget, which centres and scales the
-      // figure inside the square.
-      return SizedBox(
-        width: size,
-        height: size,
-        child: HomeServiceCategoryArt(
-          imagePath: imagePath,
-          borderRadius: BorderRadius.circular(radius),
-          fallbackIcon: LucideIcons.layoutGrid,
-          fallbackColor: service.color,
-          sourceAspectRatio: imageArt.sourceAspectRatio,
-          contentWidthFraction: imageArt.contentWidthFraction,
-          contentHeightFraction: imageArt.contentHeightFraction,
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: service.bgColor,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(size * 0.16),
+        child: Image.asset(
+          service.assetPath,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) => Icon(
+            LucideIcons.layoutGrid,
+            color: service.color,
+            size: size * 0.4,
+          ),
         ),
-      );
-    }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: imagePath == null ? service.bgColor : null,
-          borderRadius: BorderRadius.circular(radius),
-          border: imagePath == null
-              ? Border.all(color: AppColors.border)
-              : null,
-        ),
-        child: imagePath != null
-            ? Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
-                errorBuilder: (context, error, stackTrace) => Icon(
-                  LucideIcons.layoutGrid,
-                  color: service.color,
-                  size: size * 0.4,
-                ),
-              )
-            : Padding(
-                padding: EdgeInsets.all(size * 0.26),
-                child: Image.asset(
-                  service.assetPath,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => Icon(
-                    LucideIcons.layoutGrid,
-                    color: service.color,
-                    size: size * 0.4,
-                  ),
-                ),
-              ),
       ),
     );
   }
@@ -1256,26 +1578,9 @@ class _WideServiceCard extends StatelessWidget {
   }
 }
 
-/// Framing for module artwork whose figure sits inside a wider canvas.
-class _ServiceImageArt {
-  const _ServiceImageArt({
-    required this.sourceAspectRatio,
-    required this.contentWidthFraction,
-    required this.contentHeightFraction,
-  });
-
-  final double sourceAspectRatio;
-  final double contentWidthFraction;
-  final double contentHeightFraction;
-}
-
 class _ServiceItem {
   final String key;
   final String assetPath;
-  final String? imagePath;
-
-  /// Framing for artwork whose figure sits inside a wider canvas.
-  final _ServiceImageArt? imageArt;
   final String title;
   final Color color;
   final Color bgColor;
@@ -1284,8 +1589,6 @@ class _ServiceItem {
   const _ServiceItem({
     required this.key,
     required this.assetPath,
-    this.imagePath,
-    this.imageArt,
     required this.title,
     required this.color,
     required this.bgColor,
@@ -1306,24 +1609,21 @@ class _SpecialOffers extends StatelessWidget {
         l10n.t('home.offer.grocery_discount'),
         l10n.t('home.offer.grocery_title'),
         l10n.t('home.offer.grocery_subtitle'),
-        AppColors.grocery,
-        LucideIcons.shoppingCart,
+        'assets/icons/3d/grocery.png',
         moduleId: 'grocery',
       ),
       _OfferData(
         l10n.t('home.offer.pharmacy_discount'),
         l10n.t('home.offer.pharmacy_title'),
         l10n.t('home.offer.pharmacy_subtitle'),
-        AppColors.pharmacy,
-        LucideIcons.pill,
+        'assets/icons/3d/pharmacy.png',
         moduleId: 'pharmacy',
       ),
       _OfferData(
         l10n.t('home.offer.ride_discount'),
         l10n.t('home.offer.ride_title'),
         l10n.t('home.offer.ride_subtitle'),
-        AppColors.ride,
-        LucideIcons.car,
+        'assets/icons/3d/ride.png',
         moduleId: 'ride',
       ),
     ].where((offer) => enabledModules.contains(offer.moduleId)).toList();
@@ -1333,7 +1633,7 @@ class _SpecialOffers extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 88,
+      height: 92,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -1343,7 +1643,7 @@ class _SpecialOffers extends StatelessWidget {
           final offer = offers[index];
           return Container(
             width: 280,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(16),
@@ -1352,13 +1652,16 @@ class _SpecialOffers extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 46,
-                  height: 46,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: AppColors.tile,
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.primarySurface,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(offer.icon, color: offer.color, size: 22),
+                  child: Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: Image.asset(offer.assetPath, fit: BoxFit.contain),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1367,45 +1670,58 @@ class _SpecialOffers extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primarySurface,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              offer.discount,
-                              style: AppTextStyles.labelSmall.copyWith(
-                                color: AppColors.primaryDark,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
                       Text(
                         offer.title,
                         style: AppTextStyles.labelLarge.copyWith(
-                          fontSize: 13.5,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 1),
+                      const SizedBox(height: 2),
                       Text(
                         offer.subtitle,
-                        style: AppTextStyles.caption,
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.grey,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySurface,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          offer.discount,
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
                     ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: const BoxDecoration(
+                    color: AppColors.tile,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    LucideIcons.arrowRight,
+                    size: 15,
+                    color: AppColors.dark,
                   ),
                 ),
               ],
@@ -1422,15 +1738,13 @@ class _OfferData {
   final String discount;
   final String title;
   final String subtitle;
-  final Color color;
-  final IconData icon;
+  final String assetPath;
 
   _OfferData(
     this.discount,
     this.title,
     this.subtitle,
-    this.color,
-    this.icon, {
+    this.assetPath, {
     required this.moduleId,
   });
 }
@@ -1458,11 +1772,8 @@ class _HomeRailShimmer extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           itemCount: 3,
           separatorBuilder: (context, index) => SizedBox(width: gap),
-          itemBuilder: (context, index) => ShimmerBlock(
-            width: cardWidth,
-            height: height,
-            radius: 16,
-          ),
+          itemBuilder: (context, index) =>
+              ShimmerBlock(width: cardWidth, height: height, radius: 16),
         ),
       ),
     );
@@ -1495,11 +1806,7 @@ class _PopularRestaurantsState extends State<_PopularRestaurants> {
       future: _future,
       builder: (context, snapshot) {
         if (!snapshot.hasData && !snapshot.hasError) {
-          return const _HomeRailShimmer(
-            height: 212,
-            cardWidth: 284,
-            gap: 14,
-          );
+          return const _HomeRailShimmer(height: 212, cardWidth: 284, gap: 14);
         }
         final restaurants = snapshot.hasData
             ? ((snapshot.data as List)
@@ -1556,9 +1863,6 @@ class _PopularRestaurantCard extends StatelessWidget {
     final feeLabel = restaurant.deliveryFee == 'Free'
         ? l10n.t('food.free_delivery')
         : restaurant.deliveryFee;
-    final highlights = <MenuItem>[
-      for (final category in restaurant.menu) ...category.items,
-    ].take(3).toList();
 
     return GestureDetector(
       onTap: onTap,
@@ -1567,170 +1871,122 @@ class _PopularRestaurantCard extends StatelessWidget {
           color: AppColors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
-          boxShadow: AppSpacing.shadowSm,
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // One horizontal line: image, name, rating, speciality, delivery
-            // time, distance and delivery price.
+            // Large rounded image on top, like the mockup cards.
             Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 62,
-                    height: 62,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          const ColoredBox(color: AppColors.tile),
-                          if (hasImage)
-                            Image.network(
-                              imageUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => _imageFallback(),
-                            )
-                          else
-                            _imageFallback(),
-                          if (!restaurant.isOpen)
-                            Positioned(
-                              top: 6,
-                              left: 6,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.error,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  l10n.t('food.closed'),
-                                  style: AppTextStyles.labelSmall.copyWith(
-                                    fontSize: 9,
-                                    color: AppColors.white,
-                                  ),
-                                ),
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+              child: SizedBox(
+                height: 118,
+                width: double.infinity,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const ColoredBox(color: AppColors.tile),
+                      if (hasImage)
+                        Image.network(
+                          imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => _imageFallback(),
+                        )
+                      else
+                        _imageFallback(),
+                      if (!restaurant.isOpen)
+                        Positioned(
+                          top: 8,
+                          left: 8,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.error,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              l10n.t('food.closed'),
+                              style: AppTextStyles.labelSmall.copyWith(
+                                fontSize: 9,
+                                color: AppColors.white,
                               ),
                             ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                restaurant.name,
-                                style: AppTextStyles.labelLarge.copyWith(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.tile,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    CupertinoIcons.star_fill,
-                                    size: 10,
-                                    color: AppColors.mediumGrey,
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    restaurant.rating.toStringAsFixed(1),
-                                    style: AppTextStyles.labelSmall.copyWith(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.dark,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                        const SizedBox(height: 2),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      restaurant.name,
+                      style: AppTextStyles.labelLarge.copyWith(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: [
+                        const Icon(
+                          CupertinoIcons.star_fill,
+                          size: 12,
+                          color: AppColors.warning,
+                        ),
+                        const SizedBox(width: 3),
                         Text(
-                          restaurant.cuisine,
+                          restaurant.rating.toStringAsFixed(1),
+                          style: AppTextStyles.labelSmall.copyWith(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.dark,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const Icon(
+                          LucideIcons.clock,
+                          size: 12,
+                          color: AppColors.grey,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          restaurant.deliveryTime,
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.mediumGrey,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 11.5,
+                            color: AppColors.grey,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 4),
-                        // Wraps instead of truncating so the delivery time is
-                        // never cut off on narrow screens.
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 3,
-                          children: [
-                            _PopularRestaurantMeta(
-                              icon: LucideIcons.clock,
-                              label: restaurant.deliveryTime,
-                            ),
-                            _PopularRestaurantMeta(
-                              icon: LucideIcons.navigation,
-                              label:
-                                  '${restaurant.distance.toStringAsFixed(1)} km',
-                            ),
-                            _PopularRestaurantMeta(
-                              icon: LucideIcons.scooter,
-                              label: feeLabel,
-                              bold: true,
-                            ),
-                          ],
-                        ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-            ),
-            if (highlights.isNotEmpty) ...[
-              const Divider(height: 1, thickness: 1, color: AppColors.border),
-              // Sizes to its content rather than a fixed height so large text
-              // scales cannot overflow the card.
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(12, 10, 14, 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < highlights.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 10),
-                      _PopularRestaurantDish(item: highlights[i]),
-                    ],
+                    const SizedBox(height: 5),
+                    Text(
+                      '${restaurant.cuisine} · $feeLabel',
+                      style: AppTextStyles.caption.copyWith(
+                        fontSize: 11.5,
+                        color: AppColors.grey,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -1741,116 +1997,9 @@ class _PopularRestaurantCard extends StatelessWidget {
     return const Center(
       child: Icon(
         LucideIcons.utensilsCrossed,
-        size: 22,
+        size: 26,
         color: AppColors.mediumGrey,
       ),
-    );
-  }
-}
-
-/// One small dish preview under a home restaurant card: image, name and price.
-class _PopularRestaurantDish extends StatelessWidget {
-  const _PopularRestaurantDish({required this.item});
-
-  final MenuItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final imageUrl = item.imageUrl?.trim();
-    final hasImage = imageUrl != null && imageUrl.isNotEmpty;
-
-    return SizedBox(
-      width: 96,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              width: 96,
-              height: 58,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: AppColors.tile),
-                  if (hasImage)
-                    Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => _fallback(),
-                    )
-                  else
-                    _fallback(),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            item.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.caption.copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.dark,
-            ),
-          ),
-          const SizedBox(height: 1),
-          Text(
-            'DJF${money(item.price)}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.labelSmall.copyWith(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.dark,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _fallback() {
-    return const Center(
-      child: Icon(LucideIcons.sandwich, size: 20, color: AppColors.mediumGrey),
-    );
-  }
-}
-
-class _PopularRestaurantMeta extends StatelessWidget {
-  const _PopularRestaurantMeta({
-    required this.icon,
-    required this.label,
-    this.bold = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool bold;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 12, color: AppColors.mediumGrey),
-        const SizedBox(width: 2),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.caption.copyWith(
-              fontSize: 11,
-              color: bold ? AppColors.dark : null,
-              fontWeight: bold ? FontWeight.w700 : null,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
@@ -1949,7 +2098,8 @@ class _TopDoctorsState extends State<_TopDoctors> {
                             Text(
                               doctor.name,
                               style: AppTextStyles.labelLarge.copyWith(
-                                fontSize: 13.5,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1957,7 +2107,9 @@ class _TopDoctorsState extends State<_TopDoctors> {
                             const SizedBox(height: 2),
                             Text(
                               doctor.specialty,
-                              style: AppTextStyles.caption,
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.grey,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -1974,18 +2126,23 @@ class _TopDoctorsState extends State<_TopDoctors> {
                                   '${doctor.rating}',
                                   style: AppTextStyles.labelSmall.copyWith(
                                     color: AppColors.dark,
-                                    fontSize: 11,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    doctor.experience,
-                                    style: AppTextStyles.caption,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                if (doctor.experience.trim().isNotEmpty) ...[
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      doctor.experience,
+                                      style: AppTextStyles.caption.copyWith(
+                                        color: AppColors.grey,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                ),
+                                ],
                               ],
                             ),
                           ],
@@ -2102,7 +2259,8 @@ class _TopProfessionalsState extends State<_TopProfessionals> {
                             Text(
                               provider.name,
                               style: AppTextStyles.labelLarge.copyWith(
-                                fontSize: 13.5,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -2110,7 +2268,9 @@ class _TopProfessionalsState extends State<_TopProfessionals> {
                             const SizedBox(height: 2),
                             Text(
                               provider.title,
-                              style: AppTextStyles.caption,
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.grey,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -2127,7 +2287,8 @@ class _TopProfessionalsState extends State<_TopProfessionals> {
                                   '${provider.rating}',
                                   style: AppTextStyles.labelSmall.copyWith(
                                     color: AppColors.dark,
-                                    fontSize: 11,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 if (years != null && years.isNotEmpty) ...[
@@ -2135,7 +2296,9 @@ class _TopProfessionalsState extends State<_TopProfessionals> {
                                   Flexible(
                                     child: Text(
                                       years,
-                                      style: AppTextStyles.caption,
+                                      style: AppTextStyles.caption.copyWith(
+                                        color: AppColors.grey,
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -2213,51 +2376,53 @@ class _TrendingProductsState extends State<_TrendingProducts> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    height: 128,
-                    width: double.infinity,
-                    child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(16),
-                      ),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          const ColoredBox(color: AppColors.tile),
-                          if (product.images.isNotEmpty &&
-                              product.images.first.trim().isNotEmpty)
-                            Image.network(
-                              product.images.first,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => const Center(
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+                    child: SizedBox(
+                      height: 128,
+                      width: double.infinity,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            const ColoredBox(color: AppColors.tile),
+                            if (product.images.isNotEmpty &&
+                                product.images.first.trim().isNotEmpty)
+                              Image.network(
+                                product.images.first,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const Center(
+                                  child: Icon(
+                                    LucideIcons.shoppingBag,
+                                    size: 32,
+                                    color: AppColors.mediumGrey,
+                                  ),
+                                ),
+                              )
+                            else
+                              const Center(
                                 child: Icon(
                                   LucideIcons.shoppingBag,
                                   size: 32,
                                   color: AppColors.mediumGrey,
                                 ),
                               ),
-                            )
-                          else
-                            const Center(
-                              child: Icon(
-                                LucideIcons.shoppingBag,
-                                size: 32,
-                                color: AppColors.mediumGrey,
-                              ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           product.name,
                           style: AppTextStyles.labelLarge.copyWith(
-                            fontSize: 13,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -2265,7 +2430,9 @@ class _TrendingProductsState extends State<_TrendingProducts> {
                         const SizedBox(height: 2),
                         Text(
                           product.category,
-                          style: AppTextStyles.caption,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.grey,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -2274,7 +2441,9 @@ class _TrendingProductsState extends State<_TrendingProducts> {
                           children: [
                             Text(
                               'DJF${product.price.toStringAsFixed(0)}',
-                              style: AppTextStyles.priceSmall,
+                              style: AppTextStyles.priceSmall.copyWith(
+                                color: AppColors.primary,
+                              ),
                             ),
                             const SizedBox(width: 5),
                             if (product.originalPrice != null)
@@ -2297,6 +2466,142 @@ class _TrendingProductsState extends State<_TrendingProducts> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Quick actions strip under the module tiles: three white rounded cards.
+class _HomeQuickActions extends StatelessWidget {
+  const _HomeQuickActions();
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        children: [
+          _QuickActionCard(
+            title: 'Quick ride',
+            subtitle: 'Home in 1 tap',
+            assetPath: 'assets/icons/3d/ride.png',
+            onTap: () => context.push('/ride'),
+          ),
+          const SizedBox(width: 10),
+          _QuickActionCard(
+            title: 'Order again',
+            subtitle: 'Your last order',
+            assetPath: 'assets/icons/3d/nav_orders.png',
+            onTap: () => context.push('/orders'),
+          ),
+          const SizedBox(width: 10),
+          _QuickActionCard(
+            title: 'Explore',
+            subtitle: 'Go anywhere',
+            assetPath: 'assets/icons/3d/explore.png',
+            onTap: () => context.push('/search'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
+  const _QuickActionCard({
+    required this.title,
+    required this.subtitle,
+    required this.assetPath,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String assetPath;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 164,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: AppTextStyles.caption.copyWith(
+                      fontSize: 11,
+                      color: AppColors.grey,
+                    ),
+                    maxLines: 1,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: AppTextStyles.labelSmall.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.dark,
+                    ),
+                    maxLines: 1,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(
+                color: AppColors.primarySurface,
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Image.asset(assetPath, fit: BoxFit.contain),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Small carousel dots under the Top Offers banner.
+class _HomeOfferDots extends StatelessWidget {
+  const _HomeOfferDots();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Container(
+            width: i == 0 ? 16 : 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: i == 0 ? AppColors.primary : AppColors.lightGrey,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -2333,65 +2638,6 @@ class _HomeAvatar extends StatelessWidget {
               ),
             )
           : Icon(LucideIcons.user, color: AppColors.primary, size: size * 0.5),
-    );
-  }
-}
-
-/// Soft grey pill that opens the global search screen.
-class _HomeSearchPill extends StatelessWidget {
-  const _HomeSearchPill({required this.hint, required this.onTap});
-
-  final String hint;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: AppColors.tile,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            const Icon(
-              LucideIcons.search,
-              size: 20,
-              color: AppColors.mediumGrey,
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Text(
-                hint,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  fontSize: 13.5,
-                  color: AppColors.mediumGrey,
-                ),
-              ),
-            ),
-            Container(
-              width: 32,
-              height: 32,
-              decoration: const BoxDecoration(
-                color: AppColors.primarySurface,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                LucideIcons.slidersHorizontal,
-                size: 16,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

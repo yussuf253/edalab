@@ -200,12 +200,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                           spacing: 10,
                           runSpacing: 10,
                           children: h.amenities
-                              .map(
-                                (a) => _Amenity(
-                                  LucideIcons.circleCheck,
-                                  a,
-                                ),
-                              )
+                              .map((a) => _Amenity(LucideIcons.circleCheck, a))
                               .toList(),
                         ),
                         const SizedBox(height: 24),
@@ -235,7 +230,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                             color: AppColors.white,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(color: AppColors.border),
-                            boxShadow: AppSpacing.shadowSm,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,7 +240,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                     width: 36,
                                     height: 36,
                                     decoration: BoxDecoration(
-                                      color: AppColors.hotelBg,
+                                      color: AppColors.primarySurface,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: const Icon(
@@ -548,7 +542,6 @@ class _RoomCard extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Row(
         children: [
@@ -556,7 +549,7 @@ class _RoomCard extends StatelessWidget {
             width: 70,
             height: 70,
             decoration: BoxDecoration(
-              color: AppColors.hotelBg,
+              color: AppColors.primarySurface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(

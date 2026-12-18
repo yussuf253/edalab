@@ -422,7 +422,6 @@ class _OperationsHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final color = ProModuleHelper.getProfileColor(profile.type);
     final fallbackHeadline = switch (profile.type) {
       ProProfileType.shop => l10n.shopHeroFallback,
       ProProfileType.provider => l10n.providerHeroFallback,
@@ -434,12 +433,8 @@ class _OperationsHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color, color.withValues(alpha: 0.82)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: AppColors.dark,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,10 +443,10 @@ class _OperationsHero extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 24,
-                backgroundColor: Colors.white.withValues(alpha: 0.16),
+                backgroundColor: AppColors.primarySurface,
                 child: Icon(
                   ProModuleHelper.getProfileIcon(profile.type),
-                  color: Colors.white,
+                  color: AppColors.dark,
                 ),
               ),
               const SizedBox(width: 12),
@@ -462,7 +457,7 @@ class _OperationsHero extends StatelessWidget {
                     Text(
                       profile.businessName,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
+                        color: AppColors.dark,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -470,7 +465,7 @@ class _OperationsHero extends StatelessWidget {
                       ProModuleHelper.getProfileName(profile.type),
                       style: Theme.of(
                         context,
-                      ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                      ).textTheme.bodyMedium?.copyWith(color: AppColors.grey),
                     ),
                   ],
                 ),
@@ -483,13 +478,13 @@ class _OperationsHero extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.14),
+                    color: AppColors.primarySurface,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     onlineState ? l10n.online : l10n.offline,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.dark,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -500,7 +495,7 @@ class _OperationsHero extends StatelessWidget {
           Text(
             headline?.isNotEmpty == true ? headline! : fallbackHeadline,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
+              color: AppColors.dark,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -509,7 +504,7 @@ class _OperationsHero extends StatelessWidget {
             Text(
               scopeNote!,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.86),
+                color: AppColors.grey,
                 height: 1.45,
               ),
             ),
@@ -538,14 +533,7 @@ class _OperationCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: action.color.withValues(alpha: 0.14)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.03),
-                blurRadius: 14,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
+                      ),
           child: Row(
             children: [
               Container(

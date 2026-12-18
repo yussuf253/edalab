@@ -287,9 +287,9 @@ class _DoctorSetupScreenState extends State<DoctorSetupScreen> {
                       ModernInfoBox(
                         message: _errorMessage!,
                         icon: LucideIcons.circleAlert,
-                        backgroundColor: const Color(0xFFFFF5F5),
-                        textColor: const Color(0xFFDC2626),
-                        borderColor: const Color(0xFFF87171),
+                        backgroundColor: AppColors.errorLight,
+                        textColor: AppColors.error,
+                        borderColor: AppColors.error,
                       ),
                       const SizedBox(height: ProDesignSystem.spacing20),
                     ],

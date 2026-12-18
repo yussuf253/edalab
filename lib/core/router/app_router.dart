@@ -51,7 +51,9 @@ import '../../features/hotel/screens/hotel_booking_screen.dart';
 import '../../features/hotel/screens/hotel_order_detail_screen.dart';
 import '../../features/ride/screens/ride_screen.dart';
 import '../../features/ride/screens/ride_booking_screen.dart';
+import '../../features/ride/screens/ride_available_driver_screen.dart';
 import '../../features/ride/screens/ride_booking_summary_screen.dart';
+import '../../features/ride/screens/ride_completed_screen.dart';
 import '../../features/ride/screens/ride_tracking_screen.dart';
 import '../../features/parcel/screens/parcel_screen.dart';
 import '../../features/car_rental/screens/car_rental_screen.dart';
@@ -464,6 +466,52 @@ GoRouter createAppRouter({
               ? Map<String, dynamic>.from(state.extra as Map)
               : <String, dynamic>{},
         ),
+      ),
+      GoRoute(
+        path: '/ride/available-driver',
+        builder: (context, state) {
+          final extra = state.extra is Map
+              ? Map<String, dynamic>.from(state.extra as Map)
+              : <String, dynamic>{};
+          final ride = extra['ride'] is Map
+              ? Map<String, dynamic>.from(extra['ride'] as Map)
+              : null;
+          return RideAvailableDriverScreen(
+            rideId:
+                extra['rideId']?.toString() ??
+                ride?['id']?.toString() ??
+                'ride',
+            rideData: ride,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/ride/completed/:id',
+        builder: (context, state) {
+          final extra = state.extra is Map
+              ? Map<String, dynamic>.from(state.extra as Map)
+              : <String, dynamic>{};
+          return RideCompletedScreen(
+            rideId: state.pathParameters['id']!,
+            rideData: extra.isEmpty ? null : extra,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/ride/completed',
+        builder: (context, state) {
+          final extra = state.extra is Map
+              ? Map<String, dynamic>.from(state.extra as Map)
+              : <String, dynamic>{};
+          final ride = extra['ride'] is Map
+              ? Map<String, dynamic>.from(extra['ride'] as Map)
+              : extra;
+          return RideCompletedScreen(
+            rideId:
+                ride['id']?.toString() ?? extra['rideId']?.toString() ?? 'ride',
+            rideData: ride.isEmpty ? null : ride,
+          );
+        },
       ),
       GoRoute(
         path: '/ride/tracking/:id',

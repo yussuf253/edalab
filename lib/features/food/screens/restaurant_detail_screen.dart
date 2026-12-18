@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -250,22 +249,6 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         ),
                       ),
-                    if (restaurant.imageUrl != null &&
-                        restaurant.imageUrl!.trim().isNotEmpty)
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.black.withValues(alpha: 0.08),
-                                Colors.black.withValues(alpha: 0.24),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
                     if (restaurant.imageUrl == null ||
                         restaurant.imageUrl!.trim().isEmpty) ...[
                       Positioned(
@@ -389,7 +372,7 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.foodBg,
+                                        color: AppColors.primarySurface,
                                         borderRadius: BorderRadius.circular(
                                           999,
                                         ),
@@ -495,9 +478,6 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
                                     border: isSelected
                                         ? null
                                         : Border.all(color: AppColors.border),
-                                    boxShadow: isSelected
-                                        ? null
-                                        : AppSpacing.shadowSm,
                                   ),
                                   child: Text(
                                     category,
@@ -525,8 +505,8 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: AppColors.white,
+                    border: Border.all(color: AppColors.border),
                     borderRadius: BorderRadius.circular(18),
-                    boxShadow: AppSpacing.shadowSm,
                   ),
                   child: Column(
                     children: [
@@ -872,7 +852,6 @@ class _MenuItemCard extends StatelessWidget {
           color: AppColors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.border),
-          boxShadow: AppSpacing.shadowSm,
         ),
         child: Padding(
           padding: const EdgeInsets.all(10),
@@ -1007,19 +986,8 @@ class _QuantityControl extends StatelessWidget {
           decoration: const BoxDecoration(
             color: AppColors.primary,
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x3300A651),
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-            ],
           ),
-          child: const Icon(
-            LucideIcons.plus,
-            size: 20,
-            color: AppColors.white,
-          ),
+          child: const Icon(LucideIcons.plus, size: 20, color: AppColors.white),
         ),
       );
     }

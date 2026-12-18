@@ -2,6 +2,7 @@ import '/pro/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../core/constants/app_colors.dart';
 
 class DoctorTelemedicineScreen extends StatelessWidget {
   const DoctorTelemedicineScreen({super.key});
@@ -99,11 +100,7 @@ class DoctorTelemedicineScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.only(bottom: 32, top: 24),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [Colors.black, Colors.black.withValues(alpha: 0)],
-                  ),
+                  color: AppColors.dark.withValues(alpha: 0.45),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,

@@ -17,9 +17,9 @@ class AppTheme {
   static const BorderRadius _controlRadius = BorderRadius.all(
     Radius.circular(14),
   );
-  static const BorderRadius _cardRadius = BorderRadius.all(Radius.circular(16));
+  static const BorderRadius _cardRadius = BorderRadius.all(Radius.circular(18));
   static const BorderRadius _dialogRadius = BorderRadius.all(
-    Radius.circular(20),
+    Radius.circular(22),
   );
   static const BorderRadius _sheetRadius = BorderRadius.vertical(
     top: Radius.circular(24),
@@ -99,7 +99,7 @@ class AppTheme {
         systemOverlayStyle: isDark
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
-        centerTitle: false,
+        centerTitle: true,
         iconTheme: IconThemeData(color: ink, size: 22),
         actionsIconTheme: IconThemeData(color: ink, size: 22),
         titleTextStyle: GoogleFonts.plusJakartaSans(
@@ -156,10 +156,10 @@ class AppTheme {
           elevation: 0,
           minimumSize: const Size(0, 52),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: const RoundedRectangleBorder(borderRadius: _pillRadius),
+          shape: const RoundedRectangleBorder(borderRadius: _controlRadius),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0,
           ),
         ),
@@ -171,21 +171,21 @@ class AppTheme {
           elevation: 0,
           minimumSize: const Size(0, 52),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: const RoundedRectangleBorder(borderRadius: _pillRadius),
+          shape: const RoundedRectangleBorder(borderRadius: _controlRadius),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.dark,
           elevation: 0,
           minimumSize: const Size(0, 52),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: const RoundedRectangleBorder(borderRadius: _pillRadius),
-          side: const BorderSide(color: AppColors.primary, width: 1.2),
+          shape: const RoundedRectangleBorder(borderRadius: _controlRadius),
+          side: const BorderSide(color: AppColors.lightGrey, width: 1.2),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -382,7 +382,10 @@ class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        side: BorderSide(color: isDark ? muted : AppColors.lightGrey, width: 1.6),
+        side: BorderSide(
+          color: isDark ? muted : AppColors.lightGrey,
+          width: 1.6,
+        ),
         fillColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? AppColors.primary
@@ -392,20 +395,19 @@ class AppTheme {
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.primary
-              : muted,
+          (states) =>
+              states.contains(WidgetState.selected) ? AppColors.primary : muted,
         ),
       ),
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? AppColors.primary
-              : tile,
+          (states) =>
+              states.contains(WidgetState.selected) ? AppColors.primary : tile,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? AppColors.primary : border,
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.primary
+              : border,
         ),
         thumbColor: const WidgetStatePropertyAll(AppColors.white),
       ),

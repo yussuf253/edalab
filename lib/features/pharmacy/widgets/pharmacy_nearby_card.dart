@@ -54,7 +54,7 @@ class PharmacyNearbyCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(
@@ -67,7 +67,7 @@ class PharmacyNearbyCard extends StatelessWidget {
                   width: double.infinity,
                   height: 70,
                   decoration: BoxDecoration(
-                    color: AppColors.pharmacyBg,
+                    color: AppColors.primarySurface,
                     image: hasArtwork
                         ? DecorationImage(
                             image: NetworkImage(imageUrl!),
@@ -82,7 +82,7 @@ class PharmacyNearbyCard extends StatelessWidget {
                           child: Icon(
                             LucideIcons.pill,
                             size: 26,
-                            color: AppColors.pharmacy,
+                            color: AppColors.primary,
                           ),
                         ),
                 ),
@@ -103,7 +103,7 @@ class PharmacyNearbyCard extends StatelessWidget {
                     child: Text(
                       distanceLabel,
                       style: AppTextStyles.caption.copyWith(
-                        color: AppColors.pharmacy,
+                        color: AppColors.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

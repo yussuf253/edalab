@@ -245,7 +245,7 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
                     clipBehavior: Clip.antiAlias,
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: AppColors.homeServicesBg,
+                      color: AppColors.primarySurface,
                       image: const DecorationImage(
                         image: AssetImage(_handymanHeaderAsset),
                         fit: BoxFit.cover,
@@ -319,80 +319,80 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final cardWidth = (constraints.maxWidth - 24) / 3;
-                      return Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: _displayCategories
-                            .map((category) {
-                              final imagePath = homeServiceCategoryImage(
-                                category.slug,
-                                category.name,
-                              );
-                              return SizedBox(
-                                width: cardWidth,
-                                child: GestureDetector(
-                                  onTap: () => _openCategory(context, category),
-                                  child: Container(
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(
-                                      color: homeServiceCategoryPlateColor,
-                                      borderRadius: BorderRadius.circular(18),
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        // Square picture at full tile width:
-                                        // the artwork fills the plate.
-                                        // Square picture area; the shared art
-                                        // widget clips the artwork's empty left
-                                        // and bottom margins so the figure is
-                                        // centred and the label sits close.
-                                        AspectRatio(
-                                          aspectRatio: 1,
-                                          child: HomeServiceCategoryArt(
-                                            imagePath: imagePath,
-                                            fallbackIcon: category.icon,
-                                            fallbackColor: category.color,
-                                          ),
+                  builder: (context, constraints) {
+                    final cardWidth = (constraints.maxWidth - 24) / 3;
+                    return Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: _displayCategories
+                          .map((category) {
+                            final imagePath = homeServiceCategoryImage(
+                              category.slug,
+                              category.name,
+                            );
+                            return SizedBox(
+                              width: cardWidth,
+                              child: GestureDetector(
+                                onTap: () => _openCategory(context, category),
+                                child: Container(
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primarySurface,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      // Square picture at full tile width:
+                                      // the artwork fills the plate.
+                                      // Square picture area; the shared art
+                                      // widget clips the artwork's empty left
+                                      // and bottom margins so the figure is
+                                      // centred and the label sits close.
+                                      AspectRatio(
+                                        aspectRatio: 1,
+                                        child: HomeServiceCategoryArt(
+                                          imagePath: imagePath,
+                                          fallbackIcon: category.icon,
+                                          fallbackColor: category.color,
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            6,
-                                            0,
-                                            6,
-                                            8,
-                                          ),
-                                          child: Text(
-                                            l10n.homeServiceCategoryName(
-                                              category.slug,
-                                              category.name,
-                                            ),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                            textAlign: TextAlign.center,
-                                            style: AppTextStyles.labelLarge
-                                                .copyWith(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w800,
-                                                  height: 1.15,
-                                                  color: AppColors.dark,
-                                                ),
-                                          ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          6,
+                                          0,
+                                          6,
+                                          8,
                                         ),
-                                      ],
-                                    ),
+                                        child: Text(
+                                          l10n.homeServiceCategoryName(
+                                            category.slug,
+                                            category.name,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: AppTextStyles.labelLarge
+                                              .copyWith(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800,
+                                                height: 1.15,
+                                                color: AppColors.dark,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              );
-                            })
-                            .toList(growable: false),
-                      );
-                    },
-                  ),
+                              ),
+                            );
+                          })
+                          .toList(growable: false),
+                    );
+                  },
                 ),
               ),
+            ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -400,8 +400,8 @@ class _HomeServicesScreenState extends State<HomeServicesScreen> {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     color: AppColors.white,
+                    border: Border.all(color: AppColors.border),
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: AppSpacing.shadowSm,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -461,7 +461,7 @@ class _TrustRow extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: AppColors.homeServicesBg,
+            color: AppColors.primarySurface,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: AppColors.homeServices, size: 20),

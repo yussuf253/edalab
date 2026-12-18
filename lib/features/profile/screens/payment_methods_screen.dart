@@ -78,6 +78,11 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
         title: Text(l10n.t('payment_methods.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -119,19 +124,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                         margin: const EdgeInsets.only(bottom: 14),
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [color, color.withValues(alpha: 0.7)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: color.withValues(alpha: 0.3),
-                              blurRadius: 15,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,25 +139,24 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                                       method['type']?.toString() ??
                                       l10n.t('payment_methods.payment'),
                                   style: AppTextStyles.h4.copyWith(
-                                    color: AppColors.white,
+                                    color: color,
                                   ),
                                 ),
                                 if (method['isDefault'] == true)
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 3,
+                                      horizontal: 10,
+                                      vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.2,
-                                      ),
-                                      borderRadius: BorderRadius.circular(6),
+                                      color: AppColors.primarySurface,
+                                      borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(
                                       l10n.t('payment_methods.default'),
                                       style: AppTextStyles.badge.copyWith(
                                         fontSize: 9,
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                   ),
@@ -172,7 +166,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                             Text(
                               '•••• •••• •••• $last4',
                               style: AppTextStyles.h3.copyWith(
-                                color: AppColors.white,
+                                color: AppColors.dark,
                                 letterSpacing: 2,
                               ),
                             ),
@@ -185,7 +179,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                                     params: {'month': month, 'year': year},
                                   ),
                                   style: AppTextStyles.labelMedium.copyWith(
-                                    color: AppColors.white,
+                                    color: AppColors.grey,
                                   ),
                                 ),
                                 const Spacer(),
@@ -196,7 +190,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                                     child: Text(
                                       l10n.t('payment_methods.set_default'),
                                       style: AppTextStyles.labelSmall.copyWith(
-                                        color: AppColors.white,
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                   ),
@@ -205,7 +199,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                                       _deleteMethod(method['id'].toString()),
                                   icon: const Icon(
                                     LucideIcons.trash2,
-                                    color: AppColors.white,
+                                    color: AppColors.grey,
                                   ),
                                 ),
                               ],

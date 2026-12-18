@@ -243,7 +243,7 @@ class _LaundryTrackingScreenState extends State<LaundryTrackingScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: AppColors.laundryBg,
+                        color: AppColors.primarySurface,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: AppColors.border),
                       ),
@@ -398,7 +398,11 @@ class _Step extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: isDone
-                  ? const Icon(LucideIcons.check, color: AppColors.white, size: 16)
+                  ? const Icon(
+                      LucideIcons.check,
+                      color: AppColors.white,
+                      size: 16,
+                    )
                   : isActive
                   ? const Icon(
                       LucideIcons.washingMachine,

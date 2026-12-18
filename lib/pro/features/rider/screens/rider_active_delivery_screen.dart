@@ -362,14 +362,7 @@ class _RiderActiveDeliveryScreenState extends State<RiderActiveDeliveryScreen> {
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(28),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 20,
-                        offset: const Offset(0, -5),
-                      ),
-                    ],
-                  ),
+                                      ),
                   child: SafeArea(
                     top: false,
                     child: _isLoading
@@ -596,13 +589,7 @@ class _RiderActiveDeliveryScreenState extends State<RiderActiveDeliveryScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 16,
-                    ),
-                  ],
-                ),
+                                  ),
                 child: const Icon(LucideIcons.chevronLeft, size: 18),
               ),
             ),

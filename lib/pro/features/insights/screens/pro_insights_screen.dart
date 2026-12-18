@@ -182,12 +182,8 @@ class _HighlightedRequestCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color, color.withValues(alpha: 0.8)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
+        color: AppColors.dark,
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,13 +192,13 @@ class _HighlightedRequestCard extends StatelessWidget {
             AppLocalizations.of(context)!.highlightedRequest,
             style: Theme.of(
               context,
-            ).textTheme.labelLarge?.copyWith(color: Colors.white70),
+            ).textTheme.labelLarge?.copyWith(color: AppColors.grey),
           ),
           const SizedBox(height: 8),
           Text(
             highlight.title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: Colors.white,
+              color: AppColors.dark,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -211,7 +207,7 @@ class _HighlightedRequestCard extends StatelessWidget {
             Text(
               highlight.amount!,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: Colors.white,
+                color: AppColors.dark,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -224,7 +220,7 @@ class _HighlightedRequestCard extends StatelessWidget {
                 child: Text(
                   line,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.86),
+                    color: AppColors.grey,
                   ),
                 ),
               ),
@@ -234,7 +230,7 @@ class _HighlightedRequestCard extends StatelessWidget {
           FilledButton.tonal(
             onPressed: onOpen,
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.dark,
               foregroundColor: color,
             ),
             child: Text(highlight.ctaLabel),

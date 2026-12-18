@@ -39,14 +39,7 @@ class ProStatCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-            border: Border.all(
+                        border: Border.all(
               color: Theme.of(
                 context,
               ).colorScheme.outline.withValues(alpha: 0.1),

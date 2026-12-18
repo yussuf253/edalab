@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -149,6 +148,11 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
         actions: [
@@ -181,13 +185,9 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
                     margin: const EdgeInsets.all(20),
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          AppColors.homeServices,
-                          AppColors.secondaryLight,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: Column(
                       children: [
@@ -195,7 +195,7 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
                           width: 92,
                           height: 92,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
+                            color: AppColors.primarySurface,
                             borderRadius: BorderRadius.circular(24),
                           ),
                           child:
@@ -208,14 +208,14 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, _, _) => Icon(
                                       provider.categoryIcon,
-                                      color: AppColors.white,
+                                      color: AppColors.primary,
                                       size: 42,
                                     ),
                                   ),
                                 )
                               : Icon(
                                   provider.categoryIcon,
-                                  color: AppColors.white,
+                                  color: AppColors.primary,
                                   size: 42,
                                 ),
                         ),
@@ -223,7 +223,7 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
                         Text(
                           provider.name,
                           style: AppTextStyles.h2.copyWith(
-                            color: AppColors.white,
+                            color: AppColors.dark,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -235,7 +235,7 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
                             fallbackTitle: provider.title,
                           ),
                           style: AppTextStyles.bodyMedium.copyWith(
-                            color: Colors.white70,
+                            color: AppColors.grey,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -371,7 +371,6 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
                             color: AppColors.white,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(color: AppColors.border),
-                            boxShadow: AppSpacing.shadowSm,
                           ),
                           child: Column(
                             children: [
@@ -444,15 +443,11 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
                 20,
                 16 + MediaQuery.of(context).padding.bottom,
               ),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 20,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
+                border: Border(
+                  top: BorderSide(color: AppColors.border),
+                ),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -591,12 +586,12 @@ class _HeroPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
+        color: AppColors.primarySurface,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
-        style: AppTextStyles.labelSmall.copyWith(color: AppColors.white),
+        style: AppTextStyles.labelSmall.copyWith(color: AppColors.primary),
       ),
     );
   }
@@ -623,7 +618,6 @@ class _StatRow extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Column(
         children: [

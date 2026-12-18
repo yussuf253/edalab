@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/lab_test_model.dart';
@@ -105,6 +104,11 @@ class _LabTestsScreenState extends State<LabTestsScreen> {
         title: Text(_categoryLabel ?? l10n.t('doctor.lab_tests')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
       ),
@@ -204,7 +208,6 @@ class _TestCard extends StatelessWidget {
           color: AppColors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.border),
-          boxShadow: AppSpacing.shadowSm,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -521,13 +524,9 @@ class _TestDetailsBottomSheet extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: AppColors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 20,
-                      offset: const Offset(0, -5),
-                    ),
-                  ],
+                  border: const Border(
+                    top: BorderSide(color: AppColors.border),
+                  ),
                 ),
                 child: SafeArea(
                   top: false,

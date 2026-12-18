@@ -188,7 +188,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
                     height: 112,
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
-                      color: AppColors.shoppingBg,
+                      color: AppColors.primarySurface,
                       image: const DecorationImage(
                         image: AssetImage(
                           'assets/images/headers/header_ecommerce.png',
@@ -451,8 +451,8 @@ class _AliExpressGridCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.white,
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(18),
-          boxShadow: AppSpacing.shadowSm,
         ),
         padding: const EdgeInsets.all(6),
         child: Column(
@@ -464,7 +464,7 @@ class _AliExpressGridCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 child: Container(
                   width: double.infinity,
-                  color: AppColors.extraLightGrey,
+                  color: AppColors.primarySurface,
                   child: hasImage
                       ? Image.network(
                           product.images.first,
@@ -499,7 +499,9 @@ class _AliExpressGridCard extends StatelessWidget {
                     children: [
                       Text(
                         'DJF${money(product.price)}',
-                        style: AppTextStyles.priceSmall,
+                        style: AppTextStyles.priceSmall.copyWith(
+                          color: AppColors.primary,
+                        ),
                       ),
                       const Spacer(),
                       if (product.rating > 0) ...[
@@ -596,8 +598,8 @@ class _AliExpressProductCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.white,
+          border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(18),
-          boxShadow: AppSpacing.shadowSm,
         ),
         child: Row(
           children: [

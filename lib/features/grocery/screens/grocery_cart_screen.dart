@@ -42,6 +42,11 @@ class _GroceryCartScreenState extends State<GroceryCartScreen> {
           title: Text(l10n.t('grocery_cart.title')),
           leading: IconButton(
             icon: const Icon(LucideIcons.chevronLeft, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.tile,
+              foregroundColor: AppColors.dark,
+              shape: const CircleBorder(),
+            ),
             onPressed: () => context.pop(),
           ),
         ),
@@ -60,6 +65,11 @@ class _GroceryCartScreenState extends State<GroceryCartScreen> {
         title: Text(l10n.t('grocery_cart.title')),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 20),
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.tile,
+            foregroundColor: AppColors.dark,
+            shape: const CircleBorder(),
+          ),
           onPressed: () => context.pop(),
         ),
         actions: [
@@ -277,7 +287,6 @@ class _ItemRow extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
-        boxShadow: AppSpacing.shadowSm,
       ),
       child: Row(
         children: [
@@ -285,7 +294,7 @@ class _ItemRow extends StatelessWidget {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: AppColors.groceryBg,
+              color: AppColors.primarySurface,
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(LucideIcons.leaf, color: AppColors.grocery),
