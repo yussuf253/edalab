@@ -30,12 +30,14 @@ class _FoodScreenState extends State<FoodScreen> {
   String _selectedSort = 'top_rated';
   String _selectedCategoryFilter = 'all';
   String _searchQuery = '';
-  static const int _pageSize = 6;
+  static const int _pageSize = 12;
   final ScrollController _scrollController = ScrollController();
   List<RestaurantModel> _restaurants = const [];
+  List<String> _allCategories = const [];
   bool _isLoading = true;
   bool _isLoadingMore = false;
   bool _hasMore = true;
+  bool _isDisposed = false;
   Timer? _searchDebounce;
   String _lastTrackedSearch = '';
 
@@ -60,7 +62,46 @@ class _FoodScreenState extends State<FoodScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _loadCategories();
     _loadRestaurants();
+  }
+
+  /// Loads every restaurant category in the zone, including categories that
+  /// belong to restaurants not loaded yet.
+  Future<void> _loadCategories() async {
+    try {
+      final response = await ApiClient.get(
+        ZoneScope.appendZone('/catalog/restaurant-categories'),
+      );
+      final names = (response as List)
+          .map((entry) {
+            if (entry is Map) return entry['name']?.toString() ?? '';
+            return entry?.toString() ?? '';
+          })
+          .map((name) => name.trim())
+          .where((name) => name.isNotEmpty)
+          .toList();
+      if (!mounted || names.isEmpty) return;
+      setState(() => _allCategories = names);
+    } catch (_) {
+      // Keep the categories built from loaded restaurants.
+    }
+  }
+
+  /// Loads the remaining restaurant pages in the background, one page at a
+  /// time, so the user does not need to scroll to the end for more.
+  Future<void> _loadRemainingPages() async {
+    var turns = 0;
+    while (!_isDisposed && mounted && _hasMore && turns < 100) {
+      turns++;
+      if (_isLoadingMore) {
+        await Future.delayed(const Duration(milliseconds: 120));
+        continue;
+      }
+      final before = _restaurants.length;
+      await _loadRestaurants(loadMore: true);
+      if (_isDisposed || !mounted || _restaurants.length == before) break;
+    }
   }
 
   /// Pulls the next restaurant page as the list nears its end.
@@ -89,21 +130,30 @@ class _FoodScreenState extends State<FoodScreen> {
                 RestaurantModel.fromApi(Map<String, dynamic>.from(item as Map)),
           )
           .toList();
-      if (!mounted) return;
+      if (!mounted || _isDisposed) return;
       setState(() {
-        _restaurants = loadMore ? [..._restaurants, ...items] : items;
+        if (loadMore) {
+          // Add the new page at the bottom only. Do not re-sort, so cards
+          // already on screen do not move while the user reads.
+          _restaurants = [..._restaurants, ...items];
+        } else {
+          _restaurants = items;
+          _sortRestaurants(_restaurants);
+        }
         _hasMore = items.length >= _pageSize;
         final categoryKeys = _restaurants
             .map((restaurant) => _categoryKey(restaurant.category))
             .toSet();
         if (_selectedCategoryFilter != 'all' &&
-            !categoryKeys.contains(_selectedCategoryFilter)) {
+            !categoryKeys.contains(_selectedCategoryFilter) &&
+            !_hasMore) {
           _selectedCategoryFilter = 'all';
         }
         _isLoading = false;
         _isLoadingMore = false;
       });
       if (!loadMore) {
+        unawaited(_loadRemainingPages());
         AnalyticsService.instance.track(
           AnalyticsEvents.catalogResultsLoaded,
           properties: {
@@ -115,7 +165,7 @@ class _FoodScreenState extends State<FoodScreen> {
         );
       }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || _isDisposed) return;
       setState(() {
         if (!loadMore) {
           _restaurants = const [];
@@ -161,6 +211,7 @@ class _FoodScreenState extends State<FoodScreen> {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _searchDebounce?.cancel();
     _searchController.dispose();
     _scrollController.dispose();
@@ -238,9 +289,10 @@ class _FoodScreenState extends State<FoodScreen> {
                                 isSelected:
                                     _selectedCategoryFilter == category.id,
                                 onTap: () {
-                                  setState(
-                                    () => _selectedCategoryFilter = category.id,
-                                  );
+                                  setState(() {
+                                    _selectedCategoryFilter = category.id;
+                                    _sortRestaurants(_restaurants);
+                                  });
                                   AnalyticsService.instance.track(
                                     AnalyticsEvents.filterApplied,
                                     properties: {
@@ -258,6 +310,7 @@ class _FoodScreenState extends State<FoodScreen> {
                       ),
                     ),
             ),
+            const SliverToBoxAdapter(child: SizedBox(height: 10)),
             SliverToBoxAdapter(
               child: _isLoading
                   ? const AppShimmer(
@@ -289,7 +342,10 @@ class _FoodScreenState extends State<FoodScreen> {
                           final isSelected = _selectedSort == sort;
                           return GestureDetector(
                             onTap: () {
-                              setState(() => _selectedSort = sort);
+                              setState(() {
+                                _selectedSort = sort;
+                                _sortRestaurants(_restaurants);
+                              });
                               AnalyticsService.instance.track(
                                 AnalyticsEvents.sortApplied,
                                 properties: {
@@ -344,9 +400,10 @@ class _FoodScreenState extends State<FoodScreen> {
                       ),
                     ),
             ),
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.only(top: 8),
                 child: SectionHeader(title: l10n.t('food.popular_nearby')),
               ),
             ),
@@ -452,23 +509,27 @@ class _FoodScreenState extends State<FoodScreen> {
       return categoryMatches && matchesQuery;
     }).toList();
 
+    return filtered;
+  }
+
+  /// Sorts the loaded restaurants by the current sort option. Called only on
+  /// the first load and when the user changes the sort or a category filter.
+  void _sortRestaurants(List<RestaurantModel> list) {
     if (_selectedSort == 'fastest') {
-      filtered.sort(
+      list.sort(
         (a, b) => _deliveryMinutes(
           a.deliveryTime,
         ).compareTo(_deliveryMinutes(b.deliveryTime)),
       );
     } else if (_selectedSort == 'free_delivery') {
-      filtered.sort((a, b) {
+      list.sort((a, b) {
         final aFree = a.deliveryFee == 'Free' ? 0 : 1;
         final bFree = b.deliveryFee == 'Free' ? 0 : 1;
         return aFree.compareTo(bFree);
       });
     } else {
-      filtered.sort((a, b) => b.rating.compareTo(a.rating));
+      list.sort((a, b) => b.rating.compareTo(a.rating));
     }
-
-    return filtered;
   }
 
   String _sortLabel(AppLocalizations l10n, String sort) {
@@ -505,6 +566,9 @@ class _FoodScreenState extends State<FoodScreen> {
 
   List<_FoodCategoryOption> _buildFoodCategories(AppLocalizations l10n) {
     final counts = <String, int>{};
+    for (final name in _allCategories) {
+      counts[name] = counts[name] ?? 0;
+    }
     for (final restaurant in _restaurants) {
       final label = restaurant.category.trim().isEmpty
           ? 'International & Other'
@@ -537,7 +601,6 @@ class _FoodScreenState extends State<FoodScreen> {
     });
 
     final dynamicOptions = entries
-        .take(10)
         .map(
           (entry) => _FoodCategoryOption(
             id: _categoryKey(entry.key),

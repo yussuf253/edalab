@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../storage/app_preferences.dart';
 import 'supabase_gateway.dart';
+import 'response_store.dart';
 
 enum ApiSessionScope { user, pro }
 
@@ -82,6 +83,7 @@ class ApiClient {
   }) async {
     _sessionScope = scope;
     _token = await _readPersistedToken();
+    unawaited(ResponseStore.instance.ensureInitialized());
   }
 
   static Future<void> warmUpBackend({bool force = false}) async {
@@ -445,31 +447,130 @@ class ApiClient {
     return value;
   }
 
-  /// No responses are kept: every GET asks the backend so screens always show
-  /// fresh data. Kept for existing callers.
-  static void clearCache() {}
+  /// A saved answer younger than this is used at once with no network call.
+  static const Duration _defaultFreshFor = Duration(seconds: 30);
 
-  static void _invalidateAfterMutation(String endpoint) {}
+  /// Minimum gap between background refreshes for the same endpoint.
+  static const Duration _backgroundRefreshGap = Duration(seconds: 5);
+  static final Map<String, DateTime> _lastBackgroundRefresh = {};
 
-  static void invalidateCache([String? endpointPrefix]) {}
+  static void clearCache() {
+    _lastBackgroundRefresh.clear();
+    ResponseStore.instance.clear();
+  }
 
+  static void _invalidateAfterMutation(String endpoint) {
+    final prefix = _cachePrefixFor(endpoint);
+    if (prefix == null) return;
+    _removeSavedUnder(prefix);
+  }
+
+  static void invalidateCache([String? endpointPrefix]) {
+    final trimmed = endpointPrefix?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      clearCache();
+      return;
+    }
+    final path = trimmed.split('?').first.replaceAll(RegExp(r'^/+'), '');
+    _removeSavedUnder('/$path');
+  }
+
+  static void _removeSavedUnder(String prefix) {
+    _lastBackgroundRefresh.clear();
+    ResponseStore.instance.removeWhere((savedEndpoint) {
+      final normalized = savedEndpoint.startsWith('/')
+          ? savedEndpoint
+          : '/$savedEndpoint';
+      return normalized == prefix ||
+          normalized.startsWith('$prefix?') ||
+          normalized.startsWith('$prefix/');
+    });
+  }
+
+  static String? _cachePrefixFor(String endpoint) {
+    final path = endpoint.split('?').first;
+    final segments = path.split('/').where((s) => s.isNotEmpty).toList();
+    if (segments.isEmpty) return null;
+    return '/${segments.first}';
+  }
+
+  /// Returns the saved answer now and refreshes in the background when it is
+  /// old. With no saved answer, it waits for the network. With [forceRefresh]
+  /// it always waits for the network and uses the saved answer only on error.
   static Future<dynamic> get(
     String endpoint, {
     Duration? cacheDuration,
     bool forceRefresh = false,
   }) async {
     final key = _requestKey(endpoint);
+    final freshFor = cacheDuration ?? _defaultFreshFor;
+    final saved = await ResponseStore.instance.read(key, endpoint: endpoint);
+
+    if (forceRefresh) {
+      try {
+        return await _fetchAndSave(endpoint, key);
+      } catch (_) {
+        final decoded = _tryDecodeSaved(saved);
+        if (decoded != null) return decoded;
+        rethrow;
+      }
+    }
+
+    if (saved != null) {
+      final decoded = _tryDecodeSaved(saved);
+      if (decoded != null) {
+        final age = DateTime.now().difference(saved.savedAt);
+        if (age >= freshFor) {
+          unawaited(_refreshInBackground(endpoint, key));
+        }
+        return decoded;
+      }
+    }
+
+    return _fetchAndSave(endpoint, key);
+  }
+
+  static dynamic _tryDecodeSaved(CachedResponse? saved) {
+    if (saved == null) return null;
+    try {
+      return _decodeBody(saved.body);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<dynamic> _fetchAndSave(String endpoint, String key) async {
     final pending = _pendingGets[key];
     if (pending != null) {
       return pending.then(_cloneDecodedData);
     }
-
     final future = _performGet(endpoint);
     _pendingGets[key] = future;
     try {
-      return await future;
+      final result = await future;
+      unawaited(
+        ResponseStore.instance.write(
+          key,
+          endpoint: endpoint,
+          body: json.encode(result),
+        ),
+      );
+      return result;
     } finally {
       _pendingGets.remove(key);
+    }
+  }
+
+  static Future<void> _refreshInBackground(String endpoint, String key) async {
+    if (_pendingGets.containsKey(key)) return;
+    final now = DateTime.now();
+    final last = _lastBackgroundRefresh[key];
+    if (last != null && now.difference(last) < _backgroundRefreshGap) return;
+    _lastBackgroundRefresh[key] = now;
+    try {
+      await _fetchAndSave(endpoint, key);
+    } catch (_) {
+      // Keep the saved answer; the next open tries again.
     }
   }
 

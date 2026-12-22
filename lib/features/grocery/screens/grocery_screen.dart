@@ -40,6 +40,49 @@ class _GroceryScreenState extends State<GroceryScreen> {
   void initState() {
     super.initState();
     _loadItems();
+    // Saved data shows at once; this brings in fresh data when it arrives.
+    unawaited(_refreshQuietly());
+  }
+
+  Future<void> _refreshQuietly() async {
+    try {
+      final response = await ApiClient.get(
+        '/catalog/products?moduleType=grocery',
+        forceRefresh: true,
+      );
+      final items = (response as List)
+          .map(
+            (item) =>
+                GroceryModel.fromApi(Map<String, dynamic>.from(item as Map)),
+          )
+          .toList();
+      List<GroceryCategory>? cats;
+      try {
+        final catResp = await ApiClient.get(
+          ZoneScope.appendZone('/catalog/categories?moduleType=grocery'),
+          forceRefresh: true,
+        );
+        cats = (catResp as List)
+            .map(
+              (c) => GroceryCategory(
+                id: c['id']?.toString() ?? '',
+                name: c['name']?.toString() ?? '',
+                imageUrl: c['imageUrl']?.toString(),
+              ),
+            )
+            .toList();
+      } catch (_) {
+        // Keep the categories already shown.
+      }
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        if (cats != null) _categories = cats;
+        _isLoading = false;
+      });
+    } catch (_) {
+      // Keep the saved data already on screen.
+    }
   }
 
   Future<void> _loadItems() async {

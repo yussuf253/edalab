@@ -24,6 +24,7 @@ void register() {
     _homeServiceProviderDetail,
   );
   GatewayRouter.get('/catalog/restaurants', _restaurants);
+  GatewayRouter.get('/catalog/restaurant-categories', _restaurantCategories);
   GatewayRouter.get('/catalog/restaurants/:id', _restaurantDetail);
   GatewayRouter.get('/catalog/hotels', _hotels);
   GatewayRouter.get('/catalog/hotels/:id', _hotelDetail);
@@ -999,16 +1000,33 @@ Future<dynamic> _restaurants(GatewayRequest request) async {
   final page = filtered.sublist(start, end);
   if (page.isEmpty) return <dynamic>[];
 
+  // Supabase returns at most 1,000 rows per request. Page through the menu
+  // rows in chunks so a larger restaurant page keeps complete menus.
+  const rowChunk = 900;
   final ids = page.map((restaurant) => restaurant['id'].toString()).toList();
-  final categoryRows = await SupabaseGateway.table('RestaurantMenuCategory')
-      .select('*')
-      .inFilter('restaurantId', ids);
-  final itemRows = await SupabaseGateway.table('RestaurantMenuItem')
-      .select(
-        'id,restaurantId,categoryId,name,description,price,imageUrl,'
-        'isPopular,isAvailable',
-      )
-      .inFilter('restaurantId', ids);
+  final categoryRows = <Map<String, dynamic>>[];
+  for (var from = 0; ; from += rowChunk) {
+    final chunk = await SupabaseGateway.table('RestaurantMenuCategory')
+        .select('*')
+        .inFilter('restaurantId', ids)
+        .order('id', ascending: true)
+        .range(from, from + rowChunk - 1);
+    categoryRows.addAll(chunk);
+    if (chunk.length < rowChunk) break;
+  }
+  final itemRows = <Map<String, dynamic>>[];
+  for (var from = 0; ; from += rowChunk) {
+    final chunk = await SupabaseGateway.table('RestaurantMenuItem')
+        .select(
+          'id,restaurantId,categoryId,name,description,price,imageUrl,'
+          'isPopular,isAvailable',
+        )
+        .inFilter('restaurantId', ids)
+        .order('id', ascending: true)
+        .range(from, from + rowChunk - 1);
+    itemRows.addAll(chunk);
+    if (chunk.length < rowChunk) break;
+  }
 
   final categoriesByRestaurant = <String, List<Map<String, dynamic>>>{};
   for (final row in categoryRows) {
@@ -1032,6 +1050,29 @@ Future<dynamic> _restaurants(GatewayRequest request) async {
           menuItems: itemsByRestaurant[key] ?? const [],
         );
       })
+      .toList();
+}
+
+/// Light list of every restaurant category in the zone, so the category row
+/// shows all categories before all restaurant pages are loaded.
+Future<dynamic> _restaurantCategories(GatewayRequest request) async {
+  final zoneKey = await _zoneKey(request);
+  final rows = await SupabaseGateway.table('Restaurant')
+      .select('tagsJson')
+      .order('rating', ascending: false)
+      .order('reviewCount', ascending: false);
+
+  final counts = <String, int>{};
+  for (final restaurant in _zoneFilter(rows, zoneKey)) {
+    final tags = _stringList(restaurant['tagsJson']);
+    final label = tags.isNotEmpty && tags.first.trim().isNotEmpty
+        ? tags.first.trim()
+        : 'International & Other';
+    counts[label] = (counts[label] ?? 0) + 1;
+  }
+
+  return counts.entries
+      .map((entry) => {'name': entry.key, 'count': entry.value})
       .toList();
 }
 

@@ -989,6 +989,18 @@ class _ServicesGrid extends StatelessWidget {
       ),
     ].where((service) => enabledModules.contains(service.key)).toList();
 
+    // Follow the module order from the server (sortOrder), not the static
+    // order above.
+    final order = enabledModules.toList().asMap();
+    final orderIndex = <String, int>{
+      for (final entry in order.entries) entry.value: entry.key,
+    };
+    services.sort(
+      (left, right) => (orderIndex[left.key] ?? 9999).compareTo(
+        orderIndex[right.key] ?? 9999,
+      ),
+    );
+
     if (services.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -1035,10 +1047,10 @@ class _ServicesGrid extends StatelessWidget {
     }
 
     // ── 4+ modules: 4-column icon-tile grid ──────────────────────────────────
-    // More than seven modules: show the first seven and a More tile in the
-    // 8th slot that opens a bottom sheet with the remaining modules grouped
-    // by service type.
-    final hasMore = services.length > 7;
+    // Eight or fewer modules: show them all, no More tile. More than eight:
+    // show the first seven and a More tile in the 8th slot that opens a bottom
+    // sheet with the remaining modules grouped by service type.
+    final hasMore = services.length > 8;
     final visibleServices = hasMore ? services.sublist(0, 7) : services;
     final hiddenServices = hasMore
         ? services.sublist(7)
