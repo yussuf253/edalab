@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'l10n/app_localizations.dart'; // ✅ Pro
+import '../core/widgets/brand_splash.dart';
 import '../core/providers/language_provider.dart'; // ✅ User
 import '../core/providers/theme_provider.dart'; // ✅ User
 import '../core/theme/app_theme.dart'; // ✅ User
@@ -27,6 +28,8 @@ class EdaLabApp extends StatelessWidget {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           routerConfig: router,
+          builder: (context, child) =>
+              BrandSplashGate(child: child ?? const SizedBox.shrink()),
         );
       },
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'app.dart';
 import 'core/analytics/analytics_service.dart';
@@ -56,10 +57,6 @@ Future<void> _main() async {
   final connectivityProvider = ConnectivityProvider();
   await languageProvider.initialize();
   await moduleProvider.hydrateFromStorage();
-  await AnalyticsService.instance.initialize(
-    localeCode: languageProvider.locale.languageCode,
-    appVariant: 'user',
-  );
   _bindAnalyticsStateSync(
     authProvider: authProvider,
     languageProvider: languageProvider,
@@ -81,8 +78,6 @@ Future<void> _main() async {
     cityAvailabilityProvider: cityAvailabilityProvider,
     hasSeenOnboarding: hasSeenOnboarding,
   );
-  AnalyticsService.instance.attachRouter(router);
-
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -150,6 +145,7 @@ Future<void> _main() async {
         appVersionProvider: appVersionProvider,
         cityAvailabilityProvider: cityAvailabilityProvider,
         connectivityProvider: connectivityProvider,
+        router: router,
       ),
     );
     RealtimeService().connect();
@@ -213,8 +209,19 @@ Future<void> _bootstrapAppServices({
   required AppVersionProvider appVersionProvider,
   required CityAvailabilityProvider cityAvailabilityProvider,
   required ConnectivityProvider connectivityProvider,
+  required GoRouter router,
 }) async {
   ApiClient.startKeepAlive();
+
+  // Analytics starts after the first frame so it never delays launch.
+  unawaited(
+    AnalyticsService.instance
+        .initialize(
+          localeCode: languageProvider.locale.languageCode,
+          appVariant: 'user',
+        )
+        .then((_) => AnalyticsService.instance.attachRouter(router)),
+  );
 
   await Future.wait([
     authProvider.initialize(),
@@ -225,18 +232,6 @@ Future<void> _bootstrapAppServices({
     cityAvailabilityProvider.checkAvailability(),
     connectivityProvider.initialize(),
   ]);
-
-  // Warm the most-used catalogs so the home sections and modules open with
-  // data already cached, instead of starting the request on open.
-  unawaited(
-    ApiClient.get(
-      ZoneScope.appendZone('/catalog/restaurants?limit=6&offset=0'),
-    ),
-  );
-  unawaited(ApiClient.get(ZoneScope.appendZone('/catalog/doctors')));
-  unawaited(
-    ApiClient.get(ZoneScope.appendZone('/catalog/home-service-providers')),
-  );
 
   // Bootstrapped after the module provider's first server sync so the
   // foreground/resume observers never race with startup.

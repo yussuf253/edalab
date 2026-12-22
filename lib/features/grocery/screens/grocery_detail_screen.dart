@@ -175,7 +175,9 @@ class _GroceryDetailScreenState extends State<GroceryDetailScreen> {
                                 _item.imageUrl!.trim().isNotEmpty
                             ? Image.network(
                                 _item.imageUrl!,
-                                fit: BoxFit.contain,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity,
                                 errorBuilder: (_, _, _) => Icon(
                                   _groceryCategoryIcon(
                                     _item.categoryName ?? _item.categoryId,

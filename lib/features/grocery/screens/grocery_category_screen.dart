@@ -167,6 +167,7 @@ class GroceryCategoryScreen extends StatelessWidget {
                             Expanded(
                               flex: 3,
                               child: Container(
+                                clipBehavior: Clip.antiAlias,
                                 decoration: BoxDecoration(
                                   color: AppColors.white,
                                   borderRadius: const BorderRadius.vertical(
@@ -176,18 +177,17 @@ class GroceryCategoryScreen extends StatelessWidget {
                                 child:
                                     item.imageUrl != null &&
                                         item.imageUrl!.trim().isNotEmpty
-                                    ? Padding(
-                                        padding: const EdgeInsets.all(6),
-                                        child: Image.network(
-                                          item.imageUrl!,
-                                          fit: BoxFit.contain,
-                                          errorBuilder: (_, _, _) => Center(
-                                            child: Icon(
-                                              itemIcon,
-                                              size: 36,
-                                              color: AppColors.grocery
-                                                  .withValues(alpha: 0.55),
-                                            ),
+                                    ? Image.network(
+                                        item.imageUrl!,
+                                        fit: BoxFit.cover,
+                                        width: double.infinity,
+                                        height: double.infinity,
+                                        errorBuilder: (_, _, _) => Center(
+                                          child: Icon(
+                                            itemIcon,
+                                            size: 36,
+                                            color: AppColors.grocery
+                                                .withValues(alpha: 0.55),
                                           ),
                                         ),
                                       )

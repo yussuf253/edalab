@@ -282,7 +282,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: AppShimmer(
                     child: SizedBox(
-                      height: 100,
+                      height: 108,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         padding: EdgeInsets.symmetric(horizontal: 20),
@@ -304,7 +304,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: SizedBox(
-                    height: 100,
+                    height: 108,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -393,18 +393,17 @@ class _GroceryScreenState extends State<GroceryScreen> {
                                   child:
                                       item.imageUrl != null &&
                                           item.imageUrl!.trim().isNotEmpty
-                                      ? Padding(
-                                          padding: const EdgeInsets.all(8),
-                                          child: Image.network(
-                                            item.imageUrl!,
-                                            fit: BoxFit.contain,
-                                            errorBuilder: (_, _, _) => Center(
-                                              child: Icon(
-                                                itemIcon,
-                                                size: 36,
-                                                color: AppColors.primary
-                                                    .withValues(alpha: 0.55),
-                                              ),
+                                      ? Image.network(
+                                          item.imageUrl!,
+                                          fit: BoxFit.cover,
+                                          width: double.infinity,
+                                          height: double.infinity,
+                                          errorBuilder: (_, _, _) => Center(
+                                            child: Icon(
+                                              itemIcon,
+                                              size: 36,
+                                              color: AppColors.primary
+                                                  .withValues(alpha: 0.55),
                                             ),
                                           ),
                                         )

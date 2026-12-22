@@ -8,6 +8,7 @@ import 'core/providers/connectivity_provider.dart';
 import 'core/providers/city_availability_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/providers/theme_provider.dart';
+import 'core/widgets/brand_splash.dart';
 import 'features/city_gate/screens/city_not_available_screen.dart';
 import 'features/city_gate/widgets/no_internet_alert.dart';
 
@@ -42,7 +43,8 @@ class EdaLabApp extends StatelessWidget {
             // scoped to a single module the way a router-only redirect can.
             // The router redirect (app_router.dart) still runs too, so deep
             // links resolve to a sane place once the gate lifts.
-            return Consumer2<CityAvailabilityProvider, ConnectivityProvider>(
+            return BrandSplashGate(
+              child: Consumer2<CityAvailabilityProvider, ConnectivityProvider>(
               builder: (context, cityProvider, connectivityProvider, _) {
                 final app = cityProvider.isBlocking
                     ? const Directionality(
@@ -65,6 +67,7 @@ class EdaLabApp extends StatelessWidget {
                   ],
                 );
               },
+              ),
             );
           },
         );
