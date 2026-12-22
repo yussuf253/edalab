@@ -23,7 +23,7 @@ migrate_working_dir/
 # is commented out by default.
 #.vscode/
 
-# Local env loader (wraps backend/.env)
+# Local env loader (wraps supabase/.env)
 .env.local.sh
 
 # Flutter/Dart/Pub related

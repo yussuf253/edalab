@@ -240,7 +240,7 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
                                     width: 36,
                                     height: 36,
                                     decoration: BoxDecoration(
-                                      color: AppColors.primarySurface,
+                                      color: AppColors.white,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: const Icon(
@@ -549,7 +549,7 @@ class _RoomCard extends StatelessWidget {
             width: 70,
             height: 70,
             decoration: BoxDecoration(
-              color: AppColors.primarySurface,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(

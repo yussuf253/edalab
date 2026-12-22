@@ -390,10 +390,6 @@ class _RideScreenState extends State<RideScreen> {
                   child: SectionHeader(title: l10n.t('ride.recent_places')),
                 ),
                 _buildRecentPlaces(l10n, savedPlaces),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                  child: _buildPromoBanner(l10n),
-                ),
               ] else
                 const RentContent(),
             ],
@@ -585,7 +581,7 @@ class _RideScreenState extends State<RideScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
@@ -625,81 +621,6 @@ class _RideScreenState extends State<RideScreen> {
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildPromoBanner(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.primarySurface,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isCompact = constraints.maxWidth < 360;
-          final textBlock = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.t('ride.promo_title'),
-                style: AppTextStyles.h4.copyWith(color: AppColors.dark),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.t('ride.promo_subtitle'),
-                style: AppTextStyles.bodySmall.copyWith(color: AppColors.grey),
-              ),
-            ],
-          );
-          final action = GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              AnalyticsService.instance.track(
-                AnalyticsEvents.entityOpened,
-                properties: {
-                  'module': 'ride',
-                  'entity_type': 'promo_offer',
-                  'entity_id': 'ride_promo_claim',
-                  'source': 'ride_screen',
-                },
-              );
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.t('ride.offer_saved'))),
-              );
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-              ),
-              child: Text(
-                l10n.t('ride.claim'),
-                style: AppTextStyles.labelMedium.copyWith(
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-          );
-
-          if (isCompact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [textBlock, const SizedBox(height: 12), action],
-            );
-          }
-
-          return Row(
-            children: [
-              Expanded(child: textBlock),
-              const SizedBox(width: 12),
-              action,
-            ],
-          );
-        },
       ),
     );
   }
@@ -1316,7 +1237,7 @@ class _PlacePickerSheetState extends State<_PlacePickerSheet> {
                                 width: 42,
                                 height: 42,
                                 decoration: BoxDecoration(
-                                  color: AppColors.primarySurface,
+                                  color: AppColors.white,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(place.icon, color: AppColors.ride),
@@ -1433,7 +1354,7 @@ class _QuickRide extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.primarySurface,
+                color: AppColors.white,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, color: AppColors.ride),
@@ -1523,7 +1444,7 @@ class _PlacePickerStatus extends StatelessWidget {
               width: 54,
               height: 54,
               decoration: BoxDecoration(
-                color: AppColors.primarySurface,
+                color: AppColors.white,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(icon, color: AppColors.ride, size: 26),
@@ -1782,7 +1703,7 @@ class _RideModePill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isActive ? AppColors.primarySurface : AppColors.white,
+          color: isActive ? AppColors.white : AppColors.white,
           borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
           border: Border.all(
             color: isActive ? AppColors.primary : AppColors.border,
@@ -1979,7 +1900,7 @@ class _ModuleInfoCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: AppColors.primarySurface,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, color: AppColors.ride, size: 20),

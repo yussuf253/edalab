@@ -555,7 +555,7 @@ class _DetailAppBar extends StatelessWidget {
 
   Widget _placeholder() {
     return Container(
-      color: AppColors.primarySurface,
+      color: AppColors.white,
       child: Center(
         child: Icon(
           _icon,
@@ -611,7 +611,7 @@ class _DateButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.primarySurface,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.border),
         ),

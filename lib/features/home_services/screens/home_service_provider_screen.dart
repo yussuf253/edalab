@@ -195,7 +195,7 @@ class _HomeServiceProviderScreenState extends State<HomeServiceProviderScreen> {
                           width: 92,
                           height: 92,
                           decoration: BoxDecoration(
-                            color: AppColors.primarySurface,
+                            color: AppColors.white,
                             borderRadius: BorderRadius.circular(24),
                           ),
                           child:
@@ -586,7 +586,7 @@ class _HeroPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(

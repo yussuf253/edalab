@@ -407,7 +407,7 @@ class _HomeServiceAppointmentDetailScreenState
                             width: 62,
                             height: 62,
                             decoration: BoxDecoration(
-                              color: AppColors.primarySurface,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Icon(
@@ -445,7 +445,7 @@ class _HomeServiceAppointmentDetailScreenState
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primarySurface,
+                                    color: AppColors.white,
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Text(

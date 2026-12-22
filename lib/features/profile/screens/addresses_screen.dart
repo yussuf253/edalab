@@ -189,7 +189,7 @@ class AddressesScreen extends StatelessWidget {
                         width: 46,
                         height: 46,
                         decoration: const BoxDecoration(
-                          color: AppColors.primarySurface,
+                          color: AppColors.white,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -219,7 +219,7 @@ class AddressesScreen extends StatelessWidget {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.primarySurface,
+                                      color: AppColors.white,
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(

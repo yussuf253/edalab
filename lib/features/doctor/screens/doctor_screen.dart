@@ -290,7 +290,7 @@ class _MainCategoryCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
         decoration: BoxDecoration(
-          color: AppColors.primarySurface,
+          color: const Color(0xFFF0F0F4),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(

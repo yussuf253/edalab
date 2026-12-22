@@ -96,7 +96,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primarySurface,
+                            color: AppColors.white,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
@@ -141,7 +141,7 @@ class _CouponsScreenState extends State<CouponsScreen> {
                         value: ((user?.points ?? 0) / 3000)
                             .clamp(0, 1)
                             .toDouble(),
-                        backgroundColor: AppColors.primarySurface,
+                        backgroundColor: AppColors.white,
                         valueColor: const AlwaysStoppedAnimation(
                           AppColors.primary,
                         ),

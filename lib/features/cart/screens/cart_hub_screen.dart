@@ -137,7 +137,7 @@ class _CartHubScreenState extends State<CartHubScreen> {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: AppColors.primarySurface,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: const Icon(

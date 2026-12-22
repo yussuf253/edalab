@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/utils/contact_launcher.dart';
 import '../../../core/utils/message_launcher.dart';
 import '../../../core/widgets/app_shimmer.dart';
+import '../../../core/widgets/live_delivery_map.dart';
 import '../../../core/widgets/module_screen_app_bar.dart';
 import '../../../core/utils/money_format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -232,6 +232,19 @@ class _ShoppingOrderDetailScreenState extends State<ShoppingOrderDetailScreen> {
                         ),
                       ),
                     ],
+                    if (courier != null &&
+                        !const ['COMPLETED', 'CANCELLED', 'REFUNDED'].contains(
+                          data['status']?.toString().toUpperCase(),
+                        )) ...[
+                      const SizedBox(height: 14),
+                      LiveDeliveryMap(
+                        orderId: widget.orderId,
+                        courierLabel:
+                            courier['name']?.toString() ?? 'Courier',
+                        color: AppColors.shopping,
+                        icon: LucideIcons.scooter,
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     _SectionCard(
                       title: l10n.t('tracking.order_items'),
@@ -400,7 +413,7 @@ class _ShoppingHero extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
       ),

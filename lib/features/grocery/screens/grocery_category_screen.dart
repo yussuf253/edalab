@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -74,9 +73,9 @@ class GroceryCategoryScreen extends StatelessWidget {
               ? (categoriesData as List)
                     .map(
                       (c) => GroceryCategory(
-                        id: (c as Map)['id']?.toString() ?? '',
-                        name: (c as Map)['name']?.toString() ?? '',
-                        iconUrl: (c as Map)['iconKey']?.toString(),
+                        id: c['id']?.toString() ?? '',
+                        name: c['name']?.toString() ?? '',
+                        imageUrl: c['imageUrl']?.toString(),
                       ),
                     )
                     .toList()
@@ -169,20 +168,38 @@ class GroceryCategoryScreen extends StatelessWidget {
                               flex: 3,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: AppColors.primarySurface,
+                                  color: AppColors.white,
                                   borderRadius: const BorderRadius.vertical(
                                     top: Radius.circular(14),
                                   ),
                                 ),
-                                child: Center(
-                                  child: Icon(
-                                    itemIcon,
-                                    size: 36,
-                                    color: AppColors.grocery.withValues(
-                                      alpha: 0.55,
-                                    ),
-                                  ),
-                                ),
+                                child:
+                                    item.imageUrl != null &&
+                                        item.imageUrl!.trim().isNotEmpty
+                                    ? Padding(
+                                        padding: const EdgeInsets.all(6),
+                                        child: Image.network(
+                                          item.imageUrl!,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (_, _, _) => Center(
+                                            child: Icon(
+                                              itemIcon,
+                                              size: 36,
+                                              color: AppColors.grocery
+                                                  .withValues(alpha: 0.55),
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    : Center(
+                                        child: Icon(
+                                          itemIcon,
+                                          size: 36,
+                                          color: AppColors.grocery.withValues(
+                                            alpha: 0.55,
+                                          ),
+                                        ),
+                                      ),
                               ),
                             ),
                             Expanded(

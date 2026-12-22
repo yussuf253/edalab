@@ -168,7 +168,7 @@ class _CarImage extends StatelessWidget {
     return Container(
       width: double.infinity,
       height: height,
-      color: AppColors.primarySurface,
+      color: AppColors.white,
       alignment: Alignment.center,
       child: const Icon(LucideIcons.car, size: 76, color: AppColors.primary),
     );

@@ -209,7 +209,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 decoration: BoxDecoration(
                                   color: notification.isRead
                                       ? AppColors.white
-                                      : AppColors.primarySurface,
+                                      : AppColors.white,
                                   borderRadius: BorderRadius.circular(18),
                                   border: Border.all(
                                     color: notification.isRead

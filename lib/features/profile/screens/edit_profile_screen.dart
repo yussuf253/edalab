@@ -156,7 +156,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     width: 96,
                     height: 96,
                     decoration: BoxDecoration(
-                      color: AppColors.primarySurface,
+                      color: AppColors.white,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: AppColors.primary.withValues(alpha: 0.18),

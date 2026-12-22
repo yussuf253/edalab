@@ -1019,7 +1019,7 @@ class _HomeServiceBookingScreenState extends State<HomeServiceBookingScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: AppColors.primarySurface,
+                                color: AppColors.white,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: AppColors.primary.withValues(alpha: 0.25),
@@ -1413,7 +1413,7 @@ class _HomeServiceBookingScreenState extends State<HomeServiceBookingScreen> {
                                           width: 42,
                                           height: 42,
                                           decoration: BoxDecoration(
-                                            color: AppColors.primarySurface,
+                                            color: AppColors.white,
                                             borderRadius: BorderRadius.circular(
                                               12,
                                             ),
@@ -1501,7 +1501,7 @@ class _HomeServiceBookingScreenState extends State<HomeServiceBookingScreen> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: AppColors.primarySurface,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: Column(

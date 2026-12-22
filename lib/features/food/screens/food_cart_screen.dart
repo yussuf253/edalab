@@ -173,7 +173,7 @@ class _FoodCartScreenState extends State<FoodCartScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Icon(
@@ -210,7 +210,7 @@ class _FoodCartScreenState extends State<FoodCartScreen> {
                         margin: const EdgeInsets.only(bottom: 14),
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Row(
@@ -714,7 +714,7 @@ class _RecommendedFoodCard extends StatelessWidget {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: AppColors.primarySurface,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(

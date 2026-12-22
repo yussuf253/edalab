@@ -67,7 +67,7 @@ class PharmacyNearbyCard extends StatelessWidget {
                   width: double.infinity,
                   height: 70,
                   decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
+                    color: AppColors.white,
                     image: hasArtwork
                         ? DecorationImage(
                             image: NetworkImage(imageUrl!),

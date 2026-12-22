@@ -381,7 +381,7 @@ class _OrbitHero extends StatelessWidget {
             height: size,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.primarySurface,
+              color: AppColors.white,
             ),
           ),
           _ring(size * 0.78, ringColor.withValues(alpha: 0.24)),

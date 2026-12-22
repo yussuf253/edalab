@@ -1,0 +1,33 @@
+{
+  "name": "edalab-supabase-db",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EdaLab database schema, seeds and import scripts (Prisma + Supabase Postgres)",
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts && tsx prisma/importDjiboutiCityListings.ts && tsx prisma/importGroceryCatalog.ts",
+    "db:djibouti-listings": "tsx prisma/importDjiboutiCityListings.ts",
+    "db:grocery": "tsx prisma/importGroceryCatalog.ts",
+    "db:check-health": "tsx scripts/checkHealthServices.ts",
+    "db:backfill-redeem-codes": "tsx scripts/backfill-restaurant-redeem-codes.ts",
+    "db:google-places:extract": "tsx prisma/importGooglePlaces.ts --dry-run",
+    "db:google-places:apply": "tsx prisma/importGooglePlaces.ts --apply --prune",
+    "db:kikidrop:extract": "tsx prisma/importKikiDropRestaurants.ts --dry-run",
+    "db:kikidrop:apply": "tsx prisma/importKikiDropRestaurants.ts --apply --prune",
+    "db:kikidrop-produits:extract": "tsx prisma/importKikidropProduitsPropres.ts --dry-run",
+    "db:kikidrop-produits:apply": "tsx prisma/importKikidropProduitsPropres.ts --apply"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.2",
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.13.11",
+    "prisma": "^6.6.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

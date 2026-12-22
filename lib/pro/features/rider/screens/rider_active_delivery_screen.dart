@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '/pro/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
@@ -5,6 +7,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/live_tracking.dart';
+import '../../../../core/services/rider_location_broadcaster.dart';
 import '../../../../core/utils/contact_launcher.dart';
 import '../../../../features/ride/services/ride_route_service.dart';
 import '../../../../features/ride/utils/ride_map_launcher.dart';
@@ -33,11 +37,23 @@ class _RiderActiveDeliveryScreenState extends State<RiderActiveDeliveryScreen> {
   bool _isLoading = true;
   bool _isUpdating = false;
   String? _error;
+  RiderLocationBroadcaster? _locationBroadcaster;
 
   @override
   void initState() {
     super.initState();
     _loadOrder(forceRefresh: true);
+    _locationBroadcaster = RiderLocationBroadcaster(
+      channelName: deliveryTrackingChannel(widget.orderId),
+      statusProvider: () => _order?['status']?.toString(),
+    );
+    unawaited(_locationBroadcaster!.start());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_locationBroadcaster?.stop());
+    super.dispose();
   }
 
   Future<void> _loadOrder({bool forceRefresh = false}) async {

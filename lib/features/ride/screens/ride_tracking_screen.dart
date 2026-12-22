@@ -8,6 +8,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/services/live_tracking.dart';
 import '../../../core/utils/contact_launcher.dart';
 import '../../../core/utils/message_launcher.dart';
 import '../../../core/widgets/app_shimmer.dart';
@@ -31,6 +32,8 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
   bool _isLoading = true;
   String? _error;
   Timer? _pollTimer;
+  LiveLocationFix? _liveDriverFix;
+  LiveTrackingSubscription? _trackingSub;
 
   @override
   void initState() {
@@ -38,9 +41,26 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
     _rideData = widget.rideData;
     _isLoading = widget.rideData == null;
     _loadRide(forceRefresh: _isLoading);
+    _startLiveTracking();
     _pollTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       _loadRide(forceRefresh: true);
     });
+  }
+
+  Future<void> _startLiveTracking() async {
+    final sub = await LiveTrackingSubscription.subscribe(
+      channelName: rideTrackingChannel(widget.rideId),
+      onLocation: (fix) {
+        if (!mounted) return;
+        setState(() => _liveDriverFix = fix);
+      },
+    );
+    if (!mounted) {
+      await sub?.dispose();
+      return;
+    }
+    _trackingSub = sub;
+    await sub?.requestLocation();
   }
 
   Future<void> _loadRide({bool forceRefresh = true}) async {
@@ -67,6 +87,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
   @override
   void dispose() {
     _pollTimer?.cancel();
+    unawaited(_trackingSub?.dispose());
     super.dispose();
   }
 
@@ -162,19 +183,30 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
               5.2,
           label: destination,
         );
+    final liveFix = _liveDriverFix;
     final driverPoint = driverAssigned
-        ? rideMapPointFromJson(
-                trackingData['driver'],
-                fallbackLabel: driverName,
-                color: AppColors.ride,
-                icon: LucideIcons.car,
-              ) ??
-              interpolateRideMapPoint(
-                from: pickupPoint,
-                to: destinationPoint,
-                progress: _progressForStatus(ride?['status']?.toString()),
-                label: driverName,
-              )
+        ? (liveFix != null
+              ? RideMapPoint(
+                  label: driverName,
+                  latitude: liveFix.latitude,
+                  longitude: liveFix.longitude,
+                  color: AppColors.ride,
+                  icon: LucideIcons.car,
+                )
+              : rideMapPointFromJson(
+                    trackingData['driver'],
+                    fallbackLabel: driverName,
+                    color: AppColors.ride,
+                    icon: LucideIcons.car,
+                  ) ??
+                  interpolateRideMapPoint(
+                    from: pickupPoint,
+                    to: destinationPoint,
+                    progress: _progressForStatus(
+                      ride?['status']?.toString(),
+                    ),
+                    label: driverName,
+                  ))
         : null;
     final routeDetails = trackingData['routeDetails'] is Map
         ? RideRouteDetails.fromJson(
@@ -349,7 +381,7 @@ class _RideTrackingScreenState extends State<RideTrackingScreen> {
                                     width: 50,
                                     height: 50,
                                     decoration: BoxDecoration(
-                                      color: AppColors.primarySurface,
+                                      color: AppColors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: const Icon(

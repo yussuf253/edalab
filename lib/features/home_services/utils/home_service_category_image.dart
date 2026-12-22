@@ -1,9 +1,8 @@
 import 'dart:ui' show Color;
-import '../../../core/constants/app_colors.dart';
 
 /// Light green plate behind the category illustrations. Tiles and headers use
 /// it as their plate so the artwork blends in with no visible square.
-const Color homeServiceCategoryPlateColor = AppColors.primarySurface;
+const Color homeServiceCategoryPlateColor = Color(0xFFF0F0F4);
 
 /// Category art from the handyman illustration set, matched on slug/name.
 String? homeServiceCategoryImage(String slug, String name) {

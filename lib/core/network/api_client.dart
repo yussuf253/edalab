@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../storage/app_preferences.dart';
 import 'supabase_gateway.dart';
+import 'response_cache.dart';
+import 'cache_invalidation.dart';
 
 enum ApiSessionScope { user, pro }
 
@@ -13,6 +15,9 @@ typedef BannedCallback = void Function(String? banReason);
 class ApiClient {
   static const _defaultPort = '5050';
   static const Duration _defaultCacheDuration = Duration(minutes: 5);
+  static const Duration _catalogCacheDuration = Duration(minutes: 20);
+  static const Duration _modulesCacheDuration = Duration(minutes: 10);
+  static const int _maxMemoryEntries = 300;
   static const String _configuredBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'https://edalab.onrender.com/api',
@@ -82,6 +87,7 @@ class ApiClient {
   }) async {
     _sessionScope = scope;
     _token = await _readPersistedToken();
+    await ResponseCache.instance.ensureInitialized();
   }
 
   static Future<void> warmUpBackend({bool force = false}) async {
@@ -445,9 +451,26 @@ class ApiClient {
     return value;
   }
 
+  static bool _keyMatchesPrefix(String key, String prefix) =>
+      key.contains('|$prefix|') ||
+      key.contains('|$prefix?') ||
+      key.contains('|$prefix/');
+
   static void clearCache() {
     _getCache.clear();
     _pendingGets.clear();
+    ResponseCache.instance.clear();
+  }
+
+  static void _invalidateAfterMutation(String endpoint) {
+    final prefixes = invalidationPrefixesForMutation(endpoint);
+    if (prefixes == null) {
+      clearCache();
+      return;
+    }
+    for (final prefix in prefixes) {
+      invalidateCache(prefix);
+    }
   }
 
   static void invalidateCache([String? endpointPrefix]) {
@@ -457,26 +480,65 @@ class ApiClient {
     }
 
     final matchingKeys = _getCache.keys
-        .where(
-          (key) =>
-              key.contains('|$endpointPrefix|') ||
-              key.contains('|$endpointPrefix?'),
-        )
+        .where((key) => _keyMatchesPrefix(key, endpointPrefix))
         .toList();
     for (final key in matchingKeys) {
       _getCache.remove(key);
+    }
+    unawaited(ResponseCache.instance.removeByPrefix(endpointPrefix));
+  }
+
+  static Duration _resolveCacheDuration(
+    String endpoint,
+    Duration? override,
+  ) {
+    if (override != null) return override;
+    if (endpoint.startsWith('/modules')) return _modulesCacheDuration;
+    if (endpoint.startsWith('/catalog/') ||
+        endpoint.startsWith('/promotions') ||
+        endpoint.startsWith('/banners') ||
+        endpoint.startsWith('/categories') ||
+        endpoint.startsWith('/cities') ||
+        endpoint.startsWith('/zones')) {
+      return _catalogCacheDuration;
+    }
+    return _defaultCacheDuration;
+  }
+
+  static bool _isPersistable(String endpoint) {
+    final lower = endpoint.toLowerCase();
+    if (lower.startsWith('/health')) return false;
+    if (lower.startsWith('/auth')) return false;
+    return true;
+  }
+
+  static void _storeResponse(
+    String cacheKey,
+    String body, {
+    required bool persist,
+  }) {
+    _getCache[cacheKey] = _CachedResponse(
+      body: body,
+      cachedAt: DateTime.now(),
+    );
+    while (_getCache.length > _maxMemoryEntries) {
+      _getCache.remove(_getCache.keys.first);
+    }
+    if (persist) {
+      unawaited(ResponseCache.instance.write(cacheKey, body));
     }
   }
 
   static Future<dynamic> get(
     String endpoint, {
-    Duration cacheDuration = _defaultCacheDuration,
+    Duration? cacheDuration,
     bool forceRefresh = false,
   }) async {
+    final effectiveDuration = _resolveCacheDuration(endpoint, cacheDuration);
     final cacheKey = _cacheKey(endpoint);
     if (!forceRefresh) {
       final cached = _getCache[cacheKey];
-      if (cached != null && !cached.isExpired(cacheDuration)) {
+      if (cached != null && !cached.isExpired(effectiveDuration)) {
         return _decodeBody(cached.body);
       }
 
@@ -484,21 +546,44 @@ class ApiClient {
       if (pending != null) {
         return pending.then(_cloneDecodedData);
       }
+
+      // Memory miss: load the last saved response from disk so a fresh app
+      // start shows data at once instead of a spinner.
+      final persisted = await ResponseCache.instance.read(cacheKey);
+      if (persisted != null) {
+        _getCache[cacheKey] = _CachedResponse(
+          body: persisted.body,
+          cachedAt: persisted.cachedAt,
+        );
+        if (!persisted.isExpired(effectiveDuration)) {
+          return _decodeBody(persisted.body);
+        }
+      }
+
+      final pendingAfterDisk = _pendingGets[cacheKey];
+      if (pendingAfterDisk != null) {
+        return pendingAfterDisk.then(_cloneDecodedData);
+      }
     }
 
-    final future = _performGet(endpoint, cacheKey);
+    final future = _performGet(
+      endpoint,
+      cacheKey,
+      persist: _isPersistable(endpoint),
+    );
     _pendingGets[cacheKey] = future;
 
     try {
       return await future;
     } catch (error) {
       if (!forceRefresh && isConnectionError(error)) {
-        final staleCached = _getCache[cacheKey];
-        if (staleCached != null) {
+        var staleBody = _getCache[cacheKey]?.body;
+        staleBody ??= (await ResponseCache.instance.read(cacheKey))?.body;
+        if (staleBody != null) {
           if (kDebugMode) {
             debugPrint('Serving stale cache for GET $endpoint after timeout.');
           }
-          return _decodeBody(staleCached.body);
+          return _decodeBody(staleBody);
         }
       }
       rethrow;
@@ -548,14 +633,15 @@ class ApiClient {
     );
   }
 
-  static Future<dynamic> _performGet(String endpoint, String cacheKey) async {
+  static Future<dynamic> _performGet(
+    String endpoint,
+    String cacheKey, {
+    bool persist = true,
+  }) async {
     final gatewayResult = await _tryGateway('GET', endpoint);
     if (!identical(gatewayResult, _gatewayMiss)) {
       final encoded = json.encode(gatewayResult);
-      _getCache[cacheKey] = _CachedResponse(
-        body: encoded,
-        cachedAt: DateTime.now(),
-      );
+      _storeResponse(cacheKey, encoded, persist: persist);
       return _decodeBody(encoded);
     }
     if (SupabaseGateway.isActive) _throwUnrouted('GET', endpoint);
@@ -594,10 +680,7 @@ class ApiClient {
     }
 
     if (response.statusCode == 200) {
-      _getCache[cacheKey] = _CachedResponse(
-        body: response.body,
-        cachedAt: DateTime.now(),
-      );
+      _storeResponse(cacheKey, response.body, persist: persist);
       return _decodeBody(response.body);
     } else if (response.statusCode == 403) {
       final body = response.body.trim();
@@ -633,7 +716,7 @@ class ApiClient {
   ) async {
     final gatewayResult = await _tryGateway('POST', endpoint, data: data);
     if (!identical(gatewayResult, _gatewayMiss)) {
-      clearCache();
+      _invalidateAfterMutation(endpoint);
       return _decodeBody(json.encode(gatewayResult));
     }
     if (SupabaseGateway.isActive) _throwUnrouted('POST', endpoint);
@@ -654,7 +737,7 @@ class ApiClient {
     }
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      clearCache();
+      _invalidateAfterMutation(endpoint);
       return _decodeBody(response.body);
     } else if (response.statusCode == 403) {
       final errorDecoded = json.decode(response.body);
@@ -678,7 +761,7 @@ class ApiClient {
   ) async {
     final gatewayResult = await _tryGateway('PATCH', endpoint, data: data);
     if (!identical(gatewayResult, _gatewayMiss)) {
-      clearCache();
+      _invalidateAfterMutation(endpoint);
       return _decodeBody(json.encode(gatewayResult));
     }
     if (SupabaseGateway.isActive) _throwUnrouted('PATCH', endpoint);
@@ -699,7 +782,7 @@ class ApiClient {
     }
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      clearCache();
+      _invalidateAfterMutation(endpoint);
       return _decodeBody(response.body);
     } else if (response.statusCode == 403) {
       final errorDecoded = json.decode(response.body);
@@ -720,7 +803,7 @@ class ApiClient {
   static Future<dynamic> delete(String endpoint) async {
     final gatewayResult = await _tryGateway('DELETE', endpoint);
     if (!identical(gatewayResult, _gatewayMiss)) {
-      clearCache();
+      _invalidateAfterMutation(endpoint);
       if (gatewayResult == null) return null;
       return _decodeBody(json.encode(gatewayResult));
     }
@@ -738,7 +821,7 @@ class ApiClient {
     }
 
     if (response.statusCode == 200 || response.statusCode == 204) {
-      clearCache();
+      _invalidateAfterMutation(endpoint);
       if (response.body.isEmpty) {
         return null;
       }

@@ -35,13 +35,14 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   bool _isLoading = true;
   final TextEditingController _notesController = TextEditingController();
 
-  final _dates = [
-    ('Mon', '22'),
-    ('Tue', '23'),
-    ('Wed', '24'),
-    ('Thu', '25'),
-    ('Fri', '26'),
-    ('Sat', '27'),
+  final List<int> _dates = const [22, 23, 24, 25, 26, 27];
+  static const List<String> _weekdayKeys = [
+    'doctor_booking.weekday_mon',
+    'doctor_booking.weekday_tue',
+    'doctor_booking.weekday_wed',
+    'doctor_booking.weekday_thu',
+    'doctor_booking.weekday_fri',
+    'doctor_booking.weekday_sat',
   ];
   final _times = [
     '09:00',
@@ -187,7 +188,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySurface,
+                        color: AppColors.white,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
@@ -279,7 +280,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.primarySurface,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -289,7 +290,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                     _Row(
                       l10n.t('doctor_booking.mode'),
                       doctor.careModes.isNotEmpty
-                          ? doctor.careModes.first
+                          ? l10n.careModeLabel(doctor.careModes.first)
                           : l10n.t('doctor_booking.home_visit'),
                     ),
                     _Row(
@@ -417,7 +418,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   separatorBuilder: (_, _) => const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     final selected = _selectedDate == index;
-                    final date = _dates[index];
+                    final day = _dates[index];
                     return GestureDetector(
                       onTap: () => setState(() => _selectedDate = index),
                       child: AnimatedContainer(
@@ -434,7 +435,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              date.$1,
+                              l10n.t(_weekdayKeys[index]),
                               style: AppTextStyles.caption.copyWith(
                                 color: selected
                                     ? Colors.white60
@@ -443,7 +444,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              date.$2,
+                              '$day',
                               style: AppTextStyles.h4.copyWith(
                                 color: selected
                                     ? AppColors.white
@@ -510,7 +511,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.primarySurface,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
@@ -523,11 +524,19 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                     ),
                     _Row(
                       l10n.t('doctor_booking.date'),
-                      '${_dates[_selectedDate].$1}, Mar ${_dates[_selectedDate].$2}, 2026',
+                      l10n.t(
+                        'doctor_booking.date_value',
+                        params: {
+                          'weekday': l10n.t(_weekdayKeys[_selectedDate]),
+                          'day': '${_dates[_selectedDate]}',
+                          'month': l10n.t('doctor_booking.month_march'),
+                          'year': '2026',
+                        },
+                      ),
                     ),
                     _Row(
                       l10n.t('doctor_booking.time'),
-                      '${_times[_selectedTime]} AM',
+                      '${_times[_selectedTime]} ${l10n.t('doctor_booking.time_am')}',
                     ),
                     _Row(
                       doctor.isDoctorProvider
@@ -596,7 +605,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                     final selectedDate = DateTime.utc(
                       2026,
                       3,
-                      int.parse(_dates[_selectedDate].$2),
+                      _dates[_selectedDate],
                     );
                     final endpoint = doctor.isDoctorProvider
                         ? '/appointments'
@@ -604,21 +613,41 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                     final manualNotes = _notesController.text.trim();
                     final requestNotes = doctor.isDoctorProvider
                         ? (manualNotes.isEmpty
-                              ? 'Doctor appointment booked via EdaLab Super App'
+                              ? l10n.t('doctor_booking.note_doctor_booking')
                               : manualNotes)
                         : [
-                            'Home care booking via EdaLab Super App',
-                            'Plan: ${homeCarePlanOptions[_selectedCarePlan]}',
-                            'Goal: ${homeCareGoalOptions[_selectedCareGoal]}',
-                            'Arrival: ${homeCareArrivalOptions[_selectedArrival]}',
+                            l10n.t('doctor_booking.note_home_care_booking'),
+                            l10n.t(
+                              'doctor_booking.note_plan',
+                              params: {
+                                'value': homeCarePlanOptions[_selectedCarePlan],
+                              },
+                            ),
+                            l10n.t(
+                              'doctor_booking.note_goal',
+                              params: {
+                                'value': homeCareGoalOptions[_selectedCareGoal],
+                              },
+                            ),
+                            l10n.t(
+                              'doctor_booking.note_arrival',
+                              params: {
+                                'value':
+                                    homeCareArrivalOptions[_selectedArrival],
+                              },
+                            ),
                             if (manualNotes.isNotEmpty)
-                              'Patient notes: $manualNotes',
+                              l10n.t(
+                                'doctor_booking.note_patient_notes',
+                                params: {'value': manualNotes},
+                              ),
                           ].join(' • ');
                     final appointment = await ApiClient.post(endpoint, {
                       'userId': auth.user!.id,
                       'doctorId': doctor.id,
                       'date': selectedDate.toIso8601String(),
-                      'timeSlot': '${_times[_selectedTime]} AM',
+                      'timeSlot':
+                          '${_times[_selectedTime]} ${l10n.t('doctor_booking.time_am')}',
                       'type': doctor.isDoctorProvider
                           ? ['video', 'chat', 'in_person'][_selectedType]
                           : [
@@ -850,7 +879,7 @@ class _ContactInfoRow extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: AppColors.primarySurface,
+            color: AppColors.white,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, size: 20, color: AppColors.doctor),

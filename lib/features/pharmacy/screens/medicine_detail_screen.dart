@@ -148,7 +148,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
                       width: 150,
                       height: 150,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySurface,
+                        color: AppColors.white,
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: const Icon(

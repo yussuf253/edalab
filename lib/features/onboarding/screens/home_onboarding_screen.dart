@@ -411,7 +411,7 @@ class _HomeOrbitHero extends StatelessWidget {
             child: Container(
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.primarySurface,
+                color: AppColors.white,
               ),
             ),
           ),

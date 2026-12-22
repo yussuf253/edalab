@@ -170,7 +170,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primarySurface,
+                                    color: AppColors.white,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(

@@ -383,7 +383,7 @@ class _FoodDishDetailScreenState extends State<FoodDishDetailScreen> {
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primarySurface,
+                                  color: AppColors.white,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
@@ -462,7 +462,7 @@ class _FoodDishDetailScreenState extends State<FoodDishDetailScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? AppColors.primarySurface
+                                        ? AppColors.white
                                         : AppColors.white,
                                     borderRadius: BorderRadius.circular(18),
                                     border: Border.all(

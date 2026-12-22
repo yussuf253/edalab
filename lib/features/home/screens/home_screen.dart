@@ -229,8 +229,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       SectionHeader(title: l10n.t('home.top_offers')),
                       const SizedBox(height: 12),
                       _TopOffersCarousel(moduleIds: offerBannerModules),
-                      const SizedBox(height: 10),
-                      const _HomeOfferDots(),
                     ],
                   ),
                 ),
@@ -631,30 +629,64 @@ class _HomeScreenState extends State<HomeScreen> {
 /// an "Order Now" link and the module artwork on the right side.
 /// Swipeable Top Offers banners. Each card is narrower than the screen so the
 /// next module peeks in from the right.
-class _TopOffersCarousel extends StatelessWidget {
+class _TopOffersCarousel extends StatefulWidget {
   const _TopOffersCarousel({required this.moduleIds});
 
   final List<String> moduleIds;
 
   @override
+  State<_TopOffersCarousel> createState() => _TopOffersCarouselState();
+}
+
+class _TopOffersCarouselState extends State<_TopOffersCarousel> {
+  int _activeIndex = 0;
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 124,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final cardWidth = (constraints.maxWidth * 0.82).clamp(220.0, 340.0);
-          return ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: moduleIds.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (context, index) => SizedBox(
-              width: cardWidth,
-              child: _TopOffersBanner(moduleId: moduleIds[index]),
-            ),
-          );
-        },
-      ),
+    final count = widget.moduleIds.length;
+    return Column(
+      children: [
+        SizedBox(
+          height: 124,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final cardWidth = (constraints.maxWidth * 0.82).clamp(
+                220.0,
+                340.0,
+              );
+              final step = cardWidth + 12;
+              return NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification is ScrollUpdateNotification ||
+                      notification is ScrollEndNotification) {
+                    final index = (notification.metrics.pixels / step)
+                        .round()
+                        .clamp(0, count - 1);
+                    if (index != _activeIndex) {
+                      setState(() => _activeIndex = index);
+                    }
+                  }
+                  return false;
+                },
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: count,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) => SizedBox(
+                    width: cardWidth,
+                    child: _TopOffersBanner(moduleId: widget.moduleIds[index]),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        if (count > 1) ...[
+          const SizedBox(height: 10),
+          _HomeOfferDots(count: count, activeIndex: _activeIndex),
+        ],
+      ],
     );
   }
 }
@@ -2695,20 +2727,26 @@ class _QuickActionCard extends StatelessWidget {
 
 /// Small carousel dots under the Top Offers banner.
 class _HomeOfferDots extends StatelessWidget {
-  const _HomeOfferDots();
+  const _HomeOfferDots({required this.count, required this.activeIndex});
+
+  final int count;
+  final int activeIndex;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (var i = 0; i < 4; i++) ...[
+        for (var i = 0; i < count; i++) ...[
           if (i > 0) const SizedBox(width: 6),
-          Container(
-            width: i == 0 ? 16 : 6,
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: i == activeIndex ? 16 : 6,
             height: 6,
             decoration: BoxDecoration(
-              color: i == 0 ? AppColors.primary : AppColors.lightGrey,
+              color: i == activeIndex
+                  ? AppColors.primary
+                  : AppColors.lightGrey,
               borderRadius: BorderRadius.circular(999),
             ),
           ),

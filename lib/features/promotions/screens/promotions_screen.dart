@@ -116,7 +116,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySurface,
+                        color: AppColors.white,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(

@@ -1,10 +1,9 @@
 class GroceryCategory {
   final String id;
   final String name;
-  final String?
-  iconUrl; // Or IconData if preferred, but string works for sample
+  final String? imageUrl;
 
-  GroceryCategory({required this.id, required this.name, this.iconUrl});
+  GroceryCategory({required this.id, required this.name, this.imageUrl});
 }
 
 class GroceryModel {

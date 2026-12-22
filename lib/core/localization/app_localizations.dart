@@ -47,6 +47,43 @@ class AppLocalizations {
     return output;
   }
 
+  /// Translates a care mode stored in `Doctor.careModesJson` (for example
+  /// "Home Visit" or a value saved by the Pro app in the user's language).
+  String careModeLabel(String value) {
+    final normalized = value.trim().toLowerCase().replaceAll('_', ' ');
+    switch (normalized) {
+      case 'home visit':
+        return t('doctor_booking.home_visit');
+      case 'clinic visit':
+        return t('doctor_booking.clinic_visit');
+      case 'video call':
+      case 'video consultation':
+      case 'video':
+        return t('doctor_booking.video_call');
+      case 'chat':
+        return t('doctor_booking.chat');
+      case 'in person':
+        return t('doctor_booking.in_person');
+      case 'phone advice':
+        return t('doctor_booking.phone_advice');
+      case 'video support':
+        return t('doctor_booking.video_support');
+      default:
+        return value;
+    }
+  }
+
+  String doctorProfessionLabel({
+    required bool isDoctorProvider,
+    required bool isNurse,
+    required bool isTherapist,
+  }) {
+    if (isNurse) return t('doctor.profession_home_nurse');
+    if (isTherapist) return t('doctor.profession_therapist');
+    if (isDoctorProvider) return t('doctor.profession_doctor');
+    return t('doctor.profession_care_specialist');
+  }
+
   String moduleLabel(NotificationModule module) {
     switch (module) {
       case NotificationModule.messages:
@@ -1294,6 +1331,16 @@ class AppLocalizations {
           'Try a different category or search term to see more professionals.',
       'doctor.home_care_open_details': 'Details',
       'doctor.home_care_book_now': 'Book Now',
+      'doctor.all_care': 'All',
+      'doctor.nursing': 'Nursing',
+      'doctor.physio': 'Physiotherapy',
+      'doctor.elderly': 'Elderly Care',
+      'doctor.recovery': 'Post-op Recovery',
+      'doctor.mental': 'Mental Health',
+      'doctor.profession_doctor': 'Doctor',
+      'doctor.profession_home_nurse': 'Home Nurse',
+      'doctor.profession_therapist': 'Therapist',
+      'doctor.profession_care_specialist': 'Care Specialist',
       'home_services.title': 'Home Services',
       'home_services.search_hint': 'Search cleaning, plumbing, beauty...',
       'home_services.hero_title': 'Home services on demand',
@@ -1547,6 +1594,24 @@ class AppLocalizations {
       'doctor_booking.service': 'Service',
       'doctor_booking.mode': 'Mode',
       'doctor_booking.home_visit': 'Home Visit',
+      'doctor_booking.clinic_visit': 'Clinic Visit',
+      'doctor_booking.weekday_mon': 'Mon',
+      'doctor_booking.weekday_tue': 'Tue',
+      'doctor_booking.weekday_wed': 'Wed',
+      'doctor_booking.weekday_thu': 'Thu',
+      'doctor_booking.weekday_fri': 'Fri',
+      'doctor_booking.weekday_sat': 'Sat',
+      'doctor_booking.month_march': 'March',
+      'doctor_booking.date_value': '{weekday}, {day} {month} {year}',
+      'doctor_booking.time_am': 'AM',
+      'doctor_booking.note_doctor_booking':
+          'Doctor appointment booked via EdaLab Super App',
+      'doctor_booking.note_home_care_booking':
+          'Home care booking via EdaLab Super App',
+      'doctor_booking.note_plan': 'Plan: {value}',
+      'doctor_booking.note_goal': 'Goal: {value}',
+      'doctor_booking.note_arrival': 'Arrival: {value}',
+      'doctor_booking.note_patient_notes': 'Patient notes: {value}',
       'doctor_booking.consultation_fee': 'Consultation Fee',
       'doctor_booking.appointment_type': 'Appointment Type',
       'doctor_booking.service_mode': 'Service Mode',
@@ -2318,7 +2383,8 @@ class AppLocalizations {
       'home.offer_title_ride': 'Réservez un trajet en quelques secondes',
       'home.offer_title_parcel': 'Envoyez vos colis dans la ville',
       'home.offer_title_doctor': 'Des médecins et des soins à domicile',
-      'home.offer_title_home_services': 'Des pros de confiance pour votre maison',
+      'home.offer_title_home_services':
+          'Des pros de confiance pour votre maison',
       'home.offer_title_hotel': 'Trouvez un logement',
       'home.offer_title_laundry': 'Lavage, pliage et livraison',
       'home.offer_title_shopping': 'Les tendances du monde entier',
@@ -3074,6 +3140,16 @@ class AppLocalizations {
           'Essayez une autre catégorie ou un autre terme de recherche.',
       'doctor.home_care_open_details': 'Détails',
       'doctor.home_care_book_now': 'Réserver',
+      'doctor.all_care': 'Tous',
+      'doctor.nursing': 'Soins infirmiers',
+      'doctor.physio': 'Kinésithérapie',
+      'doctor.elderly': 'Soins aux aînés',
+      'doctor.recovery': 'Récupération post-opératoire',
+      'doctor.mental': 'Santé mentale',
+      'doctor.profession_doctor': 'Médecin',
+      'doctor.profession_home_nurse': 'Infirmier à domicile',
+      'doctor.profession_therapist': 'Kinésithérapeute',
+      'doctor.profession_care_specialist': 'Spécialiste des soins',
       'home_services.title': 'Services maison',
       'home_services.search_hint': 'Rechercher nettoyage, plomberie, beauté...',
       'home_services.hero_title': 'Services à domicile à la demande',
@@ -3341,6 +3417,60 @@ class AppLocalizations {
       'doctor_booking.whatsapp_redirect_title': 'Continuer sur WhatsApp',
       'doctor_booking.whatsapp_redirect_subtitle':
           'Nous allons ouvrir WhatsApp pour que vous puissiez convenir directement avec ce médecin de l\'horaire et des détails de la consultation.',
+      'doctor_booking.loading': 'Chargement du profil',
+      'doctor_booking.contact_doctor': 'Contacter le médecin',
+      'doctor_booking.direct_contact': 'Contact direct avec le médecin',
+      'doctor_booking.direct_contact_subtitle':
+          'Ce médecin n\'est pas encore inscrit dans l\'application. Contactez-le directement pour convenir de l\'heure et des détails de la consultation.',
+      'doctor_booking.phone': 'Téléphone',
+      'doctor_booking.whatsapp': 'WhatsApp',
+      'doctor_booking.not_available': 'Non disponible',
+      'doctor_booking.provider': 'Prestataire',
+      'doctor_booking.service': 'Service',
+      'doctor_booking.mode': 'Mode',
+      'doctor_booking.home_visit': 'Visite à domicile',
+      'doctor_booking.clinic_visit': 'Visite à la clinique',
+      'doctor_booking.appointment_type': 'Type de rendez-vous',
+      'doctor_booking.service_mode': 'Mode de service',
+      'doctor_booking.video_call': 'Appel vidéo',
+      'doctor_booking.chat': 'Chat',
+      'doctor_booking.in_person': 'En personne',
+      'doctor_booking.phone_advice': 'Conseil par téléphone',
+      'doctor_booking.video_support': 'Assistance vidéo',
+      'doctor_booking.select_date': 'Choisir la date',
+      'doctor_booking.select_time': 'Choisir l\'heure',
+      'doctor_booking.notes_optional': 'Notes (facultatif)',
+      'doctor_booking.notes_hint':
+          'Décrivez vos symptômes ou le motif de la visite...',
+      'doctor_booking.doctor': 'Médecin',
+      'doctor_booking.professional': 'Professionnel',
+      'doctor_booking.date': 'Date',
+      'doctor_booking.time': 'Heure',
+      'doctor_booking.type': 'Type',
+      'doctor_booking.fee': 'Frais',
+      'doctor_booking.confirm_booking': 'Confirmer la réservation',
+      'doctor_booking.login_required':
+          'Veuillez vous connecter pour confirmer votre rendez-vous.',
+      'doctor_booking.appointment_scheduled': 'Rendez-vous planifié',
+      'doctor_booking.care_service_scheduled': 'Service de soin planifié',
+      'doctor_booking.failed': 'Échec de la réservation : {error}',
+      'doctor_booking.weekday_mon': 'Lun',
+      'doctor_booking.weekday_tue': 'Mar',
+      'doctor_booking.weekday_wed': 'Mer',
+      'doctor_booking.weekday_thu': 'Jeu',
+      'doctor_booking.weekday_fri': 'Ven',
+      'doctor_booking.weekday_sat': 'Sam',
+      'doctor_booking.month_march': 'mars',
+      'doctor_booking.date_value': '{weekday}, {day} {month} {year}',
+      'doctor_booking.time_am': 'AM',
+      'doctor_booking.note_doctor_booking':
+          'Rendez-vous médical réservé via EdaLab Super App',
+      'doctor_booking.note_home_care_booking':
+          'Réservation de soin à domicile via EdaLab Super App',
+      'doctor_booking.note_plan': 'Plan : {value}',
+      'doctor_booking.note_goal': 'Objectif : {value}',
+      'doctor_booking.note_arrival': 'Arrivée : {value}',
+      'doctor_booking.note_patient_notes': 'Notes du patient : {value}',
       'hotel_detail.about': 'À propos',
       'hotel_detail.amenities': 'Équipements',
       'hotel_detail.available_rooms': 'Chambres disponibles',
@@ -4563,6 +4693,16 @@ class AppLocalizations {
           'جرّب فئة أخرى أو غيّر عبارة البحث لعرض نتائج أكثر.',
       'doctor.home_care_open_details': 'التفاصيل',
       'doctor.home_care_book_now': 'احجز الآن',
+      'doctor.all_care': 'الكل',
+      'doctor.nursing': 'التمريض',
+      'doctor.physio': 'العلاج الطبيعي',
+      'doctor.elderly': 'رعاية كبار السن',
+      'doctor.recovery': 'التعافي بعد العملية',
+      'doctor.mental': 'الصحة النفسية',
+      'doctor.profession_doctor': 'طبيب',
+      'doctor.profession_home_nurse': 'ممرض منزلي',
+      'doctor.profession_therapist': 'معالج طبيعي',
+      'doctor.profession_care_specialist': 'مختص رعاية',
       'home_services.title': 'الخدمات المنزلية',
       'home_services.search_hint': 'ابحث عن التنظيف والسباكة والجمال...',
       'home_services.hero_title': 'خدمات منزلية عند الطلب',
@@ -4817,6 +4957,58 @@ class AppLocalizations {
       'doctor_booking.whatsapp_redirect_title': 'المتابعة عبر واتساب',
       'doctor_booking.whatsapp_redirect_subtitle':
           'سنفتح واتساب لتتفق مباشرة مع هذا الطبيب على موعد الاستشارة والتفاصيل.',
+      'doctor_booking.loading': 'جارٍ تحميل الملف الشخصي',
+      'doctor_booking.contact_doctor': 'تواصل مع الطبيب',
+      'doctor_booking.direct_contact': 'تواصل مباشر مع الطبيب',
+      'doctor_booking.direct_contact_subtitle':
+          'هذا الطبيب غير مسجل في التطبيق بعد. تواصل معه مباشرة لتحديد وقت الاستشارة وتفاصيلها.',
+      'doctor_booking.phone': 'الهاتف',
+      'doctor_booking.whatsapp': 'واتساب',
+      'doctor_booking.not_available': 'غير متاح',
+      'doctor_booking.provider': 'مقدم الخدمة',
+      'doctor_booking.service': 'الخدمة',
+      'doctor_booking.mode': 'النمط',
+      'doctor_booking.home_visit': 'زيارة منزلية',
+      'doctor_booking.clinic_visit': 'زيارة العيادة',
+      'doctor_booking.appointment_type': 'نوع الموعد',
+      'doctor_booking.service_mode': 'نمط الخدمة',
+      'doctor_booking.video_call': 'مكالمة فيديو',
+      'doctor_booking.chat': 'محادثة',
+      'doctor_booking.in_person': 'في العيادة',
+      'doctor_booking.phone_advice': 'استشارة هاتفية',
+      'doctor_booking.video_support': 'دعم بالفيديو',
+      'doctor_booking.select_date': 'اختر التاريخ',
+      'doctor_booking.select_time': 'اختر الوقت',
+      'doctor_booking.notes_optional': 'ملاحظات (اختياري)',
+      'doctor_booking.notes_hint': 'اشرح الأعراض أو سبب الزيارة...',
+      'doctor_booking.doctor': 'الطبيب',
+      'doctor_booking.professional': 'المختص',
+      'doctor_booking.date': 'التاريخ',
+      'doctor_booking.time': 'الوقت',
+      'doctor_booking.type': 'النوع',
+      'doctor_booking.fee': 'الرسوم',
+      'doctor_booking.confirm_booking': 'تأكيد الحجز',
+      'doctor_booking.login_required': 'يرجى تسجيل الدخول لتأكيد موعدك.',
+      'doctor_booking.appointment_scheduled': 'تم جدولة الموعد',
+      'doctor_booking.care_service_scheduled': 'تم جدولة خدمة الرعاية',
+      'doctor_booking.failed': 'تعذر الحجز: {error}',
+      'doctor_booking.weekday_mon': 'إثنين',
+      'doctor_booking.weekday_tue': 'ثلاثاء',
+      'doctor_booking.weekday_wed': 'أربعاء',
+      'doctor_booking.weekday_thu': 'خميس',
+      'doctor_booking.weekday_fri': 'جمعة',
+      'doctor_booking.weekday_sat': 'سبت',
+      'doctor_booking.month_march': 'مارس',
+      'doctor_booking.date_value': '{weekday}، {day} {month} {year}',
+      'doctor_booking.time_am': 'ص',
+      'doctor_booking.note_doctor_booking':
+          'تم حجز موعد طبي عبر EdaLab Super App',
+      'doctor_booking.note_home_care_booking':
+          'تم حجز رعاية منزلية عبر EdaLab Super App',
+      'doctor_booking.note_plan': 'الخطة: {value}',
+      'doctor_booking.note_goal': 'الهدف: {value}',
+      'doctor_booking.note_arrival': 'الوصول: {value}',
+      'doctor_booking.note_patient_notes': 'ملاحظات المريض: {value}',
       'hotel_detail.about': 'نبذة',
       'hotel_detail.amenities': 'المرافق',
       'hotel_detail.available_rooms': 'الغرف المتاحة',

@@ -188,7 +188,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
                     height: 112,
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
-                      color: AppColors.primarySurface,
+                      color: AppColors.white,
                       image: const DecorationImage(
                         image: AssetImage(
                           'assets/images/headers/header_ecommerce.png',
@@ -464,7 +464,7 @@ class _AliExpressGridCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 child: Container(
                   width: double.infinity,
-                  color: AppColors.primarySurface,
+                  color: AppColors.white,
                   child: hasImage
                       ? Image.network(
                           product.images.first,

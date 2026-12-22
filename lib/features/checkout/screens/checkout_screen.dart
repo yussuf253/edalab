@@ -186,7 +186,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       decoration: BoxDecoration(
                         color: moduleType == 'food'
                             ? AppColors.foodBg
-                            : AppColors.primarySurface,
+                            : AppColors.white,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
@@ -246,7 +246,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 decoration: BoxDecoration(
                                   color: moduleType == 'food'
                                       ? AppColors.foodBg
-                                      : AppColors.primarySurface,
+                                      : AppColors.white,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Icon(
@@ -350,7 +350,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           height: 44,
                           decoration: BoxDecoration(
                             color: sel
-                                ? AppColors.primarySurface
+                                ? AppColors.white
                                 : AppColors.extraLightGrey,
                             borderRadius: BorderRadius.circular(14),
                           ),

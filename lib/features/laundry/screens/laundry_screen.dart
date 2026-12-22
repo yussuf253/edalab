@@ -94,7 +94,7 @@ class _LaundryScreenState extends State<LaundryScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: AppColors.primarySurface,
+                  color: AppColors.white,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: AppColors.laundry.withValues(alpha: 0.16),
@@ -302,7 +302,7 @@ class _LaundryScreenState extends State<LaundryScreen> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(

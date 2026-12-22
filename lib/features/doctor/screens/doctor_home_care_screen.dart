@@ -50,35 +50,35 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
       labelKey: 'doctor.nursing',
       icon: LucideIcons.briefcaseMedical,
       color: AppColors.primary,
-      keywords: ['nursing', 'wound', 'injection'],
+      keywords: ['nursing', 'wound', 'injection', 'infirm', 'soin', 'تمريض'],
     ),
     _HomeCareCategory(
       id: 'physio',
       labelKey: 'doctor.physio',
       icon: LucideIcons.accessibility,
       color: AppColors.secondary,
-      keywords: ['physio', 'therapy', 'rehab', 'kine'],
+      keywords: ['physio', 'therapy', 'rehab', 'kine', 'kiné', 'علاج طبيعي'],
     ),
     _HomeCareCategory(
       id: 'elderly',
       labelKey: 'doctor.elderly',
       icon: LucideIcons.personStanding,
       color: AppColors.hotel,
-      keywords: ['elderly', 'senior', 'monitoring'],
+      keywords: ['elderly', 'senior', 'monitoring', 'âgé', 'aîné', 'كبار'],
     ),
     _HomeCareCategory(
       id: 'recovery',
       labelKey: 'doctor.recovery',
       icon: LucideIcons.stethoscope,
       color: AppColors.food,
-      keywords: ['recovery', 'post-op', 'post op', 'pain'],
+      keywords: ['recovery', 'post-op', 'post op', 'pain', 'récup', 'تعاف'],
     ),
     _HomeCareCategory(
       id: 'mental',
       labelKey: 'doctor.mental',
       icon: LucideIcons.brain,
       color: AppColors.homeServices,
-      keywords: ['mental', 'counseling', 'emotional', 'stress'],
+      keywords: ['mental', 'counseling', 'emotional', 'stress', 'psy', 'نفسي'],
     ),
   ];
 
@@ -94,14 +94,20 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
     _loadProviders();
   }
 
-  bool _isHomeCareProvider(DoctorModel provider) {
-    if (provider.isHomeCareProvider) return true;
+  // This section is for doctors subscribed through the EdaLab Pro app.
+  // Directory-only listings (isSignedUp = false) stay out of in-app booking.
+  bool _offersHomeCare(DoctorModel provider) {
     if (provider.providerType.toUpperCase() == 'HOME_CARE') return true;
-    return provider.careModes.any(
-      (mode) =>
-          mode.toLowerCase().contains('home') ||
-          mode.toLowerCase().contains('visit'),
-    );
+    return provider.careModes.any((mode) {
+      final value = mode.toLowerCase();
+      return value.contains('home') ||
+          value.contains('domicile') ||
+          value.contains('منزل');
+    });
+  }
+
+  bool _isHomeCareProvider(DoctorModel provider) {
+    return provider.isSignedUp && _offersHomeCare(provider);
   }
 
   Future<void> _loadProviders() async {
@@ -256,7 +262,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.primarySurface,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
@@ -278,7 +284,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySurface,
+                        color: AppColors.white,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
@@ -424,7 +430,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                         width: 70,
                         height: 70,
                         decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Icon(
@@ -474,7 +480,7 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                             width: 62,
                             height: 62,
                             decoration: BoxDecoration(
-                              color: AppColors.primarySurface,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child:
@@ -518,7 +524,11 @@ class _DoctorHomeCareScreenState extends State<DoctorHomeCareScreen> {
                                   runSpacing: 6,
                                   children: provider.careModes
                                       .take(2)
-                                      .map((mode) => _ModeTag(label: mode))
+                                      .map(
+                                        (mode) => _ModeTag(
+                                          label: l10n.careModeLabel(mode),
+                                        ),
+                                      )
                                       .toList(),
                                 ),
                               ],

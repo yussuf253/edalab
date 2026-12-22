@@ -167,7 +167,7 @@ class CityNotAvailableScreen extends StatelessWidget {
               .map(
                 (zone) => Chip(
                   label: Text(zone.localizedName(languageCode)),
-                  backgroundColor: AppColors.primarySurface,
+                  backgroundColor: AppColors.white,
                   labelStyle: const TextStyle(color: AppColors.primaryDark),
                   side: BorderSide.none,
                 ),

@@ -693,7 +693,7 @@ class _PharmacyScreenState extends State<PharmacyScreen> {
                       padding: const EdgeInsets.all(18),
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySurface,
+                        color: AppColors.white,
                         image: const DecorationImage(
                           image: AssetImage(
                             'assets/images/headers/header_medicine.png',

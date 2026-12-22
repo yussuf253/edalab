@@ -5,13 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/services/live_tracking.dart';
 import '../../../core/utils/contact_launcher.dart';
 import '../../../core/utils/message_launcher.dart';
 import '../../../core/utils/money_format.dart';
 import '../../../core/widgets/module_screen_app_bar.dart';
+import '../../ride/widgets/ride_route_preview.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class FoodOrderTrackingScreen extends StatefulWidget {
@@ -29,6 +30,8 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
   bool _isLoading = true;
   String? _error;
   Timer? _pollTimer;
+  LiveLocationFix? _courierFix;
+  LiveTrackingSubscription? _trackingSub;
 
   /// Terminal statuses that stop background polling: there is nothing new to
   /// fetch once an order is delivered, cancelled or refunded.
@@ -39,6 +42,23 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
     super.initState();
     _loadOrder();
     _startPolling();
+    _startLiveTracking();
+  }
+
+  Future<void> _startLiveTracking() async {
+    final sub = await LiveTrackingSubscription.subscribe(
+      channelName: deliveryTrackingChannel(widget.orderId),
+      onLocation: (fix) {
+        if (!mounted) return;
+        setState(() => _courierFix = fix);
+      },
+    );
+    if (!mounted) {
+      await sub?.dispose();
+      return;
+    }
+    _trackingSub = sub;
+    await sub?.requestLocation();
   }
 
   void _startPolling() {
@@ -80,6 +100,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
   @override
   void dispose() {
     _pollTimer?.cancel();
+    unawaited(_trackingSub?.dispose());
     super.dispose();
   }
 
@@ -234,7 +255,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(color: AppColors.border),
                         ),
@@ -344,7 +365,7 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
                             width: 50,
                             height: 50,
                             decoration: BoxDecoration(
-                              color: AppColors.primarySurface,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: const Icon(
@@ -411,6 +432,27 @@ class _FoodOrderTrackingScreenState extends State<FoodOrderTrackingScreen> {
                         ],
                       ),
                     ),
+                    if (_courierFix != null &&
+                        !_isCancelledStatus(status)) ...[
+                      const SizedBox(height: 14),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: RideRoutePreview(
+                          title: l10n.t('tracking.live_map'),
+                          driver: RideMapPoint(
+                            label:
+                                deliveryAssignee?['name']?.toString() ??
+                                l10n.t('food_tracking.rider'),
+                            latitude: _courierFix!.latitude,
+                            longitude: _courierFix!.longitude,
+                            color: AppColors.food,
+                            icon: LucideIcons.scooter,
+                          ),
+                          height: 200,
+                          showMyLocation: false,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     Container(
                       width: double.infinity,

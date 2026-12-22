@@ -298,7 +298,7 @@ class _HotelScreenState extends State<HotelScreen> {
                           Container(
                             height: 160,
                             decoration: const BoxDecoration(
-                              color: AppColors.primarySurface,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.vertical(
                                 top: Radius.circular(16),
                               ),
@@ -598,7 +598,7 @@ class _DestChip extends StatelessWidget {
         margin: const EdgeInsets.only(right: 12),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.primarySurface,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(

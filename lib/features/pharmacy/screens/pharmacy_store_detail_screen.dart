@@ -281,7 +281,7 @@ class _PharmacyStoreDetailScreenState extends State<PharmacyStoreDetailScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: AppColors.primarySurface,
+                        color: AppColors.white,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: AppColors.pharmacy.withValues(alpha: 0.16),
@@ -433,7 +433,7 @@ class _PharmacyStoreDetailScreenState extends State<PharmacyStoreDetailScreen> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primarySurface,
+                            color: AppColors.white,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
@@ -616,7 +616,7 @@ class _StoreStatCard extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: AppColors.primarySurface,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: AppColors.pharmacy, size: 18),
@@ -678,7 +678,7 @@ class _StoreSearchCard extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: AppColors.primarySurface,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(

@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/app_assets.dart';
+import '../../core/analytics/analytics_events.dart';
+import '../../core/analytics/analytics_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/localization/app_localizations.dart';
-import '../../core/analytics/analytics_events.dart';
-import '../../core/analytics/analytics_service.dart';
 import '../../core/providers/providers.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Root shell: a white bottom navigation bar with a border on top.
+/// Root shell: a flat white bottom navigation bar with a hairline top border.
 ///
-/// Icons are the shipped nav PNGs, tinted with the tab's foreground colour.
-/// The active tab gets the green icon and label; inactive tabs are grey.
+/// The active tab is marked by a green rounded tile behind its icon, with a
+/// white icon and a green label. Inactive tabs are plain grey icons and
+/// labels, so the bar stays light and calm like the rest of the app. Icons
+/// come from the same Lucide set as the other screens.
 class AppShell extends StatelessWidget {
   final Widget child;
 
@@ -35,28 +37,33 @@ class AppShell extends StatelessWidget {
     final showCartTab = activeModules.any(_cartModuleIds.contains);
     final navItems = [
       _NavItem(
-        assetPath: AppAssets.navHome,
+        icon: LucideIcons.house,
+        activeIcon: LucideIcons.house,
         label: l10n.t('home.services'),
         path: '/',
       ),
       _NavItem(
-        assetPath: AppAssets.navOrders,
+        icon: LucideIcons.receiptText,
+        activeIcon: LucideIcons.receiptText,
         label: l10n.t('module.orders'),
         path: '/orders',
       ),
       if (showCartTab)
         _NavItem(
-          assetPath: AppAssets.navCart,
+          icon: LucideIcons.shoppingBag,
+          activeIcon: LucideIcons.shoppingBag,
           label: l10n.t('cart.title'),
           path: '/cart',
         ),
       _NavItem(
-        assetPath: AppAssets.navMessages,
+        icon: LucideIcons.messageCircle,
+        activeIcon: LucideIcons.messageCircle,
         label: l10n.t('messages.title'),
         path: '/messages',
       ),
       _NavItem(
-        assetPath: AppAssets.navProfile,
+        icon: LucideIcons.userRound,
+        activeIcon: LucideIcons.userRound,
         label: l10n.t('profile.account'),
         path: '/profile',
       ),
@@ -66,38 +73,39 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: child,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(6, 8, 6, 6),
-          decoration: const BoxDecoration(
-            color: AppColors.white,
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: Row(
-            children: List.generate(navItems.length, (index) {
-              final item = navItems[index];
-              return Expanded(
-                child: _NavButton(
-                  item: item,
-                  isActive: currentIndex == index,
-                  cartCount: cartCount,
-                  onTap: () {
-                    AnalyticsService.instance.track(
-                      AnalyticsEvents.navigationTabTapped,
-                      properties: {
-                        'target_path': item.path,
-                        'current_path': path,
-                        'is_reselect': currentIndex == index,
-                        'cart_count': cartCount,
-                      },
-                    );
-                    context.go(item.path);
-                  },
-                ),
-              );
-            }),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.white,
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              children: List.generate(navItems.length, (index) {
+                final item = navItems[index];
+                return Expanded(
+                  child: _NavButton(
+                    item: item,
+                    isActive: currentIndex == index,
+                    cartCount: cartCount,
+                    onTap: () {
+                      AnalyticsService.instance.track(
+                        AnalyticsEvents.navigationTabTapped,
+                        properties: {
+                          'target_path': item.path,
+                          'current_path': path,
+                          'is_reselect': currentIndex == index,
+                          'cart_count': cartCount,
+                        },
+                      );
+                      context.go(item.path);
+                    },
+                  ),
+                );
+              }),
+            ),
           ),
         ),
       ),
@@ -139,76 +147,82 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foreground = isActive ? AppColors.primary : AppColors.mediumGrey;
+    final badge = item.path == '/cart' && cartCount > 0
+        ? _CartBadge(count: cartCount)
+        : null;
 
     return Material(
-      color: Colors.transparent,
+      type: MaterialType.transparency,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                height: 24,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Center(
-                      child: ColorFiltered(
-                        colorFilter: ColorFilter.mode(
-                          foreground,
-                          BlendMode.srcIn,
-                        ),
-                        child: Image.asset(
-                          item.assetPath,
-                          width: 22,
-                          height: 22,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                    if (item.path == '/cart' && cartCount > 0)
-                      Positioned(
-                        top: -5,
-                        right: 6,
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 18),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.accent,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            cartCount > 99 ? '99+' : '$cartCount',
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.badge.copyWith(fontSize: 8),
-                          ),
-                        ),
-                      ),
-                  ],
+        borderRadius: BorderRadius.circular(16),
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
+        focusColor: Colors.transparent,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 44,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: isActive ? AppColors.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    isActive ? item.activeIcon : item.icon,
+                    size: 20,
+                    color: isActive ? AppColors.white : foreground,
+                  ),
                 ),
+                if (badge != null)
+                  Positioned(top: -6, right: -6, child: badge),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              item.label,
+              maxLines: 1,
+              overflow: TextOverflow.visible,
+              softWrap: false,
+              style: AppTextStyles.labelMedium.copyWith(
+                color: foreground,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 11,
+                letterSpacing: 0,
               ),
-              const SizedBox(height: 4),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.visible,
-                softWrap: false,
-                style: AppTextStyles.labelMedium.copyWith(
-                  color: isActive ? AppColors.primary : AppColors.grey,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: 11,
-                  letterSpacing: 0,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _CartBadge extends StatelessWidget {
+  const _CartBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+      decoration: BoxDecoration(
+        color: AppColors.accent,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.white, width: 1.4),
+      ),
+      child: Text(
+        count > 99 ? '99+' : '$count',
+        textAlign: TextAlign.center,
+        style: AppTextStyles.badge.copyWith(fontSize: 8),
       ),
     );
   }
@@ -216,12 +230,14 @@ class _NavButton extends StatelessWidget {
 
 class _NavItem {
   const _NavItem({
-    required this.assetPath,
+    required this.icon,
+    required this.activeIcon,
     required this.label,
     required this.path,
   });
 
-  final String assetPath;
+  final IconData icon;
+  final IconData activeIcon;
   final String label;
   final String path;
 }

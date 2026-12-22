@@ -418,7 +418,7 @@ class _RideBookingScreenState extends State<RideBookingScreen> {
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
                                     color: sel
-                                        ? AppColors.primarySurface
+                                        ? AppColors.white
                                         : AppColors.extraLightGrey,
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(

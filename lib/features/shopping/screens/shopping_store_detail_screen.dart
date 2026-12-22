@@ -260,7 +260,7 @@ class _ShoppingStoreDetailScreenState extends State<ShoppingStoreDetailScreen> {
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                decoration: const BoxDecoration(color: AppColors.primarySurface),
+                decoration: const BoxDecoration(color: AppColors.white),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -333,7 +333,7 @@ class _ShoppingStoreDetailScreenState extends State<ShoppingStoreDetailScreen> {
                                     vertical: 6,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primarySurface,
+                                    color: AppColors.white,
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Text(

@@ -294,7 +294,7 @@ class _ItemRow extends StatelessWidget {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: AppColors.primarySurface,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(LucideIcons.leaf, color: AppColors.grocery),

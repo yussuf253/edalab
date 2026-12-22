@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -207,7 +206,7 @@ class _DoctorProfessionalsScreenState extends State<DoctorProfessionalsScreen> {
                           width: 72,
                           height: 72,
                           decoration: BoxDecoration(
-                            color: AppColors.primarySurface,
+                            color: AppColors.white,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child:
@@ -255,7 +254,12 @@ class _DoctorProfessionalsScreenState extends State<DoctorProfessionalsScreen> {
                                 runSpacing: 6,
                                 children: [
                                   _MiniPill(
-                                    label: provider.professionLabel,
+                                    label: l10n.doctorProfessionLabel(
+                                      isDoctorProvider:
+                                          provider.isDoctorProvider,
+                                      isNurse: provider.isNurse,
+                                      isTherapist: provider.isTherapist,
+                                    ),
                                     color: provider.isDoctorProvider
                                         ? AppColors.doctor
                                         : AppColors.secondary,
@@ -264,7 +268,7 @@ class _DoctorProfessionalsScreenState extends State<DoctorProfessionalsScreen> {
                                       .take(2)
                                       .map(
                                         (mode) => _MiniPill(
-                                          label: mode,
+                                          label: l10n.careModeLabel(mode),
                                           color: AppColors.primary,
                                           subtle: true,
                                         ),
@@ -371,7 +375,7 @@ class _ProfessionalsEmptyState extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: AppColors.primarySurface,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(24),
             ),
             child: const Icon(

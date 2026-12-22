@@ -61,9 +61,9 @@ class _GroceryScreenState extends State<GroceryScreen> {
         final cats = (catResp as List)
             .map(
               (c) => GroceryCategory(
-                id: (c as Map)['id']?.toString() ?? '',
-                name: (c as Map)['name']?.toString() ?? '',
-                iconUrl: (c as Map)['iconKey']?.toString(),
+                id: c['id']?.toString() ?? '',
+                name: c['name']?.toString() ?? '',
+                imageUrl: c['imageUrl']?.toString(),
               ),
             )
             .toList();
@@ -231,7 +231,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
                   height: 132,
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
+                    color: AppColors.white,
                     image: const DecorationImage(
                       image: AssetImage(
                         'assets/images/headers/header_grocery.png',
@@ -313,6 +313,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
                             (category) => _GroceryCategoryCard(
                               symbol: _groceryCategorySymbol(category.name),
                               imagePath: _groceryCategoryImage(category.name),
+                              imageUrl: category.imageUrl,
                               name: category.name,
                               color: _groceryCategoryColor(category.name),
                               onTap: () {
@@ -386,7 +387,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
                                   width: double.infinity,
                                   clipBehavior: Clip.antiAlias,
                                   decoration: BoxDecoration(
-                                    color: AppColors.primarySurface,
+                                    color: AppColors.white,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child:
@@ -577,8 +578,9 @@ class _GroceryScreenState extends State<GroceryScreen> {
 
 String? _groceryCategoryImage(String value) {
   final normalized = value.toLowerCase();
-  if (normalized.contains('fruit'))
+  if (normalized.contains('fruit')) {
     return 'assets/images/grocery/grocery_fruits.png';
+  }
   if (normalized.contains('veg') || normalized.contains('salad')) {
     return 'assets/images/grocery/grocery_vegetable.png';
   }
@@ -593,10 +595,12 @@ String? _groceryCategoryImage(String value) {
   if (normalized.contains('biscuit')) {
     return 'assets/images/grocery/grocery_biscuits.png';
   }
-  if (normalized.contains('snack'))
+  if (normalized.contains('snack')) {
     return 'assets/images/grocery/grocery_snacks.png';
-  if (normalized.contains('frozen'))
+  }
+  if (normalized.contains('frozen')) {
     return 'assets/images/grocery/grocery_frozen.png';
+  }
   if (normalized.contains('house') || normalized.contains('clean')) {
     return 'assets/images/grocery/grocery_household.png';
   }
@@ -721,6 +725,7 @@ class _GroceryAddButton extends StatelessWidget {
 class _GroceryCategoryCard extends StatelessWidget {
   final String symbol;
   final String? imagePath;
+  final String? imageUrl;
   final String name;
   final Color color;
   final VoidCallback onTap;
@@ -728,13 +733,31 @@ class _GroceryCategoryCard extends StatelessWidget {
   const _GroceryCategoryCard({
     required this.symbol,
     this.imagePath,
+    this.imageUrl,
     required this.name,
     required this.color,
     required this.onTap,
   });
 
+  Widget _fallbackImage() {
+    final path = imagePath;
+    if (path != null) {
+      return Image.asset(
+        path,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => Center(
+          child: Text(symbol, style: const TextStyle(fontSize: 24)),
+        ),
+      );
+    }
+    return Center(
+      child: Text(symbol, style: const TextStyle(fontSize: 24)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final url = imageUrl;
     return Padding(
       padding: const EdgeInsets.only(right: 16),
       child: GestureDetector(
@@ -744,26 +767,19 @@ class _GroceryCategoryCard extends StatelessWidget {
             Container(
               width: 68,
               height: 68,
-              padding: const EdgeInsets.all(8),
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: AppColors.primarySurface,
+                color: AppColors.white,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: imagePath != null
-                  ? Image.asset(
-                      imagePath!,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Center(
-                        child: Text(
-                          symbol,
-                          style: const TextStyle(fontSize: 24),
-                        ),
-                      ),
+              child: url != null && url.trim().isNotEmpty
+                  ? Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          _fallbackImage(),
                     )
-                  : Center(
-                      child: Text(symbol, style: const TextStyle(fontSize: 24)),
-                    ),
+                  : _fallbackImage(),
             ),
             const SizedBox(height: 6),
             SizedBox(

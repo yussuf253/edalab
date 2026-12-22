@@ -372,7 +372,7 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.primarySurface,
+                                        color: AppColors.white,
                                         borderRadius: BorderRadius.circular(
                                           999,
                                         ),
@@ -996,7 +996,7 @@ class _QuantityControl extends StatelessWidget {
       width: 32,
       padding: const EdgeInsets.symmetric(vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
       ),

@@ -160,22 +160,37 @@ class _GroceryDetailScreenState extends State<GroceryDetailScreen> {
                   Container(
                     height: 300,
                     width: double.infinity,
-                    color: AppColors.primarySurface,
+                    color: AppColors.white,
                     child: Center(
                       child: Container(
-                        width: 160,
-                        height: 160,
+                        width: 220,
+                        height: 220,
+                        clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: Icon(
-                          _groceryCategoryIcon(
-                            _item.categoryName ?? _item.categoryId,
-                          ),
-                          size: 74,
-                          color: AppColors.grocery,
-                        ),
+                        child:
+                            _item.imageUrl != null &&
+                                _item.imageUrl!.trim().isNotEmpty
+                            ? Image.network(
+                                _item.imageUrl!,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) => Icon(
+                                  _groceryCategoryIcon(
+                                    _item.categoryName ?? _item.categoryId,
+                                  ),
+                                  size: 74,
+                                  color: AppColors.grocery,
+                                ),
+                              )
+                            : Icon(
+                                _groceryCategoryIcon(
+                                  _item.categoryName ?? _item.categoryId,
+                                ),
+                                size: 74,
+                                color: AppColors.grocery,
+                              ),
                       ),
                     ),
                   ),
@@ -194,7 +209,7 @@ class _GroceryDetailScreenState extends State<GroceryDetailScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primarySurface,
+                                color: AppColors.white,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(

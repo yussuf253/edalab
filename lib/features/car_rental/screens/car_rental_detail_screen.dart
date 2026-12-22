@@ -473,7 +473,7 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
     if (image == null || image.isEmpty) {
       return Container(
         height: 220,
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         alignment: Alignment.center,
         child: const Icon(LucideIcons.car, size: 86, color: AppColors.primary),
       );
@@ -485,7 +485,7 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => Container(
         height: 220,
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         alignment: Alignment.center,
         child: const Icon(LucideIcons.car, size: 86, color: AppColors.primary),
       ),
@@ -516,7 +516,7 @@ class _CarRentalDetailScreenState extends State<CarRentalDetailScreen> {
       constraints: const BoxConstraints(minHeight: 40, maxWidth: 240),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
       ),

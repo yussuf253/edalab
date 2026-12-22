@@ -292,6 +292,37 @@ Future<dynamic> _productDetail(GatewayRequest request) async {
   );
 }
 
+const Map<String, String> _groceryCategoryImageUrls = {
+  'grocery-fruits-veg':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Fruit_Platter-_Seasonal_Fruits.jpg/330px-Fruit_Platter-_Seasonal_Fruits.jpg',
+  'grocery-dairy-eggs':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/DairyProductsGermany.jpg/330px-DairyProductsGermany.jpg',
+  'grocery-meat-seafood':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Plateau_van_zeevruchten.jpg/330px-Plateau_van_zeevruchten.jpg',
+  'grocery-bakery':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Belgium_2013_%2811620905224%29.jpg/330px-Belgium_2013_%2811620905224%29.jpg',
+  'grocery-beverages':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Glass_of_tea%2C_Yogyakarta.jpg/330px-Glass_of_tea%2C_Yogyakarta.jpg',
+  'grocery-snacks':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Gorp.jpg/330px-Gorp.jpg',
+  'grocery-grains-rice':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Dhaniyangal.jpg/330px-Dhaniyangal.jpg',
+  'grocery-pantry':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/FMIB_34482_Making_Salmon_Cans.jpeg/330px-FMIB_34482_Making_Salmon_Cans.jpeg',
+  'grocery-spices':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Spices1.jpg/330px-Spices1.jpg',
+  'grocery-frozen':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Frozen_berries_%2835379207760%29.jpg/330px-Frozen_berries_%2835379207760%29.jpg',
+  'grocery-household':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Vacuum_Clean.jpg/330px-Vacuum_Clean.jpg',
+  'grocery-personal-care':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Cosmetics.JPG/330px-Cosmetics.JPG',
+  'grocery-breakfast':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Breakfast_at_the_Black_Bear_Diner.jpg/330px-Breakfast_at_the_Black_Bear_Diner.jpg',
+  'grocery-baby':
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/The_newborn_baby_in_men.jpg/330px-The_newborn_baby_in_men.jpg',
+};
+
 Future<dynamic> _categories(GatewayRequest request) async {
   final moduleType = request.optionalString('moduleType')?.toUpperCase();
 
@@ -311,6 +342,7 @@ Future<dynamic> _categories(GatewayRequest request) async {
           'slug': category['slug'],
           'sortOrder': category['sortOrder'],
           'active': category['active'],
+          'imageUrl': _groceryCategoryImageUrls[category['id']],
         },
       )
       .toList();

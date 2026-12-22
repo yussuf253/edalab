@@ -109,7 +109,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: EdgeInsets.only(right: 16),
             child: NotificationBell(
               size: 40,
-              backgroundColor: AppColors.primarySurface,
+              backgroundColor: AppColors.white,
               iconColor: AppColors.primary,
               compact: true,
               showBorder: false,
@@ -140,7 +140,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       width: 84,
                       height: 84,
                       decoration: BoxDecoration(
-                        color: AppColors.primarySurface,
+                        color: AppColors.white,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: AppColors.primary.withValues(alpha: 0.18),
@@ -335,7 +335,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySurface,
+                          color: AppColors.white,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Row(
@@ -363,7 +363,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Text(
                       l10n.t(
                         'profile.app_version_label',
-                        params: {'version': '1.8.0'},
+                        params: {'version': '1.9.0'},
                       ),
                       style: AppTextStyles.caption,
                     ),
@@ -411,80 +411,84 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 18),
                   Text(l10n.t('settings.language'), style: AppTextStyles.h3),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.t('settings.choose_language'),
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.grey,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                // Scrollable + flexible so the sheet never overflows on
-                // shorter screens when the tiles don't all fit.
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ...LanguageProvider.supportedLanguages.map((language) {
-                          final isSelected =
-                              language.locale.languageCode ==
-                              languageProvider.locale.languageCode;
-                          return GestureDetector(
-                            onTap: () async {
-                              await languageProvider.setLocale(language.locale);
-                              if (sheetContext.mounted) {
-                                Navigator.of(sheetContext).pop();
-                              }
-                            },
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? AppColors.primarySurface
-                                    : AppColors.white,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? AppColors.primary
-                                      : AppColors.border,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          language.nativeName,
-                                          style: AppTextStyles.labelLarge,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          language.englishName,
-                                          style: AppTextStyles.caption,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (isSelected)
-                                    const Icon(
-                                      LucideIcons.checkCircle,
-                                      color: AppColors.primary,
-                                    ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
-                      ],
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.t('settings.choose_language'),
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.grey,
                     ),
                   ),
-                ),
+                  const SizedBox(height: 18),
+                  // Scrollable + flexible so the sheet never overflows on
+                  // shorter screens when the tiles don't all fit.
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ...LanguageProvider.supportedLanguages.map((
+                            language,
+                          ) {
+                            final isSelected =
+                                language.locale.languageCode ==
+                                languageProvider.locale.languageCode;
+                            return GestureDetector(
+                              onTap: () async {
+                                await languageProvider.setLocale(
+                                  language.locale,
+                                );
+                                if (sheetContext.mounted) {
+                                  Navigator.of(sheetContext).pop();
+                                }
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.white
+                                      : AppColors.white,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? AppColors.primary
+                                        : AppColors.border,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            language.nativeName,
+                                            style: AppTextStyles.labelLarge,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            language.englishName,
+                                            style: AppTextStyles.caption,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    if (isSelected)
+                                      const Icon(
+                                        LucideIcons.checkCircle,
+                                        color: AppColors.primary,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

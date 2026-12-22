@@ -149,7 +149,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.primarySurface,
+                                      color: AppColors.white,
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: Text(

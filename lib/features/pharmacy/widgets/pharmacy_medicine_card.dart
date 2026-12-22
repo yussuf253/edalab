@@ -118,7 +118,7 @@ class _MedicineArt extends StatelessWidget {
       padding: const EdgeInsets.all(6),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(14),
       ),
       child: artwork != null

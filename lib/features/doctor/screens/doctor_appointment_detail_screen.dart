@@ -186,7 +186,7 @@ class _DoctorAppointmentDetailScreenState
                             width: 62,
                             height: 62,
                             decoration: BoxDecoration(
-                              color: AppColors.primarySurface,
+                              color: AppColors.white,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: const Icon(
@@ -220,7 +220,7 @@ class _DoctorAppointmentDetailScreenState
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.primarySurface,
+                                    color: AppColors.white,
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Text(

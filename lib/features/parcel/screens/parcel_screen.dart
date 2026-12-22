@@ -321,7 +321,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
       padding: const EdgeInsets.all(18),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         image: const DecorationImage(
           image: AssetImage('assets/images/headers/header_package.png'),
           fit: BoxFit.cover,
@@ -582,7 +582,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
           decoration: BoxDecoration(
-            color: selected ? AppColors.primarySurface : AppColors.white,
+            color: selected ? AppColors.white : AppColors.white,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.lightGrey,
@@ -765,7 +765,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
               width: 76,
               height: 76,
               decoration: const BoxDecoration(
-                color: AppColors.primarySurface,
+                color: AppColors.white,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -848,7 +848,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
+                    color: AppColors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(

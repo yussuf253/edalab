@@ -615,7 +615,7 @@ class _EmptyRoutePreview extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         border: Border.all(color: AppColors.border),
       ),
       child: Stack(

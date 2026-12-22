@@ -105,7 +105,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                     margin: const EdgeInsets.all(20),
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySurface,
+                      color: AppColors.white,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: AppColors.doctor.withValues(alpha: 0.16),
@@ -165,7 +165,11 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                             alignment: WrapAlignment.center,
                             children: [
                               _ProfileChip(
-                                label: doctor.professionLabel,
+                                label: l10n.doctorProfessionLabel(
+                                  isDoctorProvider: doctor.isDoctorProvider,
+                                  isNurse: doctor.isNurse,
+                                  isTherapist: doctor.isTherapist,
+                                ),
                                 foregroundColor: AppColors.doctor,
                                 backgroundColor: AppColors.white,
                               ),
@@ -173,7 +177,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                                   .take(2)
                                   .map(
                                     (mode) => _ProfileChip(
-                                      label: mode,
+                                      label: l10n.careModeLabel(mode),
                                       foregroundColor: AppColors.doctor,
                                       backgroundColor: AppColors.white,
                                     ),
@@ -279,7 +283,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                           children: doctor.careModes
                               .map(
                                 (mode) => _DetailTag(
-                                  label: mode,
+                                  label: l10n.careModeLabel(mode),
                                   color: AppColors.secondary,
                                 ),
                               )
@@ -430,7 +434,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
                                         width: 36,
                                         height: 36,
                                         decoration: BoxDecoration(
-                                          color: AppColors.primarySurface,
+                                          color: AppColors.white,
                                           borderRadius: BorderRadius.circular(
                                             10,
                                           ),
@@ -486,9 +490,7 @@ class _DoctorDetailScreenState extends State<DoctorDetailScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.white,
-                border: const Border(
-                  top: BorderSide(color: AppColors.border),
-                ),
+                border: const Border(top: BorderSide(color: AppColors.border)),
               ),
               child: SafeArea(
                 child: doctor.usesDirectContactOnly
@@ -778,7 +780,7 @@ class _ContactRow extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: AppColors.primarySurface,
+            color: AppColors.white,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, size: 20, color: AppColors.doctor),

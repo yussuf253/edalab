@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import '/pro/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/live_tracking.dart';
+import '../../../../core/services/rider_location_broadcaster.dart';
 import '../../../../core/utils/contact_launcher.dart';
 import '../../../../features/ride/services/ride_route_service.dart';
 import '../../../../features/ride/utils/ride_map_launcher.dart';
@@ -31,6 +35,7 @@ class _RiderActiveTripScreenState extends State<RiderActiveTripScreen> {
   bool _isLoading = true;
   bool _isUpdating = false;
   String? _error;
+  RiderLocationBroadcaster? _locationBroadcaster;
 
   AppLocalizations get l10n => AppLocalizations.of(context)!;
 
@@ -38,6 +43,17 @@ class _RiderActiveTripScreenState extends State<RiderActiveTripScreen> {
   void initState() {
     super.initState();
     _loadRide();
+    _locationBroadcaster = RiderLocationBroadcaster(
+      channelName: rideTrackingChannel(widget.rideId),
+      statusProvider: () => _ride?['status']?.toString(),
+    );
+    unawaited(_locationBroadcaster!.start());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_locationBroadcaster?.stop());
+    super.dispose();
   }
 
   Future<void> _loadRide() async {

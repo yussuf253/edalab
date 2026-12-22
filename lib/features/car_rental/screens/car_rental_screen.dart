@@ -192,7 +192,7 @@ class _CarRentalScreenState extends State<CarRentalScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.primarySurface,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border),
       ),
@@ -276,7 +276,7 @@ class _CarRentalScreenState extends State<CarRentalScreen> {
             label: Text(type ?? l10n.t('car_rental.all_types')),
             selected: selected,
             onSelected: (_) => setState(() => _selectedType = type),
-            selectedColor: AppColors.primarySurface,
+            selectedColor: AppColors.white,
             side: BorderSide(
               color: selected ? AppColors.primary : AppColors.lightGrey,
             ),

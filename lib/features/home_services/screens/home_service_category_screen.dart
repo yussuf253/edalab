@@ -373,7 +373,7 @@ class _HomeServiceCategoryScreenState extends State<HomeServiceCategoryScreen> {
                                           vertical: 4,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primarySurface,
+                                          color: AppColors.white,
                                           borderRadius: BorderRadius.circular(
                                             999,
                                           ),

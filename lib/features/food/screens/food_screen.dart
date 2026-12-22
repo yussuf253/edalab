@@ -781,7 +781,7 @@ class _RestaurantCard extends StatelessWidget {
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primarySurface,
+                                color: AppColors.white,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Row(

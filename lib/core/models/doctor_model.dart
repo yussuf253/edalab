@@ -61,7 +61,7 @@ class DoctorModel {
 
   bool get isHomeCareProvider => !isDoctorProvider;
 
-  bool get usesDirectContactOnly => isDoctorProvider && !isSignedUp;
+  bool get usesDirectContactOnly => !isSignedUp;
 
   bool get canBookThroughApp => !usesDirectContactOnly;
 
@@ -158,7 +158,6 @@ class DoctorModel {
           .toList(),
     );
   }
-
 }
 
 class WorkingHours {
@@ -181,7 +180,8 @@ class WorkingHours {
   });
 
   factory WorkingHours.fromApi(Map<String, dynamic> json) {
-    final weekdaysFallback = json['weekdays']?.toString() ?? '09:00 AM - 05:00 PM';
+    final weekdaysFallback =
+        json['weekdays']?.toString() ?? '09:00 AM - 05:00 PM';
     return WorkingHours(
       monday: json['monday']?.toString() ?? weekdaysFallback,
       tuesday: json['tuesday']?.toString() ?? weekdaysFallback,
