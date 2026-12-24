@@ -22,7 +22,7 @@ class _BrandSplashGateState extends State<BrandSplashGate> {
   bool _fading = false;
 
   void _dismiss() {
-    if (_fading) return;
+    if (!mounted || _fading) return;
     setState(() => _fading = true);
     Future.delayed(const Duration(milliseconds: 160), () {
       if (mounted) setState(() => _showSplash = false);
@@ -84,7 +84,9 @@ class _BrandSplashState extends State<BrandSplash>
   @override
   void initState() {
     super.initState();
-    _controller.forward().whenCompleteOrCancel(() {
+    // Only report a natural finish. A cancel happens in dispose(), when the
+    // parent may already be tearing down.
+    _controller.forward().then((_) {
       widget.onFinished?.call();
     });
   }

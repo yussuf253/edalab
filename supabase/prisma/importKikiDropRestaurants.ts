@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
+import { sanitizeImageUrl } from './utils/imageUrl';
 
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 dotenv.config();
@@ -449,7 +450,8 @@ function mapRowsToSeeds(rows: KikiRow[]) {
       reviewCount: 0,
       deliveryTime: normalizeEta(row.eta),
       deliveryFee: deliveryFeeByDistance(distanceKm),
-      imageUrl: row.imageUrl.trim().length > 0 ? row.imageUrl.trim() : null,
+      // Drops AVIF/SVG links the phone decoder cannot show (see utils/imageUrl).
+      imageUrl: sanitizeImageUrl(row.imageUrl),
       isOpen: isOpenFromHours(row.hoursText),
       distanceKm,
       tagsJson: tags,

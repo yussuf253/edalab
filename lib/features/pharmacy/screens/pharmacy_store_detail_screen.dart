@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/money_format.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/models.dart';
@@ -13,6 +12,7 @@ import '../../../core/config/zone_scope.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/widgets/app_shimmer.dart';
+import '../../../core/widgets/safe_network_image.dart';
 import '../widgets/pharmacy_medicine_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -305,8 +305,8 @@ class _PharmacyStoreDetailScreenState extends State<PharmacyStoreDetailScreen> {
                                         store!.imageUrl!.trim().isNotEmpty
                                     ? ClipRRect(
                                         borderRadius: BorderRadius.circular(14),
-                                        child: Image.network(
-                                          store.imageUrl!,
+                                        child: SafeNetworkImage(
+                                          store.imageUrl!.trim(),
                                           fit: BoxFit.cover,
                                           errorBuilder: (_, _, _) => const Icon(
                                             LucideIcons.pill,

@@ -702,8 +702,15 @@ class _AvailabilityRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppTextStyles.bodyMedium),
-          Text(value, style: AppTextStyles.labelMedium),
+          Flexible(child: Text(label, style: AppTextStyles.bodyMedium)),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              style: AppTextStyles.labelMedium,
+              textAlign: TextAlign.right,
+            ),
+          ),
         ],
       ),
     );

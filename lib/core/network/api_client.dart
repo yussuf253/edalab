@@ -447,15 +447,12 @@ class ApiClient {
     return value;
   }
 
-  /// A saved answer younger than this is used at once with no network call.
-  static const Duration _defaultFreshFor = Duration(seconds: 30);
-
-  /// Minimum gap between background refreshes for the same endpoint.
-  static const Duration _backgroundRefreshGap = Duration(seconds: 5);
-  static final Map<String, DateTime> _lastBackgroundRefresh = {};
+  /// How long an open waits for fresh data when a saved answer exists. If the
+  /// network is slower, the saved answer shows and the request keeps running
+  /// in the background to save fresh data for the next open.
+  static const Duration _freshWait = Duration(milliseconds: 500);
 
   static void clearCache() {
-    _lastBackgroundRefresh.clear();
     ResponseStore.instance.clear();
   }
 
@@ -476,7 +473,6 @@ class ApiClient {
   }
 
   static void _removeSavedUnder(String prefix) {
-    _lastBackgroundRefresh.clear();
     ResponseStore.instance.removeWhere((savedEndpoint) {
       final normalized = savedEndpoint.startsWith('/')
           ? savedEndpoint
@@ -494,16 +490,17 @@ class ApiClient {
     return '/${segments.first}';
   }
 
-  /// Returns the saved answer now and refreshes in the background when it is
-  /// old. With no saved answer, it waits for the network. With [forceRefresh]
-  /// it always waits for the network and uses the saved answer only on error.
+  /// Returns fresh data and saves it. A saved answer is used only when the
+  /// request fails or takes longer than [_freshWait], so normal opens always
+  /// show the latest data and a slow network never blocks the screen. With
+  /// [forceRefresh] it always waits for the network and falls back to the
+  /// saved answer only on error.
   static Future<dynamic> get(
     String endpoint, {
     Duration? cacheDuration,
     bool forceRefresh = false,
   }) async {
     final key = _requestKey(endpoint);
-    final freshFor = cacheDuration ?? _defaultFreshFor;
     final saved = await ResponseStore.instance.read(key, endpoint: endpoint);
 
     if (forceRefresh) {
@@ -516,18 +513,22 @@ class ApiClient {
       }
     }
 
-    if (saved != null) {
-      final decoded = _tryDecodeSaved(saved);
-      if (decoded != null) {
-        final age = DateTime.now().difference(saved.savedAt);
-        if (age >= freshFor) {
-          unawaited(_refreshInBackground(endpoint, key));
-        }
-        return decoded;
-      }
+    final cached = _tryDecodeSaved(saved);
+    if (cached == null) {
+      return _fetchAndSave(endpoint, key);
     }
 
-    return _fetchAndSave(endpoint, key);
+    final fetch = _fetchAndSave(endpoint, key);
+    try {
+      return await fetch.timeout(_freshWait);
+    } on TimeoutException {
+      // The request keeps running and saves the fresh answer when it arrives.
+      unawaited(fetch.then((_) {}, onError: (_) {}));
+      return cached;
+    } catch (_) {
+      // Network or server error: show the saved answer.
+      return cached;
+    }
   }
 
   static dynamic _tryDecodeSaved(CachedResponse? saved) {
@@ -558,19 +559,6 @@ class ApiClient {
       return result;
     } finally {
       _pendingGets.remove(key);
-    }
-  }
-
-  static Future<void> _refreshInBackground(String endpoint, String key) async {
-    if (_pendingGets.containsKey(key)) return;
-    final now = DateTime.now();
-    final last = _lastBackgroundRefresh[key];
-    if (last != null && now.difference(last) < _backgroundRefreshGap) return;
-    _lastBackgroundRefresh[key] = now;
-    try {
-      await _fetchAndSave(endpoint, key);
-    } catch (_) {
-      // Keep the saved answer; the next open tries again.
     }
   }
 

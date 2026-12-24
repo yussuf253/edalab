@@ -28,6 +28,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
+import { sanitizeImageUrl } from './utils/imageUrl';
 
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 dotenv.config();
@@ -390,7 +391,8 @@ function parseProduct(record: Record<string, string>): ProductRow | null {
     name,
     description: record['Description']?.trim() ?? '',
     price: Number(price.toFixed(2)),
-    imageUrl: image.startsWith('http') ? image : null,
+    // Drops AVIF/SVG links the phone decoder cannot show (see utils/imageUrl).
+    imageUrl: sanitizeImageUrl(image),
   };
 }
 

@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
+import { sanitizeImageUrl } from './utils/imageUrl';
 
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 dotenv.config();
@@ -69,9 +70,9 @@ async function main() {
     const fields = parseCsvLine(lines[i]);
     const restaurant = (fields[restaurantCol] ?? '').trim();
     const nom = (fields[nomCol] ?? '').trim();
-    const imageUrl = (fields[imageCol] ?? '').trim();
+    const imageUrl = sanitizeImageUrl(fields[imageCol]);
 
-    if (!imageUrl || !imageUrl.startsWith('http')) { skippedNoImage += 1; continue; }
+    if (!imageUrl) { skippedNoImage += 1; continue; }
 
     const restaurantId = RESTAURANT_IDS[restaurant];
     if (!restaurantId) { console.warn(`Unknown restaurant "${restaurant}"`); notFound += 1; continue; }

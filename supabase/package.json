@@ -16,7 +16,8 @@
     "db:kikidrop:extract": "tsx prisma/importKikiDropRestaurants.ts --dry-run",
     "db:kikidrop:apply": "tsx prisma/importKikiDropRestaurants.ts --apply --prune",
     "db:kikidrop-produits:extract": "tsx prisma/importKikidropProduitsPropres.ts --dry-run",
-    "db:kikidrop-produits:apply": "tsx prisma/importKikidropProduitsPropres.ts --apply"
+    "db:kikidrop-produits:apply": "tsx prisma/importKikidropProduitsPropres.ts --apply",
+    "db:fix-image-urls": "tsx prisma/fixUnsupportedImageUrls.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.2",

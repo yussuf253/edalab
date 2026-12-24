@@ -8,6 +8,7 @@ import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/models/app_notification_model.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/widgets/app_shimmer.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -201,7 +202,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     notification.route == null) {
                                   return;
                                 }
-                                context.push(notification.route!);
+                                // Tab roots use go(), other screens use push().
+                                openAppRoute(notification.route!);
                               },
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 180),

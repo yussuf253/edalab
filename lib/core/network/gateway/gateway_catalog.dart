@@ -403,6 +403,8 @@ Future<dynamic> _pharmacies(GatewayRequest request) async {
     final entry = <String, dynamic>{
       'id': pharmacy['id'],
       'name': pharmacy['name'],
+      // Artwork for the nearby card and the store header.
+      'imageUrl': pharmacy['imageUrl'],
       'businessKey': _normalizeBusinessName(pharmacy['name'].toString()),
       'rating': _num(pharmacy['rating']) ?? 0,
       'reviewCount': pharmacy['reviewCount'],

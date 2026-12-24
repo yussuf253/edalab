@@ -6,6 +6,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/safe_network_image.dart';
 import '../../../core/widgets/app_shimmer.dart';
 
 /// Nearby pharmacy card, shaped like the hotel and grocery cards: a full-bleed
@@ -40,6 +41,12 @@ class PharmacyNearbyCard extends StatelessWidget {
   final String? address;
   final String? imageUrl;
 
+  Widget _fallbackIcon() {
+    return const Center(
+      child: Icon(LucideIcons.pill, size: 26, color: AppColors.primary),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasArtwork = imageUrl != null && imageUrl!.trim().isNotEmpty;
@@ -66,25 +73,17 @@ class PharmacyNearbyCard extends StatelessWidget {
                 Container(
                   width: double.infinity,
                   height: 70,
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    image: hasArtwork
-                        ? DecorationImage(
-                            image: NetworkImage(imageUrl!),
-                            fit: BoxFit.cover,
-                            alignment: Alignment.centerRight,
-                          )
-                        : null,
-                  ),
+                  color: AppColors.white,
+                  // SafeNetworkImage skips bytes the phone decoder rejects
+                  // (AVIF, error pages) and shows the pill fallback instead.
                   child: hasArtwork
-                      ? null
-                      : const Center(
-                          child: Icon(
-                            LucideIcons.pill,
-                            size: 26,
-                            color: AppColors.primary,
-                          ),
-                        ),
+                      ? SafeNetworkImage(
+                          imageUrl!.trim(),
+                          fit: BoxFit.cover,
+                          alignment: Alignment.centerRight,
+                          errorBuilder: (_, _, _) => _fallbackIcon(),
+                        )
+                      : _fallbackIcon(),
                 ),
                 Positioned(
                   top: 10,

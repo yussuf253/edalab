@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
@@ -23,11 +24,34 @@ class UserLocationProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool _hasPermission = false;
   bool _servicesEnabled = true;
+  bool _disposed = false;
 
   UserLocationData? get location => _location;
   bool get isLoading => _isLoading;
   bool get hasPermission => _hasPermission;
   bool get servicesEnabled => _servicesEnabled;
+
+  /// Notifies listeners, but moves the notification to after the current
+  /// frame when it is called during build (for example from a screen's
+  /// initState). A direct notify there fails with "setState() or
+  /// markNeedsBuild() called during build".
+  void _notify() {
+    if (_disposed) return;
+    final binding = WidgetsBinding.instance;
+    if (binding.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      binding.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
+      return;
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Future<bool> ensureCurrentLocation({bool requestPermission = true}) async {
     if (_isLoading) {
@@ -36,14 +60,14 @@ class UserLocationProvider extends ChangeNotifier {
 
     try {
       _isLoading = true;
-      notifyListeners();
+      _notify();
 
       final enabled = await Geolocator.isLocationServiceEnabled();
       _servicesEnabled = enabled;
       if (!enabled) {
         _hasPermission = false;
         _isLoading = false;
-        notifyListeners();
+        _notify();
         return false;
       }
 
@@ -59,7 +83,7 @@ class UserLocationProvider extends ChangeNotifier {
 
       if (!granted) {
         _isLoading = false;
-        notifyListeners();
+        _notify();
         return false;
       }
 
@@ -77,7 +101,7 @@ class UserLocationProvider extends ChangeNotifier {
 
       if (position == null) {
         _isLoading = false;
-        notifyListeners();
+        _notify();
         return false;
       }
 
@@ -95,11 +119,11 @@ class UserLocationProvider extends ChangeNotifier {
             '${position.latitude.toStringAsFixed(4)}, ${position.longitude.toStringAsFixed(4)}',
       );
       _isLoading = false;
-      notifyListeners();
+      _notify();
       return true;
     } catch (_) {
       _isLoading = false;
-      notifyListeners();
+      _notify();
       return _location != null;
     }
   }

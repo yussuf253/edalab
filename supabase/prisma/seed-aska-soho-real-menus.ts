@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { PrismaClient } from '@prisma/client';
+import { sanitizeImageUrl } from './utils/imageUrl';
 
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 dotenv.config();
@@ -95,7 +96,7 @@ function parseAskaCsv(): MenuRow[] {
       categorie: (f[col('categorie')] ?? '').trim() || 'Menu',
       prix,
       description: (f[col('description')] ?? '').trim(),
-      imageUrl: imageUrl.startsWith('http') ? imageUrl : null,
+      imageUrl: sanitizeImageUrl(imageUrl),
     });
   }
   return rows;
